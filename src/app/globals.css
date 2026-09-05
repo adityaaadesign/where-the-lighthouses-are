@@ -1,26 +1,174 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-sans);
+  --color-beacon-white: var(--beacon-white);
+  --color-beacon-red: var(--beacon-red);
+  --color-beacon-green: var(--beacon-green);
+  --color-sea: var(--sea);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Night navigation. One ground, three light colours, nothing else. */
+:root,
+.dark {
+  --background: #04060a;
+  --foreground: #e9eef3;
+  --card: #090d13;
+  --card-foreground: #e9eef3;
+  --popover: #0b1017;
+  --popover-foreground: #e9eef3;
+  --primary: #f6f2e6;
+  --primary-foreground: #05080d;
+  --secondary: #10161f;
+  --secondary-foreground: #c8d2dc;
+  --muted: #0d1219;
+  --muted-foreground: #7d8894;
+  --accent: #121924;
+  --accent-foreground: #e9eef3;
+  --destructive: #ff6a55;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: rgba(246, 242, 230, 0.35);
+  --chart-1: #ffe7b0;
+  --chart-2: #ff6a55;
+  --chart-3: #5be8a8;
+  --chart-4: #7d8894;
+  --chart-5: #10161f;
+  --radius: 0.75rem;
+  --sidebar: #090d13;
+  --sidebar-foreground: #e9eef3;
+  --sidebar-primary: #f6f2e6;
+  --sidebar-primary-foreground: #05080d;
+  --sidebar-accent: #121924;
+  --sidebar-accent-foreground: #e9eef3;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: rgba(246, 242, 230, 0.35);
+
+  --beacon-white: #ffe7b0;
+  --beacon-red: #ff6a55;
+  --beacon-green: #5be8a8;
+  --sea: #0a2e33;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: rgba(255, 231, 176, 0.22);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* The one piece of colour on the page: the lamp itself. */
+.beacon-glow {
+  color: #fff6e2;
+  text-shadow:
+    0 0 18px rgba(255, 224, 160, 0.55),
+    0 0 55px rgba(255, 206, 120, 0.32),
+    0 0 130px rgba(255, 190, 90, 0.2);
+}
+
+/* Section eyebrow */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Playhead sweeping one full period of a timing strip. */
+.strip {
+  container-type: inline-size;
+}
+@keyframes lh-sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100cqw);
+  }
+}
+
+/* Hero entrance — from a visible page, not a blank one. */
+@keyframes lh-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.lh-in {
+  animation: lh-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .lh-in {
+    animation: none;
+  }
+  [data-light-anim] {
+    animation: none !important;
+    opacity: 0.8 !important;
+  }
 }
