@@ -6,7 +6,7 @@ import { HeroAnnotations } from "@/components/hero-annotations";
 import { LightKeyframes } from "@/components/light-keyframes";
 import { LighthouseIllustration } from "@/components/lighthouse-illustration";
 import { SeaCanvas } from "@/components/sea-canvas";
-import { SoundToggle } from "@/components/sound-toggle";
+import { SoundToggle } from "@/components/sound-provider";
 import { UtcClock } from "@/components/utc-clock";
 import { LIGHTHOUSES } from "@/lib/lighthouses";
 

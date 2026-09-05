@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SoundProvider } from "@/components/sound-provider";
 import "./globals.css";
 
 const sans = Archivo({
@@ -34,7 +35,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`dark ${sans.variable} ${serif.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <TooltipProvider delay={120}>{children}</TooltipProvider>
+        <SoundProvider>
+          <TooltipProvider delay={120}>{children}</TooltipProvider>
+        </SoundProvider>
       </body>
     </html>
   );
