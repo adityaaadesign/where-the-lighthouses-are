@@ -7,7 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { LighthouseIllustration } from "@/components/lighthouse-illustration";
 import { TimingStrip } from "@/components/timing-strip";
 import {
-  INDIA_OUTLINE,
+  INDIA_LANDMASS,
   MAP_HEIGHT,
   MAP_POINTS,
   MAP_WIDTH,
@@ -67,11 +67,28 @@ export function CoastExplorer() {
                 <stop offset="0" stopColor="#0E3A44" stopOpacity="0.55" />
                 <stop offset="1" stopColor="#040A10" stopOpacity="0" />
               </radialGradient>
-              <filter id="coast-glow" x="-25%" y="-25%" width="150%" height="150%">
-                <feGaussianBlur stdDeviation="4" result="b" />
+              {/* Derives the coastline from the filled silhouette: dilate the
+                  shape, subtract the original, and light what is left. */}
+              <filter id="coast-edge" x="-12%" y="-12%" width="124%" height="124%">
+                <feMorphology
+                  in="SourceAlpha"
+                  operator="dilate"
+                  radius="0.9"
+                  result="fat"
+                />
+                <feComposite
+                  in="fat"
+                  in2="SourceAlpha"
+                  operator="out"
+                  result="ring"
+                />
+                <feFlood floodColor="#78C4D2" floodOpacity="0.9" result="tint" />
+                <feComposite in="tint" in2="ring" operator="in" result="edge" />
+                <feGaussianBlur in="edge" stdDeviation="2.2" result="halo" />
                 <feMerge>
-                  <feMergeNode in="b" />
-                  <feMergeNode in="SourceGraphic" />
+                  <feMergeNode in="halo" />
+                  <feMergeNode in="halo" />
+                  <feMergeNode in="edge" />
                 </feMerge>
               </filter>
             </defs>
@@ -86,15 +103,13 @@ export function CoastExplorer() {
                   "transform 900ms cubic-bezier(0.16, 1, 0.3, 1)",
               }}
             >
-              {/* Land, and the coastline that carries the lights */}
-              <path d={INDIA_OUTLINE} fill="#0A1119" />
+              {/* Land, then the coastline lifted out of its own silhouette */}
+              <path d={INDIA_LANDMASS} fillRule="nonzero" fill="#0A1119" />
               <path
-                d={INDIA_OUTLINE}
-                fill="none"
-                stroke="rgba(120,196,210,0.5)"
-                strokeWidth={1.1 / k}
-                filter="url(#coast-glow)"
-                vectorEffect="non-scaling-stroke"
+                d={INDIA_LANDMASS}
+                fillRule="nonzero"
+                fill="#0A1119"
+                filter="url(#coast-edge)"
               />
 
               {LIGHTHOUSES.map((l, i) => {
