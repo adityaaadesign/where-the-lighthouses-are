@@ -123,7 +123,17 @@ const LightRays: React.FC<LightRaysProps> = ({
 
     observerRef.current.observe(containerRef.current);
 
+    // LOCAL EDIT (re-apply after re-pulling from the React Bits registry).
+    // Upstream will not initialise WebGL until IntersectionObserver reports the
+    // container visible. A nested iframe inside a hidden or backgrounded parent
+    // never gets that callback, so the beam silently never starts and the hero
+    // renders as a bare gradient — which is exactly how it appears in the
+    // /heroes review gallery. Fall back to visible if the observer has said
+    // nothing by the time the first frames would have run.
+    const fallback = window.setTimeout(() => setIsVisible(true), 600);
+
     return () => {
+      window.clearTimeout(fallback);
       if (observerRef.current) {
         observerRef.current.disconnect();
         observerRef.current = null;

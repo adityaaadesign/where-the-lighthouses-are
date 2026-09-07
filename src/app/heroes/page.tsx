@@ -29,8 +29,9 @@ export default function Heroes() {
               Only the first screen changes. The voyage, the notation section and
               the colophon are identical in all five, so what you are comparing
               is the argument each opening makes — not the page around it. Each
-              panel is the live route; open one full-screen to scroll it
-              properly.
+              panel below is the live route rendered at a real viewport size and
+              scaled to fit, so the composition is the one you would actually
+              ship. Switch the frame to check it on a phone.
             </p>
           </header>
 

@@ -55,7 +55,9 @@ and the colophon lost its link to the gallery. `audio-manifest.ts` and
 
 ## Five hero directions — awaiting a pick
 
-`/heroes` reviews all five live; `/hero/1`–`/hero/5` are the full pages.
+`/heroes` reviews all five live — each panel is the real route rendered at a
+true viewport (desktop / laptop / mobile, switchable) and scaled to fit, with a
+sticky jump index. `/hero/1`–`/hero/5` are the full pages.
 Only the first screen differs — voyage, notation and colophon are identical in
 each, so the comparison is about the opening alone.
 
@@ -98,6 +100,14 @@ hide or displace it. Background motion (WebGL fields, CSS beams) is free —
 it carries no content.
 
 ## Vendored code conventions
+
+`LightRays` carries one **local edit marked in the file**: upstream will not
+start WebGL until IntersectionObserver reports the container visible, and a
+nested iframe inside a hidden or backgrounded parent never receives that
+callback — so hero 1 rendered as a bare gradient in the review gallery. A 600 ms
+fallback sets it visible if the observer has said nothing. Re-apply after any
+re-pull from the registry.
+
 
 `src/components/interior/` joins `src/components/reactbits/` under a scoped
 ESLint relaxation in `eslint.config.mjs`. interior.dev ships copy-and-own
