@@ -53,6 +53,58 @@ and the colophon lost its link to the gallery. `audio-manifest.ts` and
 `public/audio/README.md` were trimmed to the three cues still fired — `tick`,
 `click`, `select`.
 
+## Five hero directions — awaiting a pick
+
+`/heroes` reviews all five live; `/hero/1`–`/hero/5` are the full pages.
+Only the first screen differs — voyage, notation and colophon are identical in
+each, so the comparison is about the opening alone.
+
+1. **Lightfall** — React Bits `LightRays` beam overhead, interior.dev
+   `PressDepth` CTA, `ShinyText` eyebrow.
+2. **The Optic** — the lens head-on. Panel count and rotation period come from
+   `Fl(3) W 20s` via the notation engine; interior.dev `ValueFlash` on the
+   bearing readout, shadcn `Badge`.
+3. **The Index** — no picture. React Bits `DecryptedText` headline, interior.dev
+   `LogoMarquee` carrying all fifteen names with live pips.
+4. **The Signal** — one period drawn the width of the screen, reusing
+   `TimingStrip`; interior.dev `SegmentedControl` switches station.
+5. **Deep Water** — the existing Arrival unchanged, with React Bits `Threads`
+   as a live current and an interior.dev `ReadingProgress` landfall bar.
+   `Arrival` gained one optional `field` slot for this; default is unchanged.
+
+**If a hero other than 5 wins**, the colophon's opening paragraph still
+describes the ribbon-into-map sequence and must be rewritten.
+
+## Vendored animation: what stalls
+
+Three text-animation components were tried on the headline and two were
+removed, all for the same reason — **an entrance animation that does not finish
+takes the copy with it**, which is the failure this project already hit twice.
+
+- **React Bits `SplitText` — removed, package uninstalled.** GSAP +
+  ScrollTrigger do not run while a tab is hidden, but the `once` trigger is
+  still consumed, so a page opened in a background tab keeps every character at
+  its pre-animation offset permanently. Verified in the browser: characters
+  frozen at `translateY` 9.4→25.2 for six seconds while visible. The hero
+  headline is now plain markup.
+- **interior.dev `TextReveal` — removed.** Same class of problem: parks at
+  `opacity: 0` behind `useInView`.
+- **`DecryptedText` — kept, but its `encryptedClassName` must not change the
+  typeface.** Before animating it renders the real text, so it degrades to
+  legible; it was switching the headline to mono until the reveal ran.
+
+Rule of thumb for this project: on the hero headline, animate nothing that can
+hide or displace it. Background motion (WebGL fields, CSS beams) is free —
+it carries no content.
+
+## Vendored code conventions
+
+`src/components/interior/` joins `src/components/reactbits/` under a scoped
+ESLint relaxation in `eslint.config.mjs`. interior.dev ships copy-and-own
+source, so its `stone-*` palette was mapped onto this project's tokens, and
+`LogoMarquee`'s `face()` was changed to show the label beside the mark rather
+than `sr-only` behind it. Both are deliberate local edits, not upstream drift.
+
 ## In progress / not started
 
 - **Audio files** — none present. `public/audio/README.md` lists the filenames
@@ -93,5 +145,4 @@ and the colophon lost its link to the gallery. `audio-manifest.ts` and
 
 ## Uncommitted
 
-Nothing. Last commit is the stuck-lights fix, the homepage below-the-fold work
-and the prune.
+Nothing. Last commit adds the five hero directions.

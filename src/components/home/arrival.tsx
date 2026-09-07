@@ -23,6 +23,11 @@ import { LIGHTHOUSES } from "@/lib/lighthouses";
 /** How much scroll the whole arrival occupies, in viewport heights. */
 const RUNWAY = 3.2;
 
+type ArrivalProps = {
+  /** An optional living background, drawn behind the ribbon and the coast. */
+  field?: React.ReactNode;
+};
+
 /**
  * The homepage, and the move into the map.
  *
@@ -33,7 +38,7 @@ const RUNWAY = 3.2;
  * arrived on is revealed to have been the coastline the entire time. Nothing
  * crossfades; it is one object, moved.
  */
-export function Arrival() {
+export function Arrival({ field }: ArrivalProps = {}) {
   const wrap = useRef<HTMLDivElement>(null);
   const [t, setT] = useState(0);
   const announced = useRef(false);
@@ -97,6 +102,10 @@ export function Arrival() {
               "radial-gradient(50% 30% at 22% 72%, rgba(111,211,232,0.14), transparent 70%), radial-gradient(45% 26% at 76% 64%, rgba(255,214,138,0.11), transparent 70%)",
           }}
         />
+
+        {field ? (
+          <div className="pointer-events-none absolute inset-0">{field}</div>
+        ) : null}
 
         {/* --- The ribbon, then the map ----------------------------------- */}
         <svg
