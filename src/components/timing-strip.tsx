@@ -13,14 +13,17 @@ import {
 export function TimingStrip({
   notation,
   phase = 0,
+  colour,
   className,
 }: {
   notation: string;
   phase?: number;
+  /** Overrides the colour the notation implies, for the tuner's custom tint. */
+  colour?: string;
   className?: string;
 }) {
   const c = parseCharacteristic(notation);
-  const hex = COLOURS[c.colours[0]];
+  const hex = colour ?? COLOURS[c.colours[0]];
   const blocks = segmentBlocks(buildSegments(c), c.period);
 
   return (

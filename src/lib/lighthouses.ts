@@ -355,18 +355,22 @@ export function describeCharacteristic(raw: string): string {
   const n = c.groups.length ? c.groups[0] : 1;
   const word = (NUMBER_WORDS[n] ?? String(n)).toLowerCase();
   const every = `every ${c.period} seconds`;
+  const more =
+    c.groups.length > 1
+      ? ` Then, after a pause, ${(NUMBER_WORDS[c.groups[1]] ?? c.groups[1]).toString().toLowerCase()} more.`
+      : "";
 
   switch (c.kind) {
     case "Iso":
       return `Equal time lit and dark — ${c.period / 2} seconds of ${colour} light, then ${c.period / 2} seconds of nothing, over and over.`;
     case "Oc":
-      return `A steady ${colour} light that blinks off ${word === "one" ? "once" : `${word} times`} ${every}. Mostly on, briefly interrupted.`;
+      return `A steady ${colour} light that blinks off ${word === "one" ? "once" : `${word} times`} ${every}. Mostly on, briefly interrupted.${more}`;
     case "VQ":
-      return `A rapid stutter — ${word} quick ${colour} flashes ${every}.`;
+      return `A rapid stutter — ${word} quick ${colour} flashes ${every}.${more}`;
     default:
       return n === 1
         ? `A single ${colour} flash ${every}, and darkness in between.`
-        : `${NUMBER_WORDS[n] ?? n} ${colour} flashes close together, then darkness — the whole pattern repeating ${every}.`;
+        : `${NUMBER_WORDS[n] ?? n} ${colour} flashes close together, then darkness — the whole pattern repeating ${every}.${more}`;
   }
 }
 

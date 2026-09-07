@@ -1,0 +1,61 @@
+import { parseCharacteristic, type Kind, type LightColour } from "@/lib/lights";
+import { LIGHTHOUSES } from "@/lib/lighthouses";
+
+/** Everything the knobs can change. The published page just never shows them. */
+export type OpticState = {
+  kind: Kind;
+  g1: number;
+  comp: boolean;
+  g2: number;
+  period: number;
+  colour: LightColour;
+  tint: string;
+  spread: number;
+  showBeams: boolean;
+  showTicks: boolean;
+  showRange: boolean;
+  showNames: boolean;
+  /** Station id, or "custom" once a knob has been turned. */
+  preset: string;
+};
+
+export const HEX: Record<LightColour, string> = {
+  W: "#ffd68a",
+  R: "#ff6a55",
+  G: "#5be8a8",
+};
+
+/** The state a station implies, so the map and the panel stay one thing. */
+export function stateFromStation(id: string): OpticState {
+  const l = LIGHTHOUSES.find((x) => x.id === id) ?? LIGHTHOUSES[0];
+  const c = parseCharacteristic(l.characteristic);
+  return {
+    kind: c.kind,
+    g1: c.groups[0] ?? 1,
+    comp: c.groups.length > 1,
+    g2: c.groups[1] ?? 1,
+    period: c.period,
+    colour: c.colours[0],
+    tint: HEX[c.colours[0]],
+    spread: 20,
+    showBeams: true,
+    showTicks: true,
+    showRange: false,
+    showNames: true,
+    preset: l.id,
+  };
+}
+
+export const DEFAULT_STATION = "kanyakumari";
+export const DEFAULTS = stateFromStation(DEFAULT_STATION);
+
+/** The knobs, read back as a characteristic the engine understands. */
+export function charOf(s: OpticState) {
+  return {
+    raw: "",
+    kind: s.kind,
+    groups: s.kind === "Iso" ? [] : s.comp ? [s.g1, s.g2] : [s.g1],
+    colours: [s.colour],
+    period: s.period,
+  };
+}

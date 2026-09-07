@@ -209,6 +209,46 @@
   border-radius: 999px;
 }
 
+/** Range inputs, for the authoring panel. Browsers will not theme these. */
+.lh-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.lh-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--ink-600);
+  border-radius: 2px;
+}
+.lh-range::-moz-range-track {
+  height: 2px;
+  background: var(--ink-600);
+  border-radius: 2px;
+}
+.lh-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--lamp);
+  box-shadow: 0 0 10px rgba(255, 214, 138, 0.6);
+}
+.lh-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lamp);
+  box-shadow: 0 0 10px rgba(255, 214, 138, 0.6);
+}
+.lh-range:disabled {
+  cursor: not-allowed;
+}
+
 /* ==========================================================================
    Motion
    ========================================================================== */

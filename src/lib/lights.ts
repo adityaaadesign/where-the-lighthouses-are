@@ -166,6 +166,18 @@ export function keyframeBody(segs: Segment[], period: number): string {
     .join("");
 }
 
+/** The inverse of parseCharacteristic: build the admiralty string. */
+export function notationOf(c: {
+  kind: Kind;
+  groups: number[];
+  colours: LightColour[];
+  period: number;
+}): string {
+  const g = c.groups.length ? `(${c.groups.join("+")})` : "";
+  const p = Number.isInteger(c.period) ? c.period : c.period.toFixed(1);
+  return `${c.kind}${g} ${c.colours.join("")} ${p}s`;
+}
+
 export function animationName(raw: string): string {
   return "lh-" + raw.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }

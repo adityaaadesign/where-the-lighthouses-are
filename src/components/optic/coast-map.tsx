@@ -1,0 +1,202 @@
+"use client";
+
+import { Term } from "@/components/optic/term";
+import {
+  INDIA_LANDMASS,
+  MAP_HEIGHT,
+  MAP_POINTS,
+  MAP_WIDTH,
+} from "@/lib/india-map.generated";
+import { LIGHTHOUSES, nmToKm, type Lighthouse } from "@/lib/lighthouses";
+import { animationName, parseCharacteristic, phaseOf } from "@/lib/lights";
+import { cn } from "@/lib/utils";
+
+/**
+ * Degrees of longitude per pixel, inverted — so a nominal range in nautical
+ * miles can be drawn as an actual circle. One nautical mile is one minute of
+ * latitude, which is why these circles come out so small: the reach of a light
+ * is tiny against the length of a coast, and that is the honest picture.
+ */
+const PX_PER_NM = MAP_WIDTH / (97.39 - 68.1) / 60;
+
+export function CoastMap({
+  selected,
+  onSelect,
+  showRange,
+  showNames,
+}: {
+  selected: string;
+  onSelect: (id: string) => void;
+  showRange: boolean;
+  showNames: boolean;
+}) {
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-b from-ink-900 to-ink-950 p-2.5">
+      <svg
+        viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+        className="block h-auto max-h-[74svh] w-full"
+        aria-label="The Indian coast, with fifteen lighthouse stations"
+      >
+        <path
+          d={INDIA_LANDMASS}
+          fillRule="nonzero"
+          fill="#0b1826"
+          stroke="rgba(111,211,232,.5)"
+          strokeWidth={0.9}
+          vectorEffect="non-scaling-stroke"
+        />
+
+        {LIGHTHOUSES.map((l, i) => {
+          const p = MAP_POINTS[l.id as keyof typeof MAP_POINTS];
+          if (!p) return null;
+          const c = parseCharacteristic(l.characteristic);
+          const on = l.id === selected;
+
+          return (
+            <g
+              key={l.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`${l.name} — ${l.characteristic}`}
+              className="cursor-pointer"
+              onClick={() => onSelect(l.id)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelect(l.id);
+                }
+              }}
+            >
+              {showRange && (
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={l.range * PX_PER_NM}
+                  fill="none"
+                  stroke="rgba(255,214,138,.4)"
+                  strokeDasharray="3 4"
+                />
+              )}
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={4}
+                fill="none"
+                stroke={on ? "var(--lamp)" : "rgba(255,255,255,.3)"}
+                strokeWidth={on ? 1.6 : 0.8}
+              />
+              <circle
+                data-light-anim=""
+                cx={p.x}
+                cy={p.y}
+                r={2.3}
+                fill="var(--lamp)"
+                style={{
+                  animation: `${animationName(l.characteristic)} ${c.period}s linear infinite`,
+                  animationDelay: `-${phaseOf(i, c.period)}s`,
+                  filter: "drop-shadow(0 0 5px var(--lamp))",
+                }}
+              />
+              {showNames && (
+                <text
+                  x={p.x + 7.5}
+                  y={p.y + 3}
+                  className="font-mono"
+                  fontSize={9}
+                  fill={on ? "#fff" : "rgba(230,238,245,.75)"}
+                  style={{ letterSpacing: "0.05em" }}
+                >
+                  {l.name}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------
+ * The card, with an elevation drawing — because "focal plane" is the number
+ * everyone reads as "how tall is the lighthouse", and it isn't.
+ * ---------------------------------------------------------------------- */
+
+export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
+  const maxH = Math.max(l.focalHeight, l.towerHeight, 60);
+  const sc = 95 / maxH;
+  const sea = 120;
+  const tw = l.towerHeight * sc;
+  const fh = l.focalHeight * sc;
+  const x = 118;
+
+  return (
+    <div className="rounded-2xl border border-border bg-ink-850/60 p-5">
+      <h3 className="text-[26px] leading-none font-extralight tracking-[-0.03em]">
+        {l.name}
+      </h3>
+      <p className="mt-1.5 text-[length:var(--text-fine)] text-muted-foreground">
+        {l.place} · {l.state} · <Term k="established">est.</Term> {l.established}
+      </p>
+
+      <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.06]">
+        {[
+          [l.characteristic, <Term key="c" k="characteristic">Characteristic</Term>],
+          [
+            `${l.range} nm`,
+            <span key="r">
+              <Term k="range">Nominal range</Term> · {nmToKm(l.range)} km
+            </span>,
+          ],
+          [`${l.focalHeight} m`, <Term key="f" k="focal">Focal plane</Term>],
+          [`${l.towerHeight} m`, <Term key="t" k="tower">Tower height</Term>],
+        ].map(([value, label], i) => (
+          <div key={i} className="bg-ink-850 px-3 py-2.5">
+            <b className="block font-mono text-[18px] leading-tight font-normal tracking-[-0.02em] tabular-nums">
+              {value}
+            </b>
+            <span className="font-mono text-[10px] tracking-[0.1em] text-muted-foreground/70 uppercase">
+              {label}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="my-4 overflow-hidden rounded-xl border border-white/[0.06] bg-gradient-to-b from-[#08121d] to-[#050b12]">
+        <svg
+          viewBox="0 0 400 150"
+          className="block h-auto w-full"
+          aria-label={`${l.name}: a ${l.towerHeight} metre tower with its lamp ${l.focalHeight} metres above high water`}
+        >
+          <line x1="0" y1={sea} x2="400" y2={sea} stroke="rgba(111,211,232,.5)" strokeWidth="1" />
+          <text x="8" y={sea + 16} className="font-mono" fontSize="9" fill="#5d7387" style={{ letterSpacing: "1px" }}>
+            HIGH WATER
+          </text>
+          <path
+            d={`M${x - 13},${sea} L${x - 7},${sea - tw} L${x + 7},${sea - tw} L${x + 13},${sea} Z`}
+            fill="#16293c"
+            stroke="rgba(143,179,204,.45)"
+            strokeWidth="1"
+          />
+          <rect x={x - 9} y={sea - tw - 9} width="18" height="9" fill="#1e3349" stroke={`${tint}80`} strokeWidth="1" />
+          <circle cx={x} cy={sea - fh} r="3.6" fill={tint} />
+          <line x1={x + 16} y1={sea - fh} x2="330" y2={sea - fh} stroke={tint} strokeWidth="1" strokeDasharray="3 3" opacity="0.75" />
+          <line x1="330" y1={sea - fh} x2="330" y2={sea} stroke="rgba(143,179,204,.4)" strokeWidth="1" strokeDasharray="2 3" />
+          <text x="336" y={sea - fh + 4} className="font-mono" fontSize="11" fill={tint}>
+            {l.focalHeight} m
+          </text>
+          <text x="336" y={sea - fh + 17} className="font-mono" fontSize="8" fill="#5d7387" style={{ letterSpacing: "1px" }}>
+            FOCAL PLANE
+          </text>
+          <text x={x - 13} y={sea - tw - 16} className="font-mono" fontSize="9" fill="#8fa8bd">
+            {l.towerHeight} m tower
+          </text>
+        </svg>
+      </div>
+
+      <p className={cn("text-[length:var(--text-fine)] leading-relaxed text-muted-foreground")}>
+        {l.note}
+      </p>
+    </div>
+  );
+}

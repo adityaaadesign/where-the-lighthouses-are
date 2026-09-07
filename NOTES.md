@@ -115,6 +115,36 @@ source, so its `stone-*` palette was mapped onto this project's tokens, and
 `LogoMarquee`'s `face()` was changed to show the label beside the mark rather
 than `sr-only` behind it. Both are deliberate local edits, not upstream drift.
 
+## The Optic, on localhost
+
+`/optic` is what a visitor gets. `/optic/tune` is the same component with a
+**Parameters & knobs** panel bolted on — `<OpticView tune />`, one prop. The
+panel is an authoring tool only; it never renders on the public route, so
+tuning there is tuning the real page rather than a preview of it.
+
+Built on the existing engine, not a copy of it: `notationOf()` was added to
+`lights.ts` as the inverse of the parser, and `describeCharacteristic()` now
+mentions the second half of a composite group (no station uses one, but the
+tuner can build them). `TimingStrip` takes an optional `colour` override for
+the custom tint.
+
+**There is no requestAnimationFrame anywhere in it.** The dialled-in
+characteristic is turned into real `@keyframes` by `keyframeBody()` and
+injected as a `<style>`, so the lamp, the beams, the timing strip and all
+fifteen map pips run on one clock the browser owns and cannot drift apart.
+
+Sections: the optic · a decoder that takes the notation apart a field at a
+time · the coast map (click a station, the optic becomes it) · a 23-entry
+glossary in `src/lib/terms.ts` · Night Watch, a name-that-rhythm game. Terms
+are explained inline by `<Term k="...">`, which renders its definition in flow
+rather than positioned against the viewport — nothing to go stale on scroll.
+
+Two defects found and fixed while building: SVG rim marks used full-precision
+trig, which serialises differently on server and client and tripped a
+hydration mismatch (now rounded to 3dp); and sliders whose visible label
+carries a `<Term>` fell back to their raw id as the accessible name, so they
+announced as "g1" (now an explicit `a11y` prop).
+
 ## In progress / not started
 
 - **Audio files** — none present. `public/audio/README.md` lists the filenames
@@ -155,4 +185,4 @@ than `sr-only` behind it. Both are deliberate local edits, not upstream drift.
 
 ## Uncommitted
 
-Nothing. Last commit adds the five hero directions.
+Nothing.
