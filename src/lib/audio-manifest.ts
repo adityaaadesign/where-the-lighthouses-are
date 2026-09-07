@@ -37,6 +37,10 @@ export const AMBIENT_MUSIC: Track = {
     "slow ambient drone or cinematic pad, no drums, no melody — something that sits under a map",
 };
 
+/**
+ * Only the cues the site actually fires. `sound.ts` can synthesise more than
+ * this; a cue with no entry here simply never has a file to prefer.
+ */
 export const CUES: Partial<Record<Cue, Track>> = {
   tick: {
     src: "/audio/tick.mp3",
@@ -52,25 +56,5 @@ export const CUES: Partial<Record<Cue, Track>> = {
     src: "/audio/select.mp3",
     gain: 0.42,
     looking_for: "warm marimba or bell note, short decay",
-  },
-  switchOn: {
-    src: "/audio/switch-on.mp3",
-    gain: 0.5,
-    looking_for: "mechanical toggle switch on, analog",
-  },
-  switchOff: {
-    src: "/audio/switch-off.mp3",
-    gain: 0.5,
-    looking_for: "mechanical toggle switch off",
-  },
-  sweep: {
-    src: "/audio/ping.mp3",
-    gain: 0.35,
-    looking_for: "sonar ping / radar blip, clean and short",
-  },
-  close: {
-    src: "/audio/close.mp3",
-    gain: 0.35,
-    looking_for: "soft UI dismiss / panel close",
   },
 };

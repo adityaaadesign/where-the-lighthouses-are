@@ -264,7 +264,7 @@ export function Arrival() {
           className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-6 md:px-10"
           style={{ opacity: 1 - intro * 0.5 }}
         >
-          <span className="eyebrow">Iroise of the East</span>
+          <span className="eyebrow">Where the lighthouses are</span>
           <div className="glass pill hidden items-center gap-1 p-1.5 md:flex">
             {[
               ["The coast", "#coast"],

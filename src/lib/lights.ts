@@ -25,161 +25,6 @@ export type Characteristic = {
 
 export type Segment = { on: boolean; dur: number };
 
-export type Light = {
-  id: string;
-  name: string;
-  place: string;
-  characteristic: string;
-  /** Height of the lamp above high water, in metres. */
-  focalHeight: number;
-  /** Nominal range, in nautical miles. */
-  range: number;
-  firstLit: number;
-  /** Position west-to-east along the horizon, 0–1. */
-  pos: number;
-  note: string;
-};
-
-/* -------------------------------------------------------------------------
- * The coast — twelve lights of the Iroise Sea, listed west to east as they
- * would be in a pilot book.
- * ---------------------------------------------------------------------- */
-
-export const LIGHTS: Light[] = [
-  {
-    id: "ar-men",
-    name: "Ar-Men",
-    place: "Chaussée de Sein",
-    characteristic: "Fl(3) W 20s",
-    focalHeight: 29,
-    range: 23,
-    firstLit: 1881,
-    pos: 0.05,
-    note: "Fourteen years to build on a rock that dries for barely an hour a day. Keepers called it the Hell of Hells; relief came by winch, weather permitting.",
-  },
-  {
-    id: "nividic",
-    name: "Nividic",
-    place: "Ouessant",
-    characteristic: "VQ(9) W 10s",
-    focalHeight: 28,
-    range: 9,
-    firstLit: 1936,
-    pos: 0.13,
-    note: "Nine very quick flashes — the signature of a west cardinal mark. It tells you to pass to the west of it, and nothing else.",
-  },
-  {
-    id: "la-jument",
-    name: "La Jument",
-    place: "Ouessant",
-    characteristic: "Fl(3) R 15s",
-    focalHeight: 41,
-    range: 22,
-    firstLit: 1911,
-    pos: 0.2,
-    note: "Built from a legacy left by a shipwreck survivor. The tower flexed so badly in heavy weather that the keepers bolted the furniture down.",
-  },
-  {
-    id: "creach",
-    name: "Créac'h",
-    place: "Ouessant",
-    characteristic: "Fl(2) W 10s",
-    focalHeight: 70,
-    range: 32,
-    firstLit: 1863,
-    pos: 0.28,
-    note: "Among the most powerful lights in Europe, and the western marker of the English Channel. Its black and white bands are painted for daylight recognition.",
-  },
-  {
-    id: "le-stiff",
-    name: "Le Stiff",
-    place: "Ouessant",
-    characteristic: "Fl(2) R 20s",
-    focalHeight: 85,
-    range: 22,
-    firstLit: 1700,
-    pos: 0.35,
-    note: "Two joined towers raised under Vauban, and the oldest working light on this coast. It has been lit, on and off, for over three centuries.",
-  },
-  {
-    id: "kereon",
-    name: "Kéréon",
-    place: "Passage du Fromveur",
-    characteristic: "Oc(2+1) WR 24s",
-    focalHeight: 38,
-    range: 17,
-    firstLit: 1916,
-    pos: 0.43,
-    note: "The last of the great sea towers, and the most lavish — oak parquet inside, in a building the Atlantic hits from every side.",
-  },
-  {
-    id: "tevennec",
-    name: "Tévennec",
-    place: "Raz de Sein",
-    characteristic: "Oc(3+1) WR 12s",
-    focalHeight: 28,
-    range: 9,
-    firstLit: 1875,
-    pos: 0.5,
-    note: "Keepers left in poor health, one after another, until the service gave up and automated it in 1910. The reputation stuck.",
-  },
-  {
-    id: "la-vieille",
-    name: "La Vieille",
-    place: "Raz de Sein",
-    characteristic: "Oc(2+1) WRG 12s",
-    focalHeight: 33,
-    range: 18,
-    firstLit: 1887,
-    pos: 0.57,
-    note: "A three-sector light: white, red and green, each colour marking a different safe or foul bearing through one of the worst tidal races in France.",
-  },
-  {
-    id: "le-four",
-    name: "Le Four",
-    place: "Chenal du Four",
-    characteristic: "Fl(5) W 15s",
-    focalHeight: 28,
-    range: 18,
-    firstLit: 1874,
-    pos: 0.66,
-    note: "Five flashes in fifteen seconds. Granite cut on the mainland, numbered, shipped out and reassembled on the rock like a kit.",
-  },
-  {
-    id: "ile-vierge",
-    name: "Île Vierge",
-    place: "Plouguerneau",
-    characteristic: "Fl W 5s",
-    focalHeight: 77,
-    range: 27,
-    firstLit: 1902,
-    pos: 0.75,
-    note: "The tallest stone lighthouse in the world. Three hundred and sixty-five steps, and an interior lined throughout in opaline glass.",
-  },
-  {
-    id: "saint-mathieu",
-    name: "Pointe Saint-Mathieu",
-    place: "Plougonvelin",
-    characteristic: "Fl W 15s",
-    focalHeight: 56,
-    range: 29,
-    firstLit: 1835,
-    pos: 0.85,
-    note: "Raised inside the ruins of a Benedictine abbey, so the tower rises straight out of a roofless medieval nave.",
-  },
-  {
-    id: "petit-minou",
-    name: "Petit Minou",
-    place: "Goulet de Brest",
-    characteristic: "Fl(2) WR 6s",
-    focalHeight: 32,
-    range: 19,
-    firstLit: 1848,
-    pos: 0.93,
-    note: "Paired with Portzic to form a leading line: hold the two lights in transit and you are in the safe channel into Brest.",
-  },
-];
-
 /* -------------------------------------------------------------------------
  * Notation
  * ---------------------------------------------------------------------- */
@@ -330,23 +175,11 @@ export function phaseOf(index: number, period: number): number {
   return Number((((index + 1) * 2.37) % period).toFixed(2));
 }
 
-/** Where a light sits in the seascape, as percentages, matching the canvas. */
-export function scenePosition(l: Light) {
-  return {
-    left: 5.5 + l.pos * 89,
-    top: 78 - Math.max(((l.focalHeight - 24) / 62) * 10, 0.6),
-  };
-}
-
 export const COLOURS: Record<LightColour, string> = {
   W: "#FFE7B0",
   R: "#FF6A55",
   G: "#5BE8A8",
 };
-
-export function primaryColour(raw: string): string {
-  return COLOURS[parseCharacteristic(raw).colours[0]];
-}
 
 /* -------------------------------------------------------------------------
  * The four kinds, for the notation section.
@@ -355,30 +188,41 @@ export function primaryColour(raw: string): string {
 export const SPECIMENS: Array<{
   notation: string;
   name: string;
+  /** The station on this coast that keeps it, or null if none does. */
+  station: string | null;
   gloss: string;
 }> = [
   {
     notation: "Fl(3) W 20s",
     name: "Group flashing",
-    gloss: "Dark for longer than it is lit. Three flashes together, then seventeen seconds of nothing at all.",
+    station: "Kanyakumari",
+    gloss:
+      "Dark for far longer than it is lit. Three flashes arrive close together, then seventeen seconds of nothing at all. Thirteen of the fifteen stations here are some form of this.",
   },
   {
-    notation: "Oc(2+1) WR 24s",
-    name: "Composite occulting",
-    gloss: "The inverse: a lamp that burns steadily and is briefly eclipsed. Two interruptions, a pause, then one more.",
+    notation: "Oc(2) W 12s",
+    name: "Occulting",
+    station: "Sagar Island",
+    gloss:
+      "The inverse, and rarer: a lamp that burns steadily and is briefly eclipsed. What you count is the darkness, not the light.",
   },
   {
-    notation: "Iso W 4s",
+    notation: "Iso W 6s",
     name: "Isophase",
-    gloss: "Light and dark of exactly equal length. Unmistakable, and unused anywhere on this stretch of coast.",
+    station: "Kanhoji Angre",
+    gloss:
+      "Light and dark of exactly equal length. Unmistakable once you have seen it, and on this coast it belongs to one station only.",
   },
   {
     notation: "VQ(9) W 10s",
     name: "Very quick",
-    gloss: "Between fifty and eighty flashes a minute. Nine of them in a group always means the same thing: a west cardinal.",
+    station: null,
+    gloss:
+      "Between fifty and eighty flashes a minute. Nine in a group always means one thing — a west cardinal mark — so it marks a danger rather than a landfall. No station on this coast keeps it.",
   },
 ];
 
+/** The four fields of a characteristic, in the order they are written. */
 export const GLOSSARY: Array<{ term: string; meaning: string }> = [
   { term: "Fl", meaning: "Flashing — the period of light is shorter than the period of darkness." },
   { term: "Oc", meaning: "Occulting — the light is on for longer than it is off." },
@@ -386,8 +230,24 @@ export const GLOSSARY: Array<{ term: string; meaning: string }> = [
   { term: "VQ", meaning: "Very quick flashing — 50 to 80 flashes per minute." },
   { term: "(3)", meaning: "A group of three flashes, repeated each period." },
   { term: "(2+1)", meaning: "A composite group: two elements, a pause, then one." },
-  { term: "W", meaning: "White light." },
+  { term: "W", meaning: "White light. Every station on this coast is white." },
   { term: "R", meaning: "Red light — usually marking a foul sector." },
   { term: "G", meaning: "Green light." },
   { term: "20s", meaning: "The full cycle takes twenty seconds, then repeats exactly." },
 ];
+
+/**
+ * A characteristic split into the pieces a reader has to parse separately:
+ * kind, group, colour, period. Used to annotate one string in full.
+ */
+export function anatomy(raw: string): Array<{ part: string; label: string }> {
+  const m = NOTATION.exec(raw.trim());
+  if (!m) throw new Error(`Unreadable light characteristic: ${raw}`);
+  const parts: Array<{ part: string; label: string }> = [
+    { part: m[1], label: "kind" },
+  ];
+  if (m[2]) parts.push({ part: `(${m[2]})`, label: "group" });
+  parts.push({ part: m[3], label: "colour" });
+  parts.push({ part: `${m[4]}s`, label: "period" });
+  return parts;
+}

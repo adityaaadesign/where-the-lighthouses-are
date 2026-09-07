@@ -25,7 +25,7 @@ const mono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Where the Lighthouses Are",
   description:
-    "Twelve lights of the Iroise Sea, each blinking the exact character that tells it apart in the dark — in real time.",
+    "Fifteen working lighthouses of the Indian coast, each blinking the exact character that tells it apart in the dark — in real time.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

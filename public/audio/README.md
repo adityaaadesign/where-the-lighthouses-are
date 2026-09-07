@@ -23,13 +23,9 @@ filename below, and drop it in this folder.
 | ------------------- | ---------------------------------------------------------------------- | ------- |
 | `ambient-sea.mp3`   | calm ocean waves loop, distant surf — 1–3 min, no gulls, no music       | Background bed, everywhere |
 | `ambient-music.mp3` | slow ambient drone or cinematic pad — no drums, no melody               | Second bed, sits under the first |
-| `tick.mp3`          | soft UI hover tick, very short                                          | Hover on nav, switches, sort headers |
-| `click.mp3`         | muted UI click / soft button press                                      | Buttons and links |
+| `tick.mp3`          | soft UI hover tick, very short                                          | Hover on the nav |
+| `click.mp3`         | muted UI click / soft button press                                      | Nav links |
 | `select.mp3`        | warm marimba or bell note, short decay                                  | Selecting a station; arriving at one on the voyage |
-| `switch-on.mp3`     | mechanical toggle switch on, analog                                     | The Keeper's Desk switchboard |
-| `switch-off.mp3`    | mechanical toggle switch off                                            | The Keeper's Desk switchboard |
-| `ping.mp3`          | sonar ping / radar blip, clean and short                                | The Radar sweep |
-| `close.mp3`         | soft UI dismiss / panel close                                           | Closing a panel |
 
 ## Two things worth knowing
 
