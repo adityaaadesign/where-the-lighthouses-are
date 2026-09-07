@@ -53,13 +53,26 @@ export function CoastMap({
         className="block h-auto max-h-[74svh] w-full"
         aria-label="The Indian coast, with fifteen lighthouse stations"
       >
+        <defs>
+          <filter id="coast-edge" x="-12%" y="-12%" width="124%" height="124%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="0.9" result="fat" />
+            <feComposite in="fat" in2="SourceAlpha" operator="out" result="ring" />
+            <feFlood floodColor="#6fd3e8" floodOpacity="0.7" result="ink" />
+            <feComposite in="ink" in2="ring" operator="in" result="edge" />
+            <feGaussianBlur in="edge" stdDeviation="0.9" result="soft" />
+            <feMerge>
+              <feMergeNode in="soft" />
+              <feMergeNode in="edge" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <path d={INDIA_LANDMASS} fillRule="nonzero" fill="#0a1420" />
         <path
           d={INDIA_LANDMASS}
           fillRule="nonzero"
           fill="#0a1420"
-          stroke="rgba(111,211,232,.22)"
-          strokeWidth={0.6}
-          vectorEffect="non-scaling-stroke"
+          filter="url(#coast-edge)"
         />
 
         {LIGHTHOUSES.map((l, i) => {

@@ -73,8 +73,13 @@ export function Term({
         createPortal(
           <span
             role="tooltip"
-            className="pointer-events-none rounded-xl border border-lamp/25 bg-ink-700 p-3 text-left text-[length:var(--text-fine)] leading-relaxed font-normal tracking-normal text-foreground normal-case shadow-[0_18px_50px_rgba(0,0,0,.7)]"
+            className="pointer-events-none rounded-xl border border-lamp/30 p-3 text-left text-[length:var(--text-fine)] leading-relaxed font-normal tracking-normal text-foreground normal-case shadow-[0_18px_50px_rgba(0,0,0,.55)]"
             style={{
+              // Glass: the page reads through it, so the word underneath is
+              // never fully hidden by its own definition.
+              background: "color-mix(in oklab, var(--ink-700) 68%, transparent)",
+              backdropFilter: "blur(20px) saturate(1.3)",
+              WebkitBackdropFilter: "blur(20px) saturate(1.3)",
               position: "fixed",
               zIndex: 999,
               width: "min(18rem, 72vw)",

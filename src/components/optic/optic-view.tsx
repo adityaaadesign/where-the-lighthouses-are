@@ -5,6 +5,7 @@ import { ControlPanel } from "@/components/optic/control-panel";
 import { CoastMap, StationCard } from "@/components/optic/coast-map";
 import { NightWatch } from "@/components/optic/night-watch";
 import { OpticStage } from "@/components/optic/optic-stage";
+import { LandfallHero } from "@/components/optic/landfall-hero";
 import { Term } from "@/components/optic/term";
 import {
   charOf,
@@ -84,51 +85,7 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
   return (
     <main className="flex-1">
       <div className="mx-auto max-w-[82rem] px-5 md:px-9">
-        <header className="flex flex-wrap items-baseline justify-between gap-5 border-b border-white/[0.07] pt-6 pb-7">
-          <div>
-            <p className="eyebrow">Fifteen lights · one coast · true speed</p>
-            <h1 className="mt-2 text-[clamp(28px,4.4vw,52px)] leading-none font-extralight tracking-[-0.03em]">
-              The{" "}
-              <em className="beacon-glow font-serif text-[1.12em] italic">
-                Optic
-              </em>
-            </h1>
-          </div>
-          <p className="max-w-[44ch] flex-[1_1_320px] text-[length:var(--text-fine)] text-muted-foreground">
-            Every lighthouse keeps a different rhythm. That rhythm is its name at
-            sea — and the only thing telling one point of light from another.
-          </p>
-        </header>
-
-        {/* ---- the instrument -------------------------------------------- */}
-        <div
-          className={cn(
-            "grid gap-5 pt-6",
-            tune && "lg:grid-cols-[minmax(0,1fr)_356px] lg:items-start"
-          )}
-        >
-          <OpticStage
-            char={char}
-            tint={tint}
-            spread={s.spread}
-            rings={s.rings}
-            lampSize={s.lampSize}
-            glow={s.glow}
-            opticSize={s.opticSize}
-            beamStrength={s.beamStrength}
-            reverse={s.reverse}
-            showBeams={s.showBeams}
-            showTicks={s.showTicks}
-          />
-          {tune && (
-            <ControlPanel
-              s={s}
-              set={set}
-              reset={() => setS(DEFAULTS)}
-              char={char}
-            />
-          )}
-        </div>
+        <LandfallHero />
 
         {/* ---- decoder ---------------------------------------------------- */}
         <section className="py-14">
@@ -179,33 +136,7 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
           </p>
         </section>
 
-        {/* ---- the coast --------------------------------------------------- */}
-        <section className="py-14">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <p className="eyebrow">The coast</p>
-              <h2 className="mt-2 text-[length:var(--text-title)] leading-none font-extralight tracking-[-0.03em]">
-                Fifteen, blinking their own.
-              </h2>
-            </div>
-            <p className="max-w-[52ch] text-[length:var(--text-fine)] text-muted-foreground">
-              Every light runs its real rhythm. Pick one and the optic above
-              becomes it. The outline follows the{" "}
-              <Term k="boundary">official Indian depiction</Term>, and each{" "}
-              <Term k="station">station</Term> sits at its true position.
-            </p>
-          </div>
 
-          <div className="grid gap-5 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:items-start">
-            <CoastMap
-              selected={station.id}
-              onSelect={selectStation}
-              showRange={s.showRange}
-              showNames={s.showNames}
-            />
-            <StationCard l={station} tint={tint} />
-          </div>
-        </section>
 
         {/* ---- the six words that matter ----------------------------------- */}
         <section className="border-y border-white/[0.07] py-7">
@@ -222,6 +153,67 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
             ))}
           </dl>
         </section>
+
+        {/* ---- the coast --------------------------------------------------- */}
+        <section className="py-14">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <p className="eyebrow">The coast</p>
+              <h2 className="mt-2 text-[clamp(30px,4vw,48px)] leading-[1.02] font-extralight tracking-[-0.03em]">
+                Fifteen,{" "}
+                <em className="beacon-glow font-serif text-[1.12em] italic">
+                  blinking their own
+                </em>
+              </h2>
+            </div>
+            <p className="max-w-[34ch] text-[length:var(--text-fine)] text-muted-foreground">
+              Real rhythms, real positions. Pick one.{" "}
+              <Term k="boundary">Official outline</Term>.
+            </p>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:items-start">
+            <CoastMap
+              selected={station.id}
+              onSelect={selectStation}
+              showRange={s.showRange}
+              showNames={s.showNames}
+            />
+            <StationCard l={station} tint={tint} />
+          </div>
+        </section>
+
+
+
+        {/* ---- the instrument -------------------------------------------- */}
+        <div
+          className={cn(
+            "grid gap-5 pt-6",
+            tune && "lg:grid-cols-[minmax(0,1fr)_356px] lg:items-start"
+          )}
+        >
+          <OpticStage
+            char={char}
+            tint={tint}
+            spread={s.spread}
+            rings={s.rings}
+            lampSize={s.lampSize}
+            glow={s.glow}
+            opticSize={s.opticSize}
+            beamStrength={s.beamStrength}
+            reverse={s.reverse}
+            showBeams={s.showBeams}
+            showTicks={s.showTicks}
+          />
+          {tune && (
+            <ControlPanel
+              s={s}
+              set={set}
+              reset={() => setS(DEFAULTS)}
+              char={char}
+            />
+          )}
+        </div>
 
         {/* ---- night watch ------------------------------------------------- */}
         <section className="pb-16">

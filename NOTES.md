@@ -115,6 +115,33 @@ source, so its `stone-*` palette was mapped onto this project's tokens, and
 `LogoMarquee`'s `face()` was changed to show the label beside the mark rather
 than `sr-only` behind it. Both are deliberate local edits, not upstream drift.
 
+## Landfall
+
+The project is named **Landfall** — the moment a light resolves out of the dark
+and you know where you are. "The Optic" is the name of the *section*, not the
+site. `layout.tsx` and `/optic` carry the new title; `/`, `/heroes` and
+`/hero/N` still say "Where the lighthouses are" and want a sweep once the
+homepage is settled.
+
+`landfall-hero.tsx` is the opening: a night horizon with all fifteen stations
+strung along it in coast order, each blinking its real characteristic, phase-
+offset, riding higher or lower by its real focal plane. The skyline is the data.
+Each lamp sits over a dim always-on dot, because a flashing light is dark about
+ninety per cent of the time and the horizon would otherwise read as empty.
+
+Page order: hero → decoder → six words → coast map → **the optic** → night
+watch. The optic sits between the map and the quiz deliberately; the quiz leans
+on it.
+
+### Tailwind arbitrary values are unreliable here
+
+Repeatedly bitten: `z-[999]`, `w-[min(18rem,72vw)]`, `text-[clamp(...)]`,
+`min-h-[76svh]` and `h-[7px] w-[7px]` all silently failed to generate — the
+last one gave the hero lamps a 0×0 box, so they were invisible while present in
+the DOM. Anything load-bearing (size, stacking, position) in these components is
+set with inline `style` instead. Worth a proper look at the Tailwind v4 +
+Turbopack content scan; until then, do not trust an arbitrary value to render.
+
 ## The Optic, on localhost
 
 `/optic` is what a visitor gets. `/optic/tune` is the same component with a

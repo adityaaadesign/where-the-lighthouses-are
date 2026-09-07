@@ -24,7 +24,7 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Where the Lighthouses Are",
+  title: "Landfall — Fifteen Lights of the Indian Coast",
   description:
     "Fifteen working lighthouses of the Indian coast, each blinking the exact character that tells it apart in the dark — in real time.",
 };
