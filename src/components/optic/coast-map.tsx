@@ -19,6 +19,22 @@ import { cn } from "@/lib/utils";
  */
 const PX_PER_NM = MAP_WIDTH / (97.39 - 68.1) / 60;
 
+/**
+ * Six stations sit close enough that their labels would collide at a readable
+ * size, so those are nudged by hand. Presentation only — the dots themselves
+ * stay on the projected coordinates.
+ */
+const LABEL: Record<string, { dx: number; dy: number; anchor: "start" | "end" }> = {
+  "prongs-reef": { dx: 9, dy: -5, anchor: "start" },
+  "kanhoji-angre": { dx: 9, dy: 12, anchor: "start" },
+  chennai: { dx: 9, dy: -3, anchor: "start" },
+  mahabalipuram: { dx: 9, dy: 13, anchor: "start" },
+  vizhinjam: { dx: -9, dy: 1, anchor: "end" },
+  minicoy: { dx: -9, dy: 4, anchor: "end" },
+  kanyakumari: { dx: 9, dy: 13, anchor: "start" },
+};
+const DEFAULT_LABEL = { dx: 9, dy: 4, anchor: "start" as const };
+
 export function CoastMap({
   selected,
   onSelect,
@@ -40,9 +56,9 @@ export function CoastMap({
         <path
           d={INDIA_LANDMASS}
           fillRule="nonzero"
-          fill="#0b1826"
-          stroke="rgba(111,211,232,.5)"
-          strokeWidth={0.9}
+          fill="#0a1420"
+          stroke="rgba(111,211,232,.22)"
+          strokeWidth={0.6}
           vectorEffect="non-scaling-stroke"
         />
 
@@ -97,18 +113,29 @@ export function CoastMap({
                   filter: "drop-shadow(0 0 5px var(--lamp))",
                 }}
               />
-              {showNames && (
-                <text
-                  x={p.x + 7.5}
-                  y={p.y + 3}
-                  className="font-mono"
-                  fontSize={9}
-                  fill={on ? "#fff" : "rgba(230,238,245,.75)"}
-                  style={{ letterSpacing: "0.05em" }}
-                >
-                  {l.name}
-                </text>
-              )}
+              {showNames &&
+                (() => {
+                  const o = LABEL[l.id] ?? DEFAULT_LABEL;
+                  return (
+                    <text
+                      x={p.x + o.dx}
+                      y={p.y + o.dy}
+                      textAnchor={o.anchor}
+                      className="font-mono"
+                      fontSize={12}
+                      fill={on ? "#fff" : "rgba(230,238,245,.92)"}
+                      /* Painted stroke-behind-fill so a name stays readable
+                         wherever it crosses the coastline. */
+                      stroke="var(--ink-950)"
+                      strokeWidth={3}
+                      paintOrder="stroke"
+                      strokeLinejoin="round"
+                      style={{ letterSpacing: "0.02em" }}
+                    >
+                      {l.name}
+                    </text>
+                  );
+                })()}
             </g>
           );
         })}
@@ -194,9 +221,11 @@ export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
         </svg>
       </div>
 
-      <p className={cn("text-[length:var(--text-fine)] leading-relaxed text-muted-foreground")}>
-        {l.note}
-      </p>
+      <blockquote className={cn("border-l-2 border-lamp/45 pl-4")}>
+        <p className="font-serif text-[clamp(17px,1.5vw,21px)] leading-[1.45] text-foreground/90 italic">
+          {l.note}
+        </p>
+      </blockquote>
     </div>
   );
 }

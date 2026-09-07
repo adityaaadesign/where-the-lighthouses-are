@@ -107,3 +107,16 @@ export const TERMS = {
 export type TermKey = keyof typeof TERMS;
 
 export const TERM_KEYS = Object.keys(TERMS) as TermKey[];
+
+/**
+ * The six you cannot read a light without. Everything else is defined where it
+ * is used — inline, on the word itself — rather than in a list nobody reads.
+ */
+export const CORE_TERMS: TermKey[] = [
+  "characteristic",
+  "group",
+  "period",
+  "focal",
+  "range",
+  "sector",
+];

@@ -11,6 +11,18 @@ export type OpticState = {
   colour: LightColour;
   tint: string;
   spread: number;
+  /** Fresnel rings drawn around the lamp. */
+  rings: number;
+  /** Radius of the lamp itself, in viewBox units. */
+  lampSize: number;
+  /** Bloom around the lamp, in px. */
+  glow: number;
+  /** Widest the lens is allowed to draw, in px. */
+  opticSize: number;
+  /** Beam opacity, 0–100. */
+  beamStrength: number;
+  /** Optics turn either way in the real world. */
+  reverse: boolean;
   showBeams: boolean;
   showTicks: boolean;
   showRange: boolean;
@@ -38,6 +50,12 @@ export function stateFromStation(id: string): OpticState {
     colour: c.colours[0],
     tint: HEX[c.colours[0]],
     spread: 20,
+    rings: 5,
+    lampSize: 6,
+    glow: 10,
+    opticSize: 500,
+    beamStrength: 100,
+    reverse: false,
     showBeams: true,
     showTicks: true,
     showRange: false,

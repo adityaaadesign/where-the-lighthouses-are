@@ -12,7 +12,8 @@ import {
   type Characteristic,
 } from "@/lib/lights";
 
-const RINGS = [86, 74, 62, 50, 38];
+/** Fresnel rings, outermost first. The slider takes the first N of these. */
+const RINGS = [86, 74, 62, 50, 38, 28, 21];
 
 /**
  * The lens, head-on.
@@ -26,12 +27,24 @@ export function OpticStage({
   char,
   tint,
   spread = 20,
+  rings = 5,
+  lampSize = 6,
+  glow = 10,
+  opticSize = 500,
+  beamStrength = 100,
+  reverse = false,
   showBeams = true,
   showTicks = true,
 }: {
   char: Characteristic;
   tint: string;
   spread?: number;
+  rings?: number;
+  lampSize?: number;
+  glow?: number;
+  opticSize?: number;
+  beamStrength?: number;
+  reverse?: boolean;
   showBeams?: boolean;
   showTicks?: boolean;
 }) {
@@ -77,14 +90,19 @@ export function OpticStage({
         </span>
       </div>
 
-      <div className="relative mx-auto aspect-square w-[min(80vw,500px)] pt-14 pb-1">
+      <div
+        className="relative mx-auto aspect-square pt-14 pb-1"
+        style={{ width: `min(80vw, ${opticSize}px)` }}
+      >
         {showBeams && rotating && (
           <div
             data-light-anim=""
             className="absolute inset-x-0 top-14 bottom-1 rounded-full blur-[3px]"
             style={{
               background: `conic-gradient(from 0deg, ${stops})`,
+              opacity: beamStrength / 100,
               animation: `lh-beam-rotate ${char.period}s linear infinite`,
+              animationDirection: reverse ? "reverse" : "normal",
               maskImage:
                 "radial-gradient(closest-side, rgba(0,0,0,.15) 6%, #000 24%, rgba(0,0,0,.3) 76%, transparent 100%)",
               WebkitMaskImage:
@@ -94,7 +112,7 @@ export function OpticStage({
         )}
 
         <svg viewBox="0 0 200 200" className="relative block h-auto w-full">
-          {RINGS.map((r, i) => (
+          {RINGS.slice(0, rings).map((r, i) => (
             <circle
               key={r}
               cx="100"
@@ -127,16 +145,16 @@ export function OpticStage({
                 );
               })}
 
-          <circle cx="100" cy="100" r="17" fill={tint} opacity="0.1" />
+          <circle cx="100" cy="100" r={lampSize * 2.8} fill={tint} opacity="0.1" />
           <circle
             data-light-anim=""
             cx="100"
             cy="100"
-            r="6"
+            r={lampSize}
             fill={tint}
             style={{
               animation: `${anim} ${char.period}s linear infinite`,
-              filter: `drop-shadow(0 0 10px ${tint})`,
+              filter: `drop-shadow(0 0 ${glow}px ${tint})`,
             }}
           />
         </svg>

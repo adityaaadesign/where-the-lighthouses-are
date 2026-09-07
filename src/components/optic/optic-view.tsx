@@ -16,7 +16,7 @@ import {
 } from "@/components/optic/state";
 import { LIGHTHOUSES } from "@/lib/lighthouses";
 import { notationOf } from "@/lib/lights";
-import { TERMS, TERM_KEYS, type TermKey } from "@/lib/terms";
+import { CORE_TERMS, TERMS, type TermKey } from "@/lib/terms";
 import { cn } from "@/lib/utils";
 
 /** Which piece of the notation a decoder chip explains. */
@@ -111,6 +111,12 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
             char={char}
             tint={tint}
             spread={s.spread}
+            rings={s.rings}
+            lampSize={s.lampSize}
+            glow={s.glow}
+            opticSize={s.opticSize}
+            beamStrength={s.beamStrength}
+            reverse={s.reverse}
             showBeams={s.showBeams}
             showTicks={s.showTicks}
           />
@@ -201,21 +207,15 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
           </div>
         </section>
 
-        {/* ---- glossary ---------------------------------------------------- */}
-        <section className="py-14">
-          <div className="mb-5">
-            <p className="eyebrow">Every term, once</p>
-            <h2 className="mt-2 text-[length:var(--text-title)] leading-none font-extralight tracking-[-0.03em]">
-              Plain words.
-            </h2>
-          </div>
-          <dl className="grid gap-px overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.06] sm:grid-cols-2 xl:grid-cols-3">
-            {TERM_KEYS.map((k) => (
-              <div key={k} className="bg-ink-850 px-4 py-3.5">
-                <dt className="font-mono text-[length:var(--text-fine)] text-lamp-soft">
+        {/* ---- the six words that matter ----------------------------------- */}
+        <section className="border-y border-white/[0.07] py-7">
+          <dl className="flex flex-wrap gap-x-10 gap-y-4">
+            {CORE_TERMS.map((k) => (
+              <div key={k} className="max-w-[30ch] flex-[1_1_15rem]">
+                <dt className="font-serif text-[19px] leading-none text-lamp-soft italic">
                   {TERMS[k].title}
                 </dt>
-                <dd className="mt-1 text-[length:var(--text-fine)] leading-relaxed text-muted-foreground">
+                <dd className="mt-1.5 text-[length:var(--text-meta)] leading-[1.5] text-muted-foreground">
                   {TERMS[k].body}
                 </dd>
               </div>

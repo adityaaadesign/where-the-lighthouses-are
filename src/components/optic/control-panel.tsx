@@ -301,6 +301,56 @@ export function ControlPanel({
             stepper={false}
             onChange={(v) => set({ spread: v })}
           />
+          <Slider
+            id="beamStrength"
+            label="Beam strength"
+            value={s.beamStrength}
+            min={0}
+            max={100}
+            step={5}
+            suffix="%"
+            stepper={false}
+            disabled={!s.showBeams}
+            onChange={(v) => set({ beamStrength: v })}
+          />
+          <Slider
+            id="rings"
+            label="Fresnel rings"
+            value={s.rings}
+            min={0}
+            max={7}
+            onChange={(v) => set({ rings: v })}
+          />
+          <Slider
+            id="lampSize"
+            label="Lamp size"
+            value={s.lampSize}
+            min={3}
+            max={14}
+            stepper={false}
+            onChange={(v) => set({ lampSize: v })}
+          />
+          <Slider
+            id="glow"
+            label="Glow"
+            value={s.glow}
+            min={0}
+            max={40}
+            suffix=" px"
+            stepper={false}
+            onChange={(v) => set({ glow: v })}
+          />
+          <Slider
+            id="opticSize"
+            label="Lens size"
+            value={s.opticSize}
+            min={280}
+            max={620}
+            step={10}
+            suffix=" px"
+            stepper={false}
+            onChange={(v) => set({ opticSize: v })}
+          />
           <Switch
             label="Show beams"
             checked={s.showBeams}
@@ -310,6 +360,11 @@ export function ControlPanel({
             label="Show flash marks"
             checked={s.showTicks}
             onChange={(v) => set({ showTicks: v })}
+          />
+          <Switch
+            label="Turn anticlockwise"
+            checked={s.reverse}
+            onChange={(v) => set({ reverse: v })}
           />
         </Group>
 
