@@ -1,1 +1,97 @@
 @AGENTS.md
+
+# Where the Lighthouses Are
+
+Portfolio piece. Fifteen working lighthouses of the Indian coast. Next.js 16
+(App Router, Turbopack) · React 19 · Tailwind v4 · shadcn/ui (`base-nova`, Base
+UI under the hood, **not** Radix).
+
+## Commands
+
+```bash
+npm run dev                  # dev server, port 3000
+npm run build                # all routes must stay statically prerendered
+npx tsc --noEmit             # must be clean
+npx eslint src --max-warnings 0   # must be clean; React-compiler rules are ON
+node scripts/build-map.mjs   # regenerate src/lib/india-map.generated.ts
+```
+
+Add components:
+
+```bash
+npx shadcn@latest add <name>                    # shadcn
+npx shadcn@latest add @react-bits/<Name>-TS-TW  # React Bits (registry configured)
+```
+
+Never run dev servers with the Bash tool — use `preview_start`.
+
+## Routes
+
+`/` homepage (hero → scroll transition → Voyage) · `/versions` review gallery ·
+`/v1`–`/v6` the six directions. **v5 Voyage is the chosen direction**; the
+homepage embeds it via `<Voyage chrome={false} />`.
+
+## Architecture
+
+**The notation engine is the single source of truth.** `src/lib/lights.ts` parses
+admiralty strings (`Fl(3) W 20s`) into on/off segments. Those segments produce:
+the CSS `@keyframes` every blinking element uses, the to-scale timing strips, the
+canvas lamp intensity, and the plain-English sentence in
+`describeCharacteristic()`. Change a characteristic string and everything
+downstream changes. Never hand-author a blink loop or duplicate a description.
+
+**Map geometry is generated, never hand-edited.** `scripts/stations.mjs` holds
+the station coordinates (source of truth). `scripts/build-map.mjs` projects them
+and the boundary through one shared Mercator and writes
+`src/lib/india-map.generated.ts`. No mapping library ships to the browser.
+
+- The India boundary **must** be the official Indian depiction — J&K in full,
+  Ladakh included, north to 37.08°N. Natural Earth is wrong for this (stops at
+  35.50°N, gives Aksai Chin to China) and was replaced for exactly that reason.
+- Districts in the source share no arcs, so `topojson.merge` does **not** work.
+  Per-state paths are concatenated and filled with `fill-rule: nonzero` to get
+  the silhouette; the coastline is lifted from that silhouette with an SVG
+  dilate/subtract edge filter, never stroked.
+- `scripts/data/` is gitignored (4 MB third-party GeoJSON from
+  `udit-001/india-maps-data`). The generated module is committed so the app
+  builds without it.
+
+**Illustrations are parametric.** `lighthouse-illustration.tsx` draws each tower
+from its own `shape`/`band`/height record. No images.
+
+**Sound: files override synthesis.** `src/lib/sound.ts` synthesises every cue via
+Web Audio. If a file named in `src/lib/audio-manifest.ts` exists under
+`public/audio/`, it is used instead. Missing files are cached as misses. The site
+is never silent and never blocked on assets. Pixabay's API has no audio endpoint
+— files are added by hand; see `public/audio/README.md`.
+
+**Design tokens live at the top of `src/app/globals.css`.** One ground ramp
+(`--ink-950…600`), one warm light (`--lamp`), one cold water (`--tide`), plus the
+real `--sector-red`/`--sector-green` a navigator sees. Type scale is
+`--text-meta…--text-hero`. Use tokens, not literals.
+
+## Conventions
+
+- **Lint is strict and non-negotiable.** `react-hooks/purity`, `refs`,
+  `set-state-in-effect` are errors. No `performance.now()` in render, no ref
+  writes during render (put them in an effect), no `setState` directly in an
+  effect body. Fix the code; don't disable the rule.
+- Vendored React Bits live in `src/components/reactbits/` with a **scoped**
+  ESLint relaxation in `eslint.config.mjs`. That relaxation stops at that
+  directory. Keep them close to upstream so they can be re-pulled.
+- **Never park content at `opacity: 0` waiting on an animation.** A stalled
+  animation then hides real content. Learned the hard way twice.
+- Base UI's `Collapsible` height/starting-style handshake is unreliable here — a
+  `useState` + conditional render was used instead. Don't reintroduce it.
+- Anchors rendered through shadcn `Button` need `nativeButton={false}`.
+- Literal `//` at the start of JSX text parses as a comment — wrap in braces:
+  `{"// Fifteen stations"}`.
+- Respect `prefers-reduced-motion`; `[data-light-anim]` is the hook that stops
+  all blinking.
+
+## Data honesty
+
+Names, states, coordinates, structures and histories are held to a high bar.
+Characteristic, focal plane, tower height and nominal range are **best-effort**
+and must stay flagged in the colophon as needing verification against the
+current DGLL List of Lights. Do not quietly present them as authoritative.

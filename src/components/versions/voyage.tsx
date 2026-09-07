@@ -21,7 +21,7 @@ const LEG = 620; // scroll distance per station, px
  * station drifts into a fixed reticle, and the record for that station is
  * whatever is currently under the crosshair. You arrive at each light in turn.
  */
-export function Voyage() {
+export function Voyage({ chrome = true }: { chrome?: boolean }) {
   const [progress, setProgress] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
   const spoken = useRef(-1);
@@ -225,19 +225,23 @@ export function Voyage() {
           </div>
         </div>
 
-        <div className="absolute top-0 left-0 z-10 p-5 md:p-8">
-          <h1 className="text-[clamp(1.4rem,3vw,2.1rem)] leading-[0.95] font-extralight tracking-[-0.04em]">
-            VOYAGE
-          </h1>
-          <p className="mt-3 font-mono text-[10px] leading-relaxed tracking-[0.14em] text-muted-foreground">
-            {"// Scroll to sail"}
-            <br />
-            Gujarat to Bengal
-          </p>
-        </div>
-        <div className="absolute top-0 right-0 z-10 p-5 md:p-8">
-          <SoundToggle />
-        </div>
+        {chrome && (
+          <>
+            <div className="absolute top-0 left-0 z-10 p-5 md:p-8">
+              <h1 className="text-[clamp(1.4rem,3vw,2.1rem)] leading-[0.95] font-extralight tracking-[-0.04em]">
+                VOYAGE
+              </h1>
+              <p className="mt-3 font-mono text-[10px] leading-relaxed tracking-[0.14em] text-muted-foreground">
+                {"// Scroll to sail"}
+                <br />
+                Gujarat to Bengal
+              </p>
+            </div>
+            <div className="absolute top-0 right-0 z-10 p-5 md:p-8">
+              <SoundToggle />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
