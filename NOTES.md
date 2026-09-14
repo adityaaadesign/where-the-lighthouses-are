@@ -115,6 +115,31 @@ source, so its `stone-*` palette was mapped onto this project's tokens, and
 `LogoMarquee`'s `face()` was changed to show the label beside the mark rather
 than `sr-only` behind it. Both are deliberate local edits, not upstream drift.
 
+## Three.js / React Three Fiber
+
+`three`, `@react-three/fiber` (v9, React 19), `@react-three/drei` and `gsap`
+are installed. Two scenes live in `src/components/optic/three/`:
+
+- **`beacon-scene.tsx`** — the hero. A tower on a headland with real cones of
+  light turning about the lantern. The cone geometry carries a vertex-colour
+  falloff (bright at the apex, gone by the far end) so additive blending reads
+  as light in haze rather than a solid ramp; without it the beams look like
+  runways. Camera sits near the beam plane on purpose — from above, horizontal
+  beams read as fans lying on the water.
+- **`tower-scene.tsx`** — one station in the card, profile from its `shape`,
+  daymark rings from its `band`, height from the real metres, turning slowly.
+
+Both drive brightness from `intensityAt()` inside `useFrame`, so the 3D is on
+the same engine as everything else — no choreography, no hand-tuned loops.
+
+**Canvas sizing:** R3F measures its parent, and only an absolutely-filled box
+reports a size reliably. A canvas stuck at 300×150 is this, not a bug in the
+scene. (A third canvas on the page belongs to the Agentation toolbar.)
+
+**Spline is not wired up.** It loads a scene authored in Spline's editor from
+their CDN; there is no scene to load until one is designed and its URL handed
+over. Say the word and it is a small component.
+
 ## Coastlight
 
 The project is **Coastlight** — "ever wondered where India's lighthouses are?"

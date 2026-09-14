@@ -1,6 +1,6 @@
 "use client";
 
-import { LighthouseIllustration } from "@/components/lighthouse-illustration";
+import { TowerScene } from "@/components/optic/three/tower-scene";
 import {
   INDIA_LANDMASS,
   MAP_HEIGHT,
@@ -195,13 +195,16 @@ export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
         </span>
       </div>
 
-      {/* The tower, drawn from its own record — shape, banding and height are
-          this station's, not a stand-in. Its lamp keeps the real rhythm. */}
-      <div className="relative my-2 flex justify-center">
-        <LighthouseIllustration
-          lighthouse={l}
-          className="h-[min(38svh,330px)] w-auto"
-        />
+      {/* The tower, built from its own record — profile from its shape, daymark
+          from its banding, height from the real metres — and turning, because a
+          lighthouse is a solid thing and a flat drawing kept saying otherwise. */}
+      <div
+        className="relative my-2"
+        style={{ height: "min(40svh, 340px)" }}
+      >
+        <div style={{ position: "absolute", inset: 0 }}>
+          <TowerScene key={l.id} lighthouse={l} tint={tint} />
+        </div>
       </div>
 
       {/* The figures, said out loud instead of tabulated. */}
