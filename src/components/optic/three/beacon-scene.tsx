@@ -54,7 +54,10 @@ function Beam({
   useFrame(() => {
     const v = lit.current;
     for (const m of mats.current) {
-      if (m) m.opacity = m.userData.base * (0.12 + 0.88 * v);
+      // Broadened on purpose: the raw curve is honest but leaves the hero dark
+      // most of the period, and a hero has to hold the frame between flashes.
+      const eased = Math.pow(v, 0.5);
+      if (m) m.opacity = m.userData.base * (0.34 + 0.66 * eased);
     }
   });
 
@@ -107,8 +110,8 @@ function Tower({ colour, lit }: { colour: THREE.Color; lit: React.RefObject<numb
     const v = lit.current;
     const lm = lamp.current?.material as THREE.MeshBasicMaterial | undefined;
     const gm = glow.current?.material as THREE.MeshBasicMaterial | undefined;
-    if (lm) lm.opacity = 0.35 + v * 0.65;
-    if (gm) gm.opacity = v * 0.4;
+    if (lm) lm.opacity = 1;
+    if (gm) gm.opacity = 0.18 + Math.pow(v, 0.5) * 0.42;
     if (light.current) light.current.intensity = 6 + v * 130;
   });
 
@@ -138,7 +141,7 @@ function Tower({ colour, lit }: { colour: THREE.Color; lit: React.RefObject<numb
           metalness={0.5}
           side={THREE.DoubleSide}
           transparent
-          opacity={0.5}
+          opacity={0.82}
         />
       </mesh>
       {/* roof */}
@@ -149,11 +152,11 @@ function Tower({ colour, lit }: { colour: THREE.Color; lit: React.RefObject<numb
 
       {/* the lamp */}
       <mesh ref={lamp} position={[0, 2.5, 0]}>
-        <sphereGeometry args={[0.72, 20, 20]} />
-        <meshBasicMaterial color={colour} transparent opacity={0.4} toneMapped={false} />
+        <sphereGeometry args={[0.62, 24, 24]} />
+        <meshBasicMaterial color="#fff6e2" toneMapped={false} />
       </mesh>
       <mesh ref={glow} position={[0, 2.5, 0]}>
-        <sphereGeometry args={[1.9, 20, 20]} />
+        <sphereGeometry args={[1.75, 24, 24]} />
         <meshBasicMaterial
           color={colour}
           transparent
@@ -168,31 +171,78 @@ function Tower({ colour, lit }: { colour: THREE.Color; lit: React.RefObject<numb
   );
 }
 
-function Sea({ colour, lit }: { colour: THREE.Color; lit: React.RefObject<number> }) {
-  const pool = useRef<THREE.Mesh>(null);
-  useFrame(() => {
-    const m = pool.current?.material as THREE.MeshBasicMaterial | undefined;
-    if (m) m.opacity = lit.current * 0.16;
+function Sea() {
+  const water = useRef<THREE.Mesh>(null);
+  const rest = useRef<Float32Array | null>(null);
+  const frame = useRef(0);
+
+  const geo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(420, 420, 96, 96);
+    return g;
+  }, []);
+
+  useFrame(({ clock }) => {
+    const mesh = water.current;
+    if (!mesh) return;
+    const pos = mesh.geometry.attributes.position as THREE.BufferAttribute;
+    if (!rest.current) rest.current = Float32Array.from(pos.array as Float32Array);
+    const base = rest.current;
+    const t = clock.getElapsedTime();
+
+    // Swell: a few crossing sine trains, shorter and choppier close in.
+    for (let i = 0; i < pos.count; i++) {
+      const x = base[i * 3];
+      const y = base[i * 3 + 1];
+      const z =
+        Math.sin(x * 0.085 + t * 0.75) * 0.62 +
+        Math.sin(y * 0.11 - t * 0.55) * 0.46 +
+        Math.sin((x + y) * 0.19 + t * 1.25) * 0.2 +
+        Math.sin((x - y) * 0.3 - t * 1.7) * 0.09;
+      pos.setZ(i, z);
+    }
+    pos.needsUpdate = true;
+    // Normals are what make the swell catch the moon, but they are the
+    // expensive half — every other frame is indistinguishable at this scale.
+    frame.current = (frame.current + 1) % 2;
+    if (frame.current === 0) mesh.geometry.computeVertexNormals();
   });
+
   return (
-    <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -17.4, 0]}>
-        <planeGeometry args={[400, 400]} />
-        <meshStandardMaterial color="#03070d" roughness={0.92} metalness={0.05} />
-      </mesh>
-      {/* the light, lying on the water */}
-      <mesh ref={pool} rotation={[-Math.PI / 2, 0, 0]} position={[0, -17.3, 0]}>
-        <circleGeometry args={[60, 48]} />
-        <meshBasicMaterial
-          color={colour}
-          transparent
-          opacity={0}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </mesh>
-    </group>
+    <mesh ref={water} geometry={geo} rotation={[-Math.PI / 2, 0, 0]} position={[0, -17.4, 0]}>
+      <meshStandardMaterial
+        color="#05111d"
+        roughness={0.14}
+        metalness={0.62}
+        envMapIntensity={0.5}
+      />
+    </mesh>
+  );
+}
+
+/** Midnight: deep blue down at the water, near black overhead. */
+function Sky() {
+  const geo = useMemo(() => {
+    const g = new THREE.SphereGeometry(230, 32, 24);
+    const pos = g.attributes.position;
+    const col = new Float32Array(pos.count * 3);
+    const low = new THREE.Color("#0d2f4a");
+    const high = new THREE.Color("#01030a");
+    const c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const t = THREE.MathUtils.clamp((pos.getY(i) / 230) * 1.5 + 0.28, 0, 1);
+      c.copy(low).lerp(high, Math.pow(t, 0.75));
+      col[i * 3] = c.r;
+      col[i * 3 + 1] = c.g;
+      col[i * 3 + 2] = c.b;
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    return g;
+  }, []);
+
+  return (
+    <mesh geometry={geo}>
+      <meshBasicMaterial vertexColors side={THREE.BackSide} depthWrite={false} fog={false} />
+    </mesh>
   );
 }
 
@@ -217,9 +267,12 @@ function Rig({ char, colour }: { char: Characteristic; colour: string }) {
       <ambientLight intensity={0.16} color="#5f86a8" />
       <directionalLight position={[-18, 10, -14]} intensity={0.22} color="#4e7ea3" />
       <directionalLight position={[22, 6, 16]} intensity={0.5} color="#8fb8d8" />
-      <Stars radius={140} depth={60} count={1600} factor={3.4} saturation={0} fade speed={0.4} />
-      <group position={[0, -10.5, 0]}>
-        <Sea colour={c} lit={lit} />
+      {/* a low moon, so the swell has something to catch */}
+      <directionalLight position={[-40, 12, -30]} intensity={1.1} color="#9ec6e6" />
+      <Sky />
+      <Stars radius={150} depth={70} count={3200} factor={3} saturation={0} fade speed={0.3} />
+      <group position={[0, -2.5, 0]}>
+        <Sea />
         <Tower colour={c} lit={lit} />
         <group ref={spin} position={[0, 2.5, 0]}>
           <Beam count={panels} colour={c} lit={lit} />
@@ -247,7 +300,7 @@ export function BeaconScene({
       resize={{ scroll: false, debounce: { scroll: 0, resize: 60 } }}
       dpr={[1, 1.75]}
       gl={{ antialias: true, alpha: true }}
-      camera={{ position: [30, 3.5, 37], fov: 36 }}
+      camera={{ position: [31, 2.2, 38], fov: 35 }}
       onCreated={({ scene }) => {
         scene.fog = new THREE.FogExp2("#040a12", 0.0075);
       }}

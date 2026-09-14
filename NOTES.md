@@ -126,15 +126,22 @@ are installed. Two scenes live in `src/components/optic/three/`:
   as light in haze rather than a solid ramp; without it the beams look like
   runways. Camera sits near the beam plane on purpose — from above, horizontal
   beams read as fans lying on the water.
-- **`tower-scene.tsx`** — one station in the card, profile from its `shape`,
-  daymark rings from its `band`, height from the real metres, turning slowly.
+- **The station card is deliberately *not* 3D.** A modelled tower turning on
+  its axis read as odd — a lighthouse seen from shore is a silhouette, it does
+  not tumble. So the tower is the parametric SVG again and only the *light*
+  moves in space: CSS wedges rotating on the Y axis inside a `perspective`,
+  anchored at `lampAnchor(l)`, so each foreshortens as it swings away. No
+  canvas in the card at all.
 
 Both drive brightness from `intensityAt()` inside `useFrame`, so the 3D is on
 the same engine as everything else — no choreography, no hand-tuned loops.
 
 **Canvas sizing:** R3F measures its parent, and only an absolutely-filled box
-reports a size reliably. A canvas stuck at 300×150 is this, not a bug in the
-scene. (A third canvas on the page belongs to the Agentation toolbar.)
+reports a size reliably. A canvas stuck at 300×150 is usually this — but it is
+also what a starved main thread looks like: a 150×150 ocean recomputing vertex
+normals every frame kept the hero canvas from ever learning its real size.
+96×96 and normals every other frame fixed it. (The other canvas on the page
+belongs to the Agentation toolbar, not to us.)
 
 **Spline is not wired up.** It loads a scene authored in Spline's editor from
 their CDN; there is no scene to load until one is designed and its URL handed

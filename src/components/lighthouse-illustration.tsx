@@ -22,6 +22,17 @@ const SHAPES: Record<TowerShape, Geometry> = {
   masonry: { baseHalf: 45, topHalf: 36, height: 0.66, bow: 0 },
 };
 
+/**
+ * Where the lamp sits in the drawing, as percentages of the viewBox — so a
+ * caller can hang something off the lamp without re-deriving the geometry.
+ */
+export function lampAnchor(l: Lighthouse) {
+  const g = SHAPES[l.shape];
+  const h = drawnHeight(l.towerHeight, g.height);
+  const lampY = GROUND - h - 9 - 40 + 20;
+  return { x: 50, y: (lampY / VB_H) * 100 };
+}
+
 /** Real tower height, mapped to a drawn height that keeps the set comparable. */
 function drawnHeight(metres: number, factor: number) {
   const t = Math.min(Math.max((metres - 18) / 30, 0), 1);

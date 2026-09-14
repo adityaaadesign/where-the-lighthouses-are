@@ -1,6 +1,10 @@
 "use client";
 
-import { TowerScene } from "@/components/optic/three/tower-scene";
+import {
+  LighthouseIllustration,
+  lampAnchor,
+} from "@/components/lighthouse-illustration";
+import { buildSegments, keyframeBody } from "@/lib/lights";
 import {
   INDIA_LANDMASS,
   MAP_HEIGHT,
@@ -172,6 +176,69 @@ export function CoastMap({
  * everyone reads as "how tall is the lighthouse", and it isn't.
  * ---------------------------------------------------------------------- */
 
+
+/**
+ * The tower flat, the light in the round.
+ *
+ * A lighthouse read from the shore is a silhouette — it does not tumble about.
+ * What moves is the beam, and it moves in three dimensions: these wedges turn
+ * on the Y axis inside a perspective, so each one foreshortens as it swings
+ * away and widens as it comes back at you. The blink is the station's real
+ * characteristic, off the same keyframes as everything else.
+ */
+function TowerWithBeams({ l, tint }: { l: Lighthouse; tint: string }) {
+  const c = parseCharacteristic(l.characteristic);
+  const anchor = lampAnchor(l);
+  const panels = c.kind === "Iso" ? 1 : (c.groups[0] ?? 1);
+  const anim = animationName(l.characteristic);
+
+  return (
+    <div
+      className="relative my-2 flex justify-center"
+      style={{ perspective: "760px" }}
+    >
+      <div className="relative" style={{ height: "min(40svh, 330px)" }}>
+        <LighthouseIllustration
+          lighthouse={l}
+          beam={false}
+          className="h-full w-auto"
+        />
+
+        <div
+          aria-hidden
+          className="pointer-events-none absolute"
+          style={{
+            left: `${anchor.x}%`,
+            top: `${anchor.y}%`,
+            transformStyle: "preserve-3d",
+            animation: `lh-beam-3d ${c.period}s linear infinite`,
+          }}
+        >
+          {Array.from({ length: panels }).map((_, i) => (
+            <span
+              key={i}
+              data-light-anim=""
+              className="absolute block"
+              style={{
+                animation: `${anim} ${c.period}s linear infinite`,
+                width: 300,
+                height: 150,
+                left: 0,
+                top: -75,
+                transformOrigin: "0 50%",
+                transform: `rotateY(${(360 / panels) * i}deg)`,
+                clipPath: "polygon(0 48%, 100% 0, 100% 100%, 0 52%)",
+                background: `linear-gradient(to right, ${tint}66, ${tint}18 34%, transparent 78%)`,
+                filter: "blur(1.5px)",
+              }}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-border bg-[radial-gradient(90%_70%_at_50%_18%,#0d2436_0%,var(--ink-900)_58%,var(--ink-950)_100%)] p-5">
@@ -198,14 +265,11 @@ export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
       {/* The tower, built from its own record — profile from its shape, daymark
           from its banding, height from the real metres — and turning, because a
           lighthouse is a solid thing and a flat drawing kept saying otherwise. */}
-      <div
-        className="relative my-2"
-        style={{ height: "min(40svh, 340px)" }}
-      >
-        <div style={{ position: "absolute", inset: 0 }}>
-          <TowerScene key={l.id} lighthouse={l} tint={tint} />
-        </div>
-      </div>
+      <style>{`@keyframes ${animationName(l.characteristic)}{${keyframeBody(
+        buildSegments(parseCharacteristic(l.characteristic)),
+        parseCharacteristic(l.characteristic).period
+      )}}`}</style>
+      <TowerWithBeams l={l} tint={tint} />
 
       {/* The figures, said out loud instead of tabulated. */}
       <p className="text-center text-[length:var(--text-body)] leading-relaxed text-foreground/85">

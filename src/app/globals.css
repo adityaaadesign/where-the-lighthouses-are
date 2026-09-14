@@ -285,6 +285,16 @@ g[role="button"]:hover .stn-tag text {
   }
 }
 
+/** A beam turning about the vertical, in real perspective. */
+@keyframes lh-beam-3d {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
 @keyframes lh-beam-rotate {
   from {
     transform: rotate(0deg);

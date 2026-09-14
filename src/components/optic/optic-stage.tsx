@@ -137,77 +137,22 @@ export function OpticStage({
                 cy="100"
                 r={r}
                 fill="none"
-                stroke="rgba(223,241,248,.30)"
-                strokeWidth={1.1}
+                stroke="rgba(223,241,248,.20)"
+                strokeWidth={i % 2 ? 0.6 : 0.95}
               />
               <circle
                 cx="100"
                 cy="100"
-                r={r - 1.6}
+                r={r - 1.3}
                 fill="none"
-                stroke="rgba(3,6,11,.55)"
-                strokeWidth={1.3}
-              />
-              <circle
-                cx="100"
-                cy="100"
-                r={r - 0.8}
-                fill="none"
-                stroke={tint}
-                strokeOpacity={0.16}
-                strokeWidth={0.6}
-                strokeDasharray={`${r * 0.5} ${r * 5.4}`}
-                transform={`rotate(${-38 + i * 9} 100 100)`}
+                stroke="rgba(3,6,11,.4)"
+                strokeWidth={0.9}
               />
             </g>
           ))}
 
           {/* the glass catching the light */}
-          <circle cx="100" cy="100" r={RINGS[0]} fill="url(#optic-glint)" opacity="0.5" />
-
-          {/* lantern cage: astragals every 30°, as on a real lantern room */}
-          {Array.from({ length: 12 }).map((_, i) => {
-            const a2 = (i / 12) * Math.PI * 2;
-            const R = RINGS[0] + 9;
-            return (
-              <line
-                key={i}
-                x1={(100 + Math.cos(a2) * (R - 7)).toFixed(3)}
-                y1={(100 + Math.sin(a2) * (R - 7)).toFixed(3)}
-                x2={(100 + Math.cos(a2) * R).toFixed(3)}
-                y2={(100 + Math.sin(a2) * R).toFixed(3)}
-                stroke="rgba(143,179,204,.26)"
-                strokeWidth={1}
-                strokeLinecap="round"
-              />
-            );
-          })}
-          <circle
-            cx="100"
-            cy="100"
-            r={RINGS[0] + 9}
-            fill="none"
-            stroke="rgba(143,179,204,.22)"
-            strokeWidth={0.8}
-          />
-
-          {/* the period, ticked off in seconds around the rim */}
-          {Array.from({ length: Math.min(Math.round(char.period), 60) }).map((_, i) => {
-            const a2 = (i / char.period) * Math.PI * 2 - Math.PI / 2;
-            const R = 82;
-            const len = i % 5 === 0 ? 5 : 2.5;
-            return (
-              <line
-                key={i}
-                x1={(100 + Math.cos(a2) * R).toFixed(3)}
-                y1={(100 + Math.sin(a2) * R).toFixed(3)}
-                x2={(100 + Math.cos(a2) * (R - len)).toFixed(3)}
-                y2={(100 + Math.sin(a2) * (R - len)).toFixed(3)}
-                stroke="rgba(143,179,204,.45)"
-                strokeWidth={i % 5 === 0 ? 0.9 : 0.5}
-              />
-            );
-          })}
+          <circle cx="100" cy="100" r={RINGS[0]} fill="url(#optic-glint)" opacity="0.34" />
 
           {/* Each lit stretch of the period, marked round the rim to scale. */}
           {showTicks &&
