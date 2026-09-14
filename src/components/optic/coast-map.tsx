@@ -1,6 +1,6 @@
 "use client";
 
-import { Term } from "@/components/optic/term";
+import { LighthouseIllustration } from "@/components/lighthouse-illustration";
 import {
   INDIA_LANDMASS,
   MAP_HEIGHT,
@@ -9,7 +9,6 @@ import {
 } from "@/lib/india-map.generated";
 import { LIGHTHOUSES, nmToKm, type Lighthouse } from "@/lib/lighthouses";
 import { animationName, parseCharacteristic, phaseOf } from "@/lib/lights";
-import { cn } from "@/lib/utils";
 
 /**
  * Degrees of longitude per pixel, inverted — so a nominal range in nautical
@@ -129,24 +128,35 @@ export function CoastMap({
               {showNames &&
                 (() => {
                   const o = LABEL[l.id] ?? DEFAULT_LABEL;
+                  const w = l.name.length * 8.1 + 20;
+                  const x = o.anchor === "end" ? p.x + o.dx - w : p.x + o.dx;
+                  const y = p.y + o.dy - 11;
                   return (
-                    <text
-                      x={p.x + o.dx}
-                      y={p.y + o.dy}
-                      textAnchor={o.anchor}
-                      className="font-mono"
-                      fontSize={12}
-                      fill={on ? "#fff" : "rgba(230,238,245,.92)"}
-                      /* Painted stroke-behind-fill so a name stays readable
-                         wherever it crosses the coastline. */
-                      stroke="var(--ink-950)"
-                      strokeWidth={3}
-                      paintOrder="stroke"
-                      strokeLinejoin="round"
-                      style={{ letterSpacing: "0.02em" }}
-                    >
-                      {l.name}
-                    </text>
+                    <g className="stn-tag">
+                      {/* A name you can press should look like one: a tag with
+                          an edge, a ground of its own, and a lit state. */}
+                      <rect
+                        x={x}
+                        y={y}
+                        width={w}
+                        height={16}
+                        rx={8}
+                        fill={on ? "rgba(255,214,138,.16)" : "rgba(3,6,11,.72)"}
+                        stroke={on ? "var(--lamp)" : "rgba(143,179,204,.32)"}
+                        strokeWidth={on ? 1.1 : 0.7}
+                      />
+                      <text
+                        x={x + w / 2}
+                        y={y + 11.5}
+                        textAnchor="middle"
+                        className="font-mono"
+                        fontSize={10.5}
+                        fill={on ? "var(--lamp)" : "rgba(230,238,245,.95)"}
+                        style={{ letterSpacing: "0.04em" }}
+                      >
+                        {l.name}
+                      </text>
+                    </g>
                   );
                 })()}
             </g>
@@ -163,79 +173,52 @@ export function CoastMap({
  * ---------------------------------------------------------------------- */
 
 export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
-  const maxH = Math.max(l.focalHeight, l.towerHeight, 60);
-  const sc = 95 / maxH;
-  const sea = 120;
-  const tw = l.towerHeight * sc;
-  const fh = l.focalHeight * sc;
-  const x = 118;
-
   return (
-    <div className="rounded-2xl border border-border bg-ink-850/60 p-5">
-      <h3 className="text-[26px] leading-none font-extralight tracking-[-0.03em]">
-        {l.name}
-      </h3>
-      <p className="mt-1.5 text-[length:var(--text-fine)] text-muted-foreground">
-        {l.place} · {l.state} · <Term k="established">est.</Term> {l.established}
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-[radial-gradient(90%_70%_at_50%_18%,#0d2436_0%,var(--ink-900)_58%,var(--ink-950)_100%)] p-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h3
+            className="font-extralight"
+            style={{ fontSize: "clamp(28px,3vw,40px)", lineHeight: 1, letterSpacing: "-0.03em" }}
+          >
+            {l.name}
+          </h3>
+          <p className="mt-2 text-[length:var(--text-fine)] text-muted-foreground">
+            {l.place} · {l.state} · lit since {l.established}
+          </p>
+        </div>
+        <span
+          className="pill border px-3 py-1.5 font-mono text-[length:var(--text-fine)]"
+          style={{ borderColor: `${tint}55`, color: tint }}
+        >
+          {l.characteristic}
+        </span>
+      </div>
+
+      {/* The tower, drawn from its own record — shape, banding and height are
+          this station's, not a stand-in. Its lamp keeps the real rhythm. */}
+      <div className="relative my-2 flex justify-center">
+        <LighthouseIllustration
+          lighthouse={l}
+          className="h-[min(38svh,330px)] w-auto"
+        />
+      </div>
+
+      {/* The figures, said out loud instead of tabulated. */}
+      <p className="text-center text-[length:var(--text-body)] leading-relaxed text-foreground/85">
+        Its lamp stands{" "}
+        <span className="font-mono" style={{ color: tint }}>
+          {l.focalHeight} m
+        </span>{" "}
+        above the water and can be seen{" "}
+        <span className="font-mono" style={{ color: tint }}>
+          {nmToKm(l.range)} km
+        </span>{" "}
+        out to sea.
       </p>
 
-      <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.06]">
-        {[
-          [l.characteristic, <Term key="c" k="characteristic">Characteristic</Term>],
-          [
-            `${l.range} nm`,
-            <span key="r">
-              <Term k="range">Nominal range</Term> · {nmToKm(l.range)} km
-            </span>,
-          ],
-          [`${l.focalHeight} m`, <Term key="f" k="focal">Focal plane</Term>],
-          [`${l.towerHeight} m`, <Term key="t" k="tower">Tower height</Term>],
-        ].map(([value, label], i) => (
-          <div key={i} className="bg-ink-850 px-3 py-2.5">
-            <b className="block font-mono text-[18px] leading-tight font-normal tracking-[-0.02em] tabular-nums">
-              {value}
-            </b>
-            <span className="font-mono text-[10px] tracking-[0.1em] text-muted-foreground/70 uppercase">
-              {label}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <div className="my-4 overflow-hidden rounded-xl border border-white/[0.06] bg-gradient-to-b from-[#08121d] to-[#050b12]">
-        <svg
-          viewBox="0 0 400 150"
-          className="block h-auto w-full"
-          aria-label={`${l.name}: a ${l.towerHeight} metre tower with its lamp ${l.focalHeight} metres above high water`}
-        >
-          <line x1="0" y1={sea} x2="400" y2={sea} stroke="rgba(111,211,232,.5)" strokeWidth="1" />
-          <text x="8" y={sea + 16} className="font-mono" fontSize="9" fill="#5d7387" style={{ letterSpacing: "1px" }}>
-            HIGH WATER
-          </text>
-          <path
-            d={`M${x - 13},${sea} L${x - 7},${sea - tw} L${x + 7},${sea - tw} L${x + 13},${sea} Z`}
-            fill="#16293c"
-            stroke="rgba(143,179,204,.45)"
-            strokeWidth="1"
-          />
-          <rect x={x - 9} y={sea - tw - 9} width="18" height="9" fill="#1e3349" stroke={`${tint}80`} strokeWidth="1" />
-          <circle cx={x} cy={sea - fh} r="3.6" fill={tint} />
-          <line x1={x + 16} y1={sea - fh} x2="330" y2={sea - fh} stroke={tint} strokeWidth="1" strokeDasharray="3 3" opacity="0.75" />
-          <line x1="330" y1={sea - fh} x2="330" y2={sea} stroke="rgba(143,179,204,.4)" strokeWidth="1" strokeDasharray="2 3" />
-          <text x="336" y={sea - fh + 4} className="font-mono" fontSize="11" fill={tint}>
-            {l.focalHeight} m
-          </text>
-          <text x="336" y={sea - fh + 17} className="font-mono" fontSize="8" fill="#5d7387" style={{ letterSpacing: "1px" }}>
-            FOCAL PLANE
-          </text>
-          <text x={x - 13} y={sea - tw - 16} className="font-mono" fontSize="9" fill="#8fa8bd">
-            {l.towerHeight} m tower
-          </text>
-        </svg>
-      </div>
-
-      <blockquote className={cn("border-l-2 border-lamp/45 pl-4")}>
-        <p className="font-serif text-[clamp(17px,1.5vw,21px)] leading-[1.45] text-foreground/90 italic">
+      <blockquote className="mt-5 border-l-2 border-lamp/45 pl-4">
+        <p className="font-serif text-foreground/90 italic" style={{ fontSize: "clamp(16px,1.4vw,19px)", lineHeight: 1.45 }}>
           {l.note}
         </p>
       </blockquote>

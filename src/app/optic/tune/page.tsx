@@ -3,7 +3,7 @@ import { LightKeyframes } from "@/components/light-keyframes";
 import { OpticView } from "@/components/optic/optic-view";
 
 export const metadata: Metadata = {
-  title: "Tune — Landfall",
+  title: "Tune — Coastlight",
   robots: { index: false, follow: false },
 };
 

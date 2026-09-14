@@ -249,6 +249,26 @@
   cursor: not-allowed;
 }
 
+/** Station name tags on the coast map — they are buttons, so they lift. */
+.stn-tag {
+  transition:
+    transform var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+g[role="button"]:hover .stn-tag,
+g[role="button"]:focus-visible .stn-tag {
+  transform: scale(1.09);
+}
+g[role="button"]:hover .stn-tag rect {
+  fill: rgba(255, 214, 138, 0.2);
+  stroke: var(--lamp);
+}
+g[role="button"]:hover .stn-tag text {
+  fill: var(--lamp);
+}
+
 /* ==========================================================================
    Motion
    ========================================================================== */

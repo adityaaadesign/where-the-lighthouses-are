@@ -3,9 +3,9 @@ import { LightKeyframes } from "@/components/light-keyframes";
 import { OpticView } from "@/components/optic/optic-view";
 
 export const metadata: Metadata = {
-  title: "Landfall — Fifteen Lights of the Indian Coast",
+  title: "Coastlight — Where India’s Lighthouses Are",
   description:
-    "The moment a light resolves out of the dark and you know where you are. Fifteen lights of the Indian coast, and the rhythm each one keeps.",
+    "Ever wondered where India’s lighthouses are? Fifteen working lights from Gujarat to Bengal, each blinking a rhythm that is its name at sea.",
 };
 
 /** What a visitor sees. No knobs. */

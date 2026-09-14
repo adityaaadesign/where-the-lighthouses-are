@@ -74,7 +74,7 @@ export function OpticStage({
       <style>{`@keyframes ${anim}{${keyframeBody(segs, char.period)}}`}</style>
 
       <div className="pointer-events-none absolute inset-x-4 top-3.5 z-10 flex justify-between gap-3">
-        <span className="eyebrow">Live optic</span>
+        <span className="eyebrow">Inside the lantern</span>
         <span className="eyebrow pointer-events-auto normal-case">
           {rotating ? (
             <>
@@ -160,16 +160,23 @@ export function OpticStage({
         </svg>
       </div>
 
-      <div className="flex flex-col items-center gap-2 px-5 pt-1 pb-5 text-center">
+      <div className="flex flex-col items-center gap-3 px-5 pt-1 pb-6 text-center">
+        <p
+          className="font-serif text-foreground/90 italic"
+          style={{ fontSize: "clamp(18px,2vw,27px)", lineHeight: 1.4, maxWidth: "30ch" }}
+        >
+          {describeCharacteristic(notation)}
+        </p>
         <span
-          className="font-mono text-[clamp(22px,3.6vw,34px)] leading-none font-light tracking-[-0.02em]"
-          style={{ color: tint }}
+          className="pill border px-4 py-1.5 font-mono"
+          style={{
+            borderColor: `${tint}55`,
+            color: tint,
+            fontSize: "var(--text-fine)",
+          }}
         >
           {notation}
         </span>
-        <p className="max-w-[56ch] text-[length:var(--text-fine)] text-muted-foreground">
-          {describeCharacteristic(notation)}
-        </p>
       </div>
 
       <div className="px-4 pb-4">

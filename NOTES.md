@@ -115,23 +115,33 @@ source, so its `stone-*` palette was mapped onto this project's tokens, and
 `LogoMarquee`'s `face()` was changed to show the label beside the mark rather
 than `sr-only` behind it. Both are deliberate local edits, not upstream drift.
 
-## Landfall
+## Coastlight
 
-The project is named **Landfall** — the moment a light resolves out of the dark
-and you know where you are. "The Optic" is the name of the *section*, not the
-site. `layout.tsx` and `/optic` carry the new title; `/`, `/heroes` and
-`/hero/N` still say "Where the lighthouses are" and want a sweep once the
-homepage is settled.
+The project is **Coastlight** — "ever wondered where India's lighthouses are?"
+is the question the hero asks. ("Landfall" and "The Optic" were both earlier
+names; The Optic is the *section*, not the site.) `layout.tsx`, `/optic` and
+`/optic/tune` carry it; `/`, `/heroes` and `/hero/N` still say "Where the
+lighthouses are" and want a sweep once the homepage is settled.
 
-`landfall-hero.tsx` is the opening: a night horizon with all fifteen stations
-strung along it in coast order, each blinking its real characteristic, phase-
-offset, riding higher or lower by its real focal plane. The skyline is the data.
-Each lamp sits over a dim always-on dot, because a flashing light is dark about
-ninety per cent of the time and the horizon would otherwise read as empty.
+`coastlight-hero.tsx` is a night headland, drawn not photographed, because this
+project ships no images. A seeded star field, fog on the water, a tower
+silhouette, and a beam that turns once every twenty seconds and flashes three
+times a turn — because that is Kanyakumari's `Fl(3) W 20s`. The light landing
+on the sea blinks off the same keyframes. Glass pill nav and CTA.
 
-Page order: hero → decoder → six words → coast map → **the optic** → night
-watch. The optic sits between the map and the quiz deliberately; the quiz leans
-on it.
+Page order: hero → coast → decoder → the optic → night watch.
+
+The brief for this pass was "less technical, more eye candy", so:
+- The station card lost its four-cell spec grid. It now draws the tower from
+  its own record via `LighthouseIllustration` and says the figures out loud —
+  "its lamp stands 53 m above the water and can be seen 37 km out to sea".
+- The decoder asks a question instead of labelling fields. Chips read "what
+  kind / how many / what colour / how often", and the payoff is the plain
+  sentence in the serif.
+- Map names are pressable tags with a ground, an edge, a lit state and a hover
+  lift, because a name that is a button should look like one.
+- The optic leads with the sentence; the notation is a caption under it.
+- The six-word strip is gone. Every term in it is explained inline anyway.
 
 ### Tailwind arbitrary values are unreliable here
 
