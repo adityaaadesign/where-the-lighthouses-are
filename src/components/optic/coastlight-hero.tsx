@@ -1,6 +1,10 @@
 "use client";
 
-import { BeaconScene } from "@/components/optic/three/beacon-scene";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Magnetic } from "@/components/motion/reveal";
+import { BeaconScene, approach } from "@/components/optic/three/beacon-scene";
 
 /** The beam you are watching belongs to Kanyakumari, at the very tip. */
 const DRIVER = "Fl(3) W 20s";
@@ -19,8 +23,52 @@ const DRIVER = "Fl(3) W 20s";
  * pool of light lying on the water.
  */
 export function CoastlightHero() {
+  const root = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const ctx = gsap.context(() => {
+      // Hold the hero still and let the scroll walk you into the lantern: the
+      // wordmark's two halves part, the rest lifts away, and the camera closes
+      // in. The light itself keeps true time throughout — only the view moves.
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: el,
+          start: "top top",
+          end: "+=110%",
+          scrub: 0.9,
+          pin: true,
+          pinSpacing: true,
+          onUpdate: (self) => {
+            approach.value = self.progress;
+          },
+        },
+      });
+
+      tl.to(".hero-coast", { xPercent: -16, ease: "none" }, 0)
+        .to(".hero-light", { xPercent: 18, ease: "none" }, 0)
+        .to(".hero-eyebrow", { y: -70, opacity: 0, ease: "none" }, 0)
+        .to(".hero-nav", { y: -60, opacity: 0, ease: "none" }, 0)
+        .to(".hero-sub", { y: 54, opacity: 0, ease: "none" }, 0.04)
+        .to(".hero-cta", { y: 80, opacity: 0, ease: "none" }, 0.02)
+        .to(".hero-word", { opacity: 0, filter: "blur(9px)", ease: "none" }, 0.55)
+        .to(".hero-veil", { opacity: 0.85, ease: "none" }, 0.45);
+    }, el);
+
+    return () => {
+      approach.value = 0;
+      ctx.revert();
+    };
+  }, []);
+
   return (
     <section
+      ref={root}
       className="relative -mx-5 overflow-hidden md:-mx-9"
       style={{ minHeight: "min(94svh, 900px)" }}
     >
@@ -38,6 +86,12 @@ export function CoastlightHero() {
         <BeaconScene notation={DRIVER} />
       </div>
 
+      <div
+        aria-hidden
+        className="hero-veil pointer-events-none absolute inset-0"
+        style={{ background: "var(--ink-950)", opacity: 0, zIndex: 25 }}
+      />
+
       {/* A little haze over the lot, to seat the type on the scene. */}
       <div
         aria-hidden
@@ -50,7 +104,7 @@ export function CoastlightHero() {
 
       {/* ---- type --------------------------------------------------------- */}
       <div className="relative z-20 flex flex-col items-center px-5 pt-10 text-center md:px-9">
-        <nav className="glass pill flex items-center gap-1 p-1.5">
+        <nav className="hero-nav glass pill flex items-center gap-1 p-1.5">
           {[
             ["The coast", "#coast"],
             ["Decoder", "#decoder"],
@@ -66,22 +120,22 @@ export function CoastlightHero() {
           ))}
         </nav>
 
-        <p className="eyebrow" style={{ marginTop: "clamp(3.5rem, 9vh, 7rem)" }}>
+        <p className="hero-eyebrow eyebrow" style={{ marginTop: "clamp(3.5rem, 9vh, 7rem)" }}>
           Fifteen working lights · Gujarat to Bengal
         </p>
 
         <h1
-          className="mt-5 font-extralight"
+          className="hero-word mt-5 font-extralight"
           style={{
             fontSize: "clamp(3.4rem, 11vw, 9rem)",
             lineHeight: 0.92,
             letterSpacing: "-0.04em",
           }}
         >
-          Coast
+          <span className="hero-coast inline-block">Coast</span>
           {/* The serif italic needs air after the sans, or the two faces touch. */}
           <em
-            className="beacon-glow font-serif italic"
+            className="hero-light beacon-glow inline-block font-serif italic"
             style={{ marginLeft: "0.12em", letterSpacing: "0.01em" }}
           >
             light
@@ -89,18 +143,21 @@ export function CoastlightHero() {
         </h1>
 
         <p
-          className="mt-6 font-serif text-foreground/90 italic"
+          className="hero-sub mt-6 font-serif text-foreground/90 italic"
           style={{ fontSize: "clamp(1.15rem, 2.2vw, 1.9rem)", maxWidth: "22ch" }}
         >
           Ever wondered where India&rsquo;s lighthouses are?
         </p>
 
-        <a
-          href="#coast"
-          className="glass pill mt-9 px-6 py-3 text-[13px] tracking-[0.14em] text-foreground/90 uppercase transition-colors hover:bg-white/[0.1] hover:text-foreground"
-        >
-          Find out ↓
-        </a>
+        <Magnetic className="hero-cta mt-9">
+          <a
+            href="#coast"
+            data-cursor="Make landfall"
+            className="glass pill block px-6 py-3 text-[13px] tracking-[0.14em] text-foreground/90 uppercase transition-colors hover:bg-white/[0.1] hover:text-foreground"
+          >
+            Find out ↓
+          </a>
+        </Magnetic>
       </div>
     </section>
   );

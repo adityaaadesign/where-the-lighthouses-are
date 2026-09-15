@@ -269,6 +269,27 @@ g[role="button"]:hover .stn-tag text {
   fill: var(--lamp);
 }
 
+/** The lamp cursor. Fine pointers only, and only if motion is welcome. */
+.lamp-pointer {
+  display: none;
+}
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lamp-pointer {
+    display: block;
+  }
+  html.lamp-cursor,
+  html.lamp-cursor * {
+    cursor: none;
+  }
+  /* Text entry keeps a real caret; a lamp is no use for aiming in a field. */
+  html.lamp-cursor input,
+  html.lamp-cursor textarea,
+  html.lamp-cursor select,
+  html.lamp-cursor [contenteditable] {
+    cursor: auto;
+  }
+}
+
 /* ==========================================================================
    Motion
    ========================================================================== */

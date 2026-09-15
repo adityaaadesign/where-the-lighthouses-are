@@ -90,6 +90,7 @@ export function CoastMap({
               role="button"
               tabIndex={0}
               aria-label={`${l.name} — ${l.characteristic}`}
+              data-cursor={`Show ${l.name}`}
               className="cursor-pointer"
               onClick={() => onSelect(l.id)}
               onKeyDown={(e) => {

@@ -115,6 +115,34 @@ source, so its `stone-*` palette was mapped onto this project's tokens, and
 `LogoMarquee`'s `face()` was changed to show the label beside the mark rather
 than `sr-only` behind it. Both are deliberate local edits, not upstream drift.
 
+## The motion layer
+
+`src/components/motion/`, mounted once in `layout.tsx`:
+
+- **`smooth-scroll.tsx`** — Lenis, driven from GSAP's ticker with
+  `lenis.on("scroll", ScrollTrigger.update)`. Both libraries want the frame
+  loop; if you let them keep their own, pinned sections drift a frame behind.
+- **`lamp-cursor.tsx`** — the pointer is a lamp. Hard core exactly under the
+  pointer, soft halo chasing on a slower spring, opens up and labels itself
+  over anything pressable (`data-cursor="…"`). Visibility is a *CSS* decision
+  (`.lamp-pointer`), not React state — setting state in an effect body is an
+  error under this project's lint.
+- **`reveal.tsx`** — `Reveal` staggers a section's children in on
+  ScrollTrigger; `Magnetic` leans an element toward the pointer.
+
+**`Reveal` has a rescue timer and it is not optional.** This project has twice
+shipped content parked at `opacity: 0` behind an animation that never ran. If
+the trigger has not fired 2.6s after mount, every property it set is cleared.
+
+**Scroll moves the camera, never the rhythm.** The hero pins and a scrubbed
+timeline parts the wordmark, lifts the rest away and writes `approach.value`,
+which the 3D scene reads each frame to walk the camera toward the lantern. The
+optic keeps true time throughout — the whole site rests on that being real.
+
+**R3F + pinning:** ScrollTrigger transforms the pinned section, so
+`getBoundingClientRect` reports a transformed box and the canvas can measure
+nothing. `resize={{ offsetSize: true }}` reads layout dimensions instead.
+
 ## Three.js / React Three Fiber
 
 `three`, `@react-three/fiber` (v9, React 19), `@react-three/drei` and `gsap`

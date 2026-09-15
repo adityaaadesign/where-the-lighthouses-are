@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ControlPanel } from "@/components/optic/control-panel";
 import { CoastMap, StationCard } from "@/components/optic/coast-map";
 import { CoastlightHero } from "@/components/optic/coastlight-hero";
+import { Reveal } from "@/components/motion/reveal";
 import { NightWatch } from "@/components/optic/night-watch";
 import { OpticStage } from "@/components/optic/optic-stage";
 import {
@@ -77,7 +78,7 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
 
         {/* ---- the coast --------------------------------------------------- */}
         <section id="coast" className="scroll-mt-6 py-16">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-5">
+          <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-5" dir="up">
             <div>
               <p className="eyebrow">The coast</p>
               <h2
@@ -93,9 +94,13 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
             <p className="text-[length:var(--text-fine)] text-muted-foreground" style={{ maxWidth: "30ch" }}>
               Every name on the map is a button. Press one.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid gap-5 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:items-start">
+          <Reveal
+            className="grid gap-5 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:items-start"
+            dir="up"
+            stagger={0.14}
+          >
             <CoastMap
               selected={station.id}
               onSelect={(id) => setS(stateFromStation(id))}
@@ -103,12 +108,12 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
               showNames={s.showNames}
             />
             <StationCard l={station} tint={tint} />
-          </div>
+          </Reveal>
         </section>
 
         {/* ---- decoder ----------------------------------------------------- */}
         <section id="decoder" className="scroll-mt-6 py-16">
-          <div className="mb-8 text-center">
+          <Reveal className="mb-8 text-center" dir="up" stagger={0.1}>
             <p className="eyebrow">Four letters and a number</p>
             <h2
               className="mx-auto mt-3 font-extralight"
@@ -117,13 +122,18 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
               <span className="font-mono" style={{ color: tint }}>{notation}</span>{" "}
               <em className="font-serif italic">— what does that even mean?</em>
             </h2>
-          </div>
+          </Reveal>
 
-          <div className="flex flex-wrap justify-center gap-3">
+          <Reveal
+            className="flex flex-wrap justify-center gap-3"
+            dir="scale"
+            stagger={0.09}
+          >
             {chips(s).map((chip) => (
               <button
                 key={chip.role}
                 type="button"
+                data-cursor="Pull it apart"
                 onClick={() => setOpen(chip.k === open ? null : chip.k)}
                 className={cn(
                   "group rounded-2xl border px-6 py-4 text-center transition-all hover:-translate-y-1",
@@ -143,7 +153,7 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
                 </span>
               </button>
             ))}
-          </div>
+          </Reveal>
 
           <div className="mx-auto mt-8 max-w-[62ch] text-center">
             {open ? (

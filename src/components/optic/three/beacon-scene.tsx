@@ -18,6 +18,13 @@ import {
  * notation — not a hand-tuned loop.
  * ---------------------------------------------------------------------- */
 
+/**
+ * How far the camera has been pushed toward the lantern, 0–1. A scroll timeline
+ * writes to this; the scene reads it every frame. Deliberately outside React —
+ * this changes on every frame of a scroll and must never cause a re-render.
+ */
+export const approach = { value: 0 };
+
 const BEAM_LENGTH = 33;
 const BEAM_RADIUS = 1.7;
 
@@ -254,12 +261,34 @@ function Rig({ char, colour }: { char: Characteristic; colour: string }) {
   const c = useMemo(() => new THREE.Color(colour), [colour]);
   const panels = char.kind === "Iso" ? 1 : (char.groups[0] ?? 1);
 
-  useFrame(({ clock }) => {
+  const home = useRef(new THREE.Vector3());
+  const aim = useRef(new THREE.Vector3(0, 0, 0));
+
+  useFrame(({ clock, camera, pointer }, delta) => {
     const t = clock.getElapsedTime();
     lit.current = intensityAt(segs, char.period, t);
+
+    // The optic keeps true time whatever the page is doing. Scroll moves the
+    // camera, never the rhythm — the whole site rests on that being real.
     if (spin.current) {
       spin.current.rotation.y = ((t / char.period) % 1) * Math.PI * 2;
     }
+
+    if (home.current.lengthSq() === 0) home.current.copy(camera.position);
+
+    const a = approach.value;
+    // Scroll walks you in toward the lantern and lifts you slightly.
+    const want = home.current
+      .clone()
+      .lerp(new THREE.Vector3(9.5, 1.4, 12), a);
+    // The pointer leans the camera; the effect eases off as you close in.
+    want.x += pointer.x * 4.2 * (1 - a * 0.65);
+    want.y += pointer.y * 2.1 * (1 - a * 0.65);
+
+    const k = 1 - Math.pow(0.0016, delta);
+    camera.position.lerp(want, k);
+    aim.current.lerp(new THREE.Vector3(pointer.x * 1.6, pointer.y * 0.9, 0), k);
+    camera.lookAt(aim.current);
   });
 
   return (
@@ -297,7 +326,7 @@ export function BeaconScene({
     <Canvas
       className={className}
       style={{ width: "100%", height: "100%", display: "block" }}
-      resize={{ scroll: false, debounce: { scroll: 0, resize: 60 } }}
+      resize={{ offsetSize: true, scroll: false, debounce: { scroll: 0, resize: 40 } }}
       dpr={[1, 1.75]}
       gl={{ antialias: true, alpha: true }}
       camera={{ position: [31, 2.2, 38], fov: 35 }}
