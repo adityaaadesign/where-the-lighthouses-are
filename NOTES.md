@@ -115,6 +115,42 @@ source, so its `stone-*` palette was mapped onto this project's tokens, and
 `LogoMarquee`'s `face()` was changed to show the label beside the mark rather
 than `sr-only` behind it. Both are deliberate local edits, not upstream drift.
 
+## Audio (Howler)
+
+One module owns every Howl: `src/lib/audio/engine.ts`. Components never build
+one — they call `useAudio().play("click")` or, more often, nothing at all,
+because hover and press sound through a single delegated listener
+(`UiSounds` in `components/audio/audio-provider.tsx`). Presentation stays
+presentation; opt an element out with `data-sound="off"` or name a cue with
+`data-sound="select"`.
+
+`src/lib/audio/cues.ts` is the sound design as data — level, throttle, preload,
+fades, per cue.
+
+**The files are generated.** `node scripts/make-sounds.mjs` synthesises all
+five from first principles (filters and envelopes in that script) and writes
+them to `public/audio`. 258 KB total. No licensing, no taste lottery, fully
+tunable. `ambient-sea.mp3` is deliberately absent — drop one in and the "Sea,
+underneath" switch starts working.
+
+Verified behaviour: master volume is **0** before the toggle is pressed and only
+`hover/click/select` are fetched; pressing it lazy-loads the rest. 48 rapid
+hover events produce **one** play.
+
+Two traps worth keeping:
+
+- **Only list sources that exist.** Howler picks the first extension it thinks
+  it can decode without checking the file is there, so a hopeful `.webm` ahead
+  of a real `.wav` is chosen, 404s, and the cue is written off for the session.
+  This silently disabled every cue on the first pass.
+- **Hold `Howler.volume(0)` from the first frame.** The per-cue guard already
+  refuses to play while disabled, but leaving the master at its default 1 means
+  anything slipping past that guard arrives at full volume.
+
+Cues with no file fall back to the pre-existing Web Audio synthesis in
+`src/lib/sound.ts`, so the site is never silent. The older `SoundProvider` is
+still mounted for the legacy `/`, `/heroes`, `/hero/N` and `/v5` routes.
+
 ## The motion layer
 
 `src/components/motion/`, mounted once in `layout.tsx`:

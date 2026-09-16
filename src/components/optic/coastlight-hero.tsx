@@ -69,8 +69,8 @@ export function CoastlightHero() {
   return (
     <section
       ref={root}
-      className="relative -mx-5 overflow-hidden md:-mx-9"
-      style={{ minHeight: "min(94svh, 900px)" }}
+      className="relative w-full overflow-hidden"
+      style={{ height: "100svh", minHeight: 620 }}
     >
       {/* Sky behind the scene, so the canvas has something to sit in. */}
       <div
@@ -103,7 +103,7 @@ export function CoastlightHero() {
       />
 
       {/* ---- type --------------------------------------------------------- */}
-      <div className="relative z-20 flex flex-col items-center px-5 pt-10 text-center md:px-9">
+      <div className="relative z-20 flex h-full flex-col items-center px-5 pt-10 text-center md:px-9">
         <nav className="hero-nav glass pill flex items-center gap-1 p-1.5">
           {[
             ["The coast", "#coast"],

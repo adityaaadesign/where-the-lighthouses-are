@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SoundProvider } from "@/components/sound-provider";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { LampCursor } from "@/components/motion/lamp-cursor";
+import { UiSounds } from "@/components/audio/audio-provider";
 import "./globals.css";
 
 const sans = Archivo({
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <SmoothScroll />
         <LampCursor />
+        <UiSounds />
         <SoundProvider>
           <TooltipProvider delay={120}>{children}</TooltipProvider>
         </SoundProvider>

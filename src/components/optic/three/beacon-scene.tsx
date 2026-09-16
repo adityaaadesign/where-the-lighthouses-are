@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Stars } from "@react-three/drei";
 import * as THREE from "three";
+import { emitMoving } from "@/lib/audio/engine";
 import {
   buildSegments,
   intensityAt,
@@ -261,6 +262,8 @@ function Rig({ char, colour }: { char: Characteristic; colour: string }) {
   const c = useMemo(() => new THREE.Color(colour), [colour]);
   const panels = char.kind === "Iso" ? 1 : (char.groups[0] ?? 1);
 
+  const lastTurn = useRef(0);
+  const heard = useRef(false);
   const home = useRef(new THREE.Vector3());
   const aim = useRef(new THREE.Vector3(0, 0, 0));
 
@@ -271,7 +274,17 @@ function Rig({ char, colour }: { char: Characteristic; colour: string }) {
     // The optic keeps true time whatever the page is doing. Scroll moves the
     // camera, never the rhythm — the whole site rests on that being real.
     if (spin.current) {
-      spin.current.rotation.y = ((t / char.period) % 1) * Math.PI * 2;
+      const turns = (t / char.period) % 1;
+      spin.current.rotation.y = turns * Math.PI * 2;
+
+      // One beam per revolution is allowed to be heard going past — not all
+      // three. Once every twenty seconds is atmosphere; every seven is a tic.
+      if (turns < lastTurn.current) heard.current = false;
+      if (!heard.current && turns > 0.34) {
+        heard.current = true;
+        emitMoving("sweep", -0.75, 0.75, 1400, 0.85);
+      }
+      lastTurn.current = turns;
     }
 
     if (home.current.lengthSq() === 0) home.current.copy(camera.position);

@@ -5,6 +5,7 @@ import { ControlPanel } from "@/components/optic/control-panel";
 import { CoastMap, StationCard } from "@/components/optic/coast-map";
 import { CoastlightHero } from "@/components/optic/coastlight-hero";
 import { Reveal } from "@/components/motion/reveal";
+import { SoundControl } from "@/components/audio/sound-control";
 import { NightWatch } from "@/components/optic/night-watch";
 import { OpticStage } from "@/components/optic/optic-stage";
 import {
@@ -73,9 +74,14 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
 
   return (
     <main className="flex-1">
-      <div className="mx-auto max-w-[82rem] px-5 md:px-9">
-        <CoastlightHero />
+      {/* Full bleed: the hero owns the window, not a column inside it. */}
+      <CoastlightHero />
 
+      <div className="fixed bottom-5 left-5 z-50 md:bottom-7 md:left-7">
+        <SoundControl />
+      </div>
+
+      <div className="mx-auto max-w-[82rem] px-5 md:px-9">
         {/* ---- the coast --------------------------------------------------- */}
         <section id="coast" className="scroll-mt-6 py-16">
           <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-5" dir="up">
