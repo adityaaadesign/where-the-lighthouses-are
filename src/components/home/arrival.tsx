@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SoundToggle, useSound } from "@/components/sound-provider";
+import { SoundControl } from "@/components/audio/sound-control";
+import { emit } from "@/lib/audio/engine";
 import { UtcClock } from "@/components/utc-clock";
 import {
   INDIA_LANDMASS,
@@ -42,11 +43,6 @@ export function Arrival({ field }: ArrivalProps = {}) {
   const wrap = useRef<HTMLDivElement>(null);
   const [t, setT] = useState(0);
   const announced = useRef(false);
-  const { cue } = useSound();
-  const cueRef = useRef(cue);
-  useEffect(() => {
-    cueRef.current = cue;
-  });
 
   useEffect(() => {
     const onScroll = () => {
@@ -57,7 +53,8 @@ export function Arrival({ field }: ArrivalProps = {}) {
       setT(p);
       if (p > 0.72 && !announced.current) {
         announced.current = true;
-        cueRef.current("select", 0.7);
+        // The coast has arrived under the ribbon. That is a change of room.
+        emit("section");
       }
       if (p < 0.6) announced.current = false;
     };
@@ -283,8 +280,6 @@ export function Arrival({ field }: ArrivalProps = {}) {
               <a
                 key={href}
                 href={href}
-                onMouseEnter={() => cue("tick")}
-                onClick={() => cue("click")}
                 className="pill px-3.5 py-1.5 text-[12px] text-foreground/70 transition-colors hover:bg-white/[0.07] hover:text-foreground"
               >
                 {label}
@@ -315,7 +310,7 @@ export function Arrival({ field }: ArrivalProps = {}) {
         </div>
 
         <div className="absolute bottom-0 left-0 z-20 p-5 md:p-8">
-          <SoundToggle />
+          <SoundControl />
         </div>
         <div className="absolute right-0 bottom-0 z-20 p-5 text-right md:p-8">
           <p className="eyebrow">

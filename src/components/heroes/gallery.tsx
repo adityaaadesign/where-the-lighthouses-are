@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { useSound } from "@/components/sound-provider";
 import { HEROES, type HeroEntry } from "@/components/heroes/registry";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +21,6 @@ type FrameKey = keyof typeof FRAMES;
  */
 export function HeroGallery() {
   const [frame, setFrame] = useState<FrameKey>("desktop");
-  const { cue } = useSound();
 
   return (
     <div>
@@ -34,8 +32,6 @@ export function HeroGallery() {
             <a
               key={h.n}
               href={`#hero-${h.n}`}
-              onMouseEnter={() => cue("tick")}
-              onClick={() => cue("click")}
               className="text-[length:var(--text-fine)] text-muted-foreground transition-colors hover:text-foreground"
             >
               <span className="font-mono text-[length:var(--text-meta)] tracking-[0.18em]">
@@ -50,11 +46,7 @@ export function HeroGallery() {
               <button
                 key={k}
                 type="button"
-                onMouseEnter={() => cue("tick")}
-                onClick={() => {
-                  setFrame(k);
-                  cue("click");
-                }}
+                onClick={() => setFrame(k)}
                 className={cn(
                   "pill px-3 py-1 font-mono text-[length:var(--text-meta)] tracking-[0.16em] uppercase transition-colors",
                   frame === k
@@ -82,7 +74,6 @@ function HeroPanel({ hero, frame }: { hero: HeroEntry; frame: FrameKey }) {
   const { w, h: frameH, label } = FRAMES[frame];
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
-  const { cue } = useSound();
 
   /* Render the route at a real viewport size, then scale the whole frame down
      to whatever width the panel has. */
@@ -119,8 +110,6 @@ function HeroPanel({ hero, frame }: { hero: HeroEntry; frame: FrameKey }) {
             href={`/hero/${hero.n}`}
             target="_blank"
             rel="noreferrer"
-            onMouseEnter={() => cue("tick")}
-            onClick={() => cue("click")}
             className="eyebrow transition-colors hover:text-foreground"
           >
             Open full page ↗

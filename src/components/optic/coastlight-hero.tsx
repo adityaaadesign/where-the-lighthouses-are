@@ -103,8 +103,11 @@ export function CoastlightHero() {
       />
 
       {/* ---- type --------------------------------------------------------- */}
-      <div className="relative z-20 flex h-full flex-col items-center px-5 pt-10 text-center md:px-9">
-        <nav className="hero-nav glass pill flex items-center gap-1 p-1.5">
+      {/* The column fills the hero, so left as it was it swallows every pointer
+          event before the scene ever sees one. Only the parts you can actually
+          touch or select take events back. */}
+      <div className="pointer-events-none relative z-20 flex h-full flex-col items-center px-5 pt-10 text-center md:px-9">
+        <nav className="hero-nav glass pill pointer-events-auto flex items-center gap-1 p-1.5">
           {[
             ["The coast", "#coast"],
             ["Decoder", "#decoder"],
@@ -125,7 +128,7 @@ export function CoastlightHero() {
         </p>
 
         <h1
-          className="hero-word mt-5 font-extralight"
+          className="hero-word pointer-events-auto mt-5 font-extralight"
           style={{
             fontSize: "clamp(3.4rem, 11vw, 9rem)",
             lineHeight: 0.92,
@@ -143,16 +146,17 @@ export function CoastlightHero() {
         </h1>
 
         <p
-          className="hero-sub mt-6 font-serif text-foreground/90 italic"
+          className="hero-sub pointer-events-auto mt-6 font-serif text-foreground/90 italic"
           style={{ fontSize: "clamp(1.15rem, 2.2vw, 1.9rem)", maxWidth: "22ch" }}
         >
           Ever wondered where India&rsquo;s lighthouses are?
         </p>
 
-        <Magnetic className="hero-cta mt-9">
+        <Magnetic className="hero-cta pointer-events-auto mt-9">
           <a
             href="#coast"
             data-cursor="Make landfall"
+            data-sfx-kind="cta"
             className="glass pill block px-6 py-3 text-[13px] tracking-[0.14em] text-foreground/90 uppercase transition-colors hover:bg-white/[0.1] hover:text-foreground"
           >
             Find out ↓

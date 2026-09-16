@@ -4,7 +4,6 @@ import LightRays from "@/components/reactbits/LightRays";
 import ShinyText from "@/components/reactbits/ShinyText";
 import { PressDepth } from "@/components/interior/press-depth";
 import { HERO_EYEBROW, HERO_LEAD, HeroFooter, HeroNav } from "@/components/heroes/chrome";
-import { useSound } from "@/components/sound-provider";
 import { LIGHTHOUSES } from "@/lib/lighthouses";
 
 /**
@@ -14,7 +13,6 @@ import { LIGHTHOUSES } from "@/lib/lighthouses";
  * just out of frame. Atmosphere first; the data waits until you scroll.
  */
 export function HeroLightfall() {
-  const { cue } = useSound();
 
   return (
     <section className="relative h-svh min-h-[640px] overflow-hidden">
@@ -91,7 +89,6 @@ export function HeroLightfall() {
           depth={3}
           tilt={4}
           onClick={() => {
-            cue("click");
             document.querySelector("#coast")?.scrollIntoView({ behavior: "smooth" });
           }}
           aria-label="Scroll to the coast"

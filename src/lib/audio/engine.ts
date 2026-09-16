@@ -1,38 +1,77 @@
 import { Howl, Howler } from "howler";
-import { CUES, ESSENTIAL, type CueId } from "@/lib/audio/cues";
-import { play as synthesise, type Cue as SynthCue } from "@/lib/sound";
+import {
+  CATEGORIES,
+  CUES,
+  ESSENTIAL,
+  type Category,
+  type CueId,
+} from "@/lib/audio/cues";
 
 /**
  * The audio manager.
  *
  * One module owns every Howl on the site. Components never construct one; they
  * ask for a cue by name and this decides whether it is allowed to sound, how
- * loud, and whether it should be a file or a synthesised stand-in.
+ * loud, where in the stereo field, and at what pitch.
  *
- * Three rules it will not break:
+ * Four rules it will not break:
  *
- *  1. Nothing plays until someone asks for sound. Not on load, not on the first
- *     click — only after the toggle is turned on. Sound arriving uninvited is
- *     the single rudest thing a site can do.
- *  2. Anyone who has asked for reduced motion gets silence, and the toggle
- *     stays off. That preference is about vestibular and attention load, and
- *     unexpected audio is squarely part of it.
- *  3. A cue can never pile up on itself. Every one carries a minimum gap.
+ *  1. Nothing is heard until a person has both asked for sound and touched the
+ *     page. The preference is remembered; the permission is not — coming back
+ *     to a tab and being played at is the same rudeness as autoplay.
+ *  2. A cue can never pile up on itself, and the site as a whole can never
+ *     exceed a fixed number of voices. Twenty buttons crossed in a second is
+ *     one sound, not twenty.
+ *  3. Anything that sounds without being asked for — the scroll, the sea, the
+ *     beam going past — stays silent for anyone who has asked for reduced
+ *     motion. Sounds that answer a gesture still work, because that is
+ *     feedback, and they are the reason the system exists.
+ *  4. Nothing long ever starts or stops at full volume. It fades.
  */
 
 type State = {
+  /** The remembered preference: does this person want sound at all. */
   enabled: boolean;
-  volume: number;
+  /** Has a real gesture happened on this page yet. Never persisted. */
+  armed: boolean;
+  master: number;
+  levels: Record<Category, number>;
   ambient: boolean;
 };
 
-const STORE = "coastlight.audio";
+const STORE = "coastlight.audio.v2";
 
-let state: State = { enabled: false, volume: 0.7, ambient: false };
+/**
+ * How many sounds may be in flight at once across the whole site. Eight is
+ * enough that a fast hand never notices the ceiling and low enough that it can
+ * never turn into a wall.
+ */
+const MAX_VOICES = 8;
+
+const DEFAULT_LEVELS: Record<Category, number> = {
+  ui: 1,
+  nav: 1,
+  scroll: 0.85,
+  three: 1,
+  notify: 1,
+  ambient: 0.8,
+};
+
+let state: State = {
+  enabled: false,
+  armed: false,
+  master: 0.7,
+  levels: { ...DEFAULT_LEVELS },
+  ambient: false,
+};
+
 const howls = new Map<CueId, Howl>();
 const lastPlayed = new Map<CueId, number>();
 const missing = new Set<CueId>();
 const listeners = new Set<(s: State) => void>();
+
+let voices = 0;
+const cueVoices = new Map<CueId, number>();
 
 /* -------------------------------------------------------------------------
  * State, and who is watching it
@@ -47,11 +86,18 @@ export function subscribe(fn: (s: State) => void) {
   return () => listeners.delete(fn);
 }
 
+/** Enabled is a wish; audible is a fact. Both have to be true. */
+function audible() {
+  return state.enabled && state.armed;
+}
+
 function commit(next: Partial<State>) {
   state = { ...state, ...next };
-  Howler.volume(state.enabled ? state.volume : 0);
+  Howler.volume(audible() ? state.master : 0);
+  applyAmbientLevel();
   try {
-    localStorage.setItem(STORE, JSON.stringify(state));
+    const { enabled, master, levels, ambient } = state;
+    localStorage.setItem(STORE, JSON.stringify({ enabled, master, levels, ambient }));
   } catch {
     // Private browsing. The preference simply will not survive the session.
   }
@@ -65,27 +111,44 @@ export function prefersQuiet(): boolean {
   );
 }
 
-/** Reads a stored preference but never turns sound on by itself. */
+/**
+ * Reads the stored preference. It does not make the site audible: that needs a
+ * gesture, which `arm()` supplies.
+ */
 export function restore() {
-  // Hold the master at zero from the very first frame. The per-cue guard in
-  // emit() already refuses to play while disabled, but leaving Howler's master
-  // at its default 1 means anything that ever slips past that guard arrives at
-  // full volume. Belt and braces, on the one thing you cannot take back.
+  // Hold the master at zero from the very first frame. The guard in emit()
+  // already refuses to play while inaudible, but leaving Howler's master at its
+  // default 1 means anything that ever slips past that guard arrives at full
+  // volume. Belt and braces, on the one thing you cannot take back.
   Howler.volume(0);
-  if (prefersQuiet()) return;
   try {
     const raw = localStorage.getItem(STORE);
     if (!raw) return;
     const saved = JSON.parse(raw) as Partial<State>;
-    // Volume and the ambient choice come back; `enabled` does not. Returning
-    // to a page and being played at is the same rudeness as autoplay.
     commit({
-      volume: typeof saved.volume === "number" ? saved.volume : state.volume,
+      enabled: Boolean(saved.enabled),
+      master: typeof saved.master === "number" ? saved.master : state.master,
+      levels: { ...DEFAULT_LEVELS, ...(saved.levels ?? {}) },
       ambient: Boolean(saved.ambient),
-      enabled: false,
     });
   } catch {
     /* ignore a corrupt entry */
+  }
+}
+
+/**
+ * The first real gesture on the page. Until this has happened the site is
+ * silent no matter what is stored, which is both the polite reading of a
+ * remembered preference and what every browser's autoplay policy wants anyway.
+ */
+export function arm() {
+  if (state.armed) return;
+  commit({ armed: true });
+  if (state.enabled) {
+    // A returning visitor arrives with sound already on, so the warm-up that
+    // normally happens when the control is pressed has to happen here instead.
+    warm();
+    if (state.ambient) setAmbient(true);
   }
 }
 
@@ -105,9 +168,14 @@ function load(id: CueId): Howl | null {
     loop: spec.loop ?? false,
     preload: true,
     html5: Boolean(spec.loop), // stream the long one, decode the short ones
+    // Dead centre, but not zero: Howler treats a falsy stereo value as "no
+    // panning wanted" and skips building the node, which means the first
+    // panned play of each sound has to stop and restart itself to insert one.
+    // That doubled attack is audible. A ten-thousandth of the field is not.
+    ...(spec.spatial ? { stereo: 0.0001 } : {}),
     onloaderror: () => {
-      // No file for this cue. Fall back to synthesis rather than silence —
-      // see the note on `emit`.
+      // No file for this cue. It goes quiet rather than retrying on every
+      // gesture for the rest of the session.
       missing.add(id);
       howls.delete(id);
     },
@@ -122,66 +190,138 @@ export function preloadEssential() {
   for (const id of ESSENTIAL) load(id);
 }
 
+/** Warm a cue before it is first needed, without playing it. */
+export function prime(...ids: CueId[]) {
+  for (const id of ids) load(id);
+}
+
+/**
+ * Every cue with a sharp front, warmed the moment someone has committed to
+ * sound. These are the ones where arriving a few hundred milliseconds late is
+ * audible — a tap that lands after the release it belongs to is worse than no
+ * tap at all. The long swells stay lazy: nobody can hear the front of a sound
+ * that takes a fifth of a second to rise.
+ */
+function warm() {
+  preloadEssential();
+  prime(
+    "cta",
+    "disabled",
+    "toggle-on",
+    "toggle-off",
+    "focus",
+    "expand",
+    "collapse",
+    "copy",
+    "open",
+    "close",
+    "external",
+    "transition",
+    "snap",
+    "success",
+    "error"
+  );
+}
+
 /* -------------------------------------------------------------------------
  * Playing
  * ---------------------------------------------------------------------- */
-
-/** Cue names the synthesiser already knows, for anything with no file. */
-const SYNTH_EQUIVALENT: Partial<Record<CueId, SynthCue>> = {
-  hover: "tick",
-  click: "click",
-  select: "select",
-  transition: "sweep",
-  sweep: "sweep",
-};
 
 export type PlayOptions = {
   /** -1 hard left, 1 hard right. Only used where it means something. */
   pan?: number;
   /** Multiplies the cue's resting volume, for one shot. */
   gain?: number;
+  /** Playback rate. Used to give one cue a range of brightness. */
+  rate?: number;
   /** Ignore the cue's minimum gap. */
   force?: boolean;
 };
 
-export function emit(id: CueId, opts: PlayOptions = {}) {
-  if (!state.enabled || prefersQuiet()) return;
-
+function levelOf(id: CueId, gain = 1) {
   const spec = CUES[id];
+  return spec.volume * state.levels[spec.category] * gain;
+}
+
+/** Book a voice, or refuse. The whole throttling policy is in here. */
+function claim(id: CueId, force: boolean): boolean {
+  const spec = CUES[id];
+
+  if (!audible()) return false;
+  // A sound nobody asked for is a sound someone who asked for calm does not get.
+  if (spec.unattended && prefersQuiet()) return false;
+  if (state.levels[spec.category] <= 0) return false;
+
   const now = performance.now();
   const gap = spec.throttle ?? 0;
-  if (!opts.force && gap) {
-    const last = lastPlayed.get(id) ?? -Infinity;
-    if (now - last < gap) return;
+  if (!force && gap && now - (lastPlayed.get(id) ?? -Infinity) < gap) {
+    return false;
   }
+
+  if ((cueVoices.get(id) ?? 0) >= (spec.voices ?? 3)) return false;
+
+  const priority = spec.priority ?? "normal";
+  const cap =
+    priority === "low"
+      ? MAX_VOICES - 3
+      : priority === "normal"
+        ? MAX_VOICES
+        : Infinity;
+  if (voices >= cap) return false;
+
   lastPlayed.set(id, now);
+  return true;
+}
+
+/** Give the voice back, exactly once, whatever happens to the sound. */
+function hold(howl: Howl, sid: number, id: CueId) {
+  voices++;
+  cueVoices.set(id, (cueVoices.get(id) ?? 0) + 1);
+
+  let done = false;
+  const free = () => {
+    if (done) return;
+    done = true;
+    voices = Math.max(0, voices - 1);
+    cueVoices.set(id, Math.max(0, (cueVoices.get(id) ?? 1) - 1));
+  };
+
+  howl.once("end", free, sid);
+  // Howler does not fire "end" for a sound that is stopped, or for one that
+  // never decoded. Without this timer the count only ever drifts upward, and
+  // a long session eventually goes silent for no visible reason.
+  window.setTimeout(free, (howl.duration(sid) || 1) * 1000 + 250);
+}
+
+export function emit(id: CueId, opts: PlayOptions = {}) {
+  if (!claim(id, Boolean(opts.force))) return;
 
   const howl = load(id);
-  if (!howl) {
-    // The file is absent. The site stays audible on the synthesiser that
-    // predates this module — quieter and plainer, but never silent.
-    const fallback = SYNTH_EQUIVALENT[id];
-    if (fallback) synthesise(fallback);
-    return;
-  }
+  if (!howl) return;
 
-  const sound = howl.play();
-  const vol = spec.volume * (opts.gain ?? 1);
-  howl.volume(vol, sound);
+  const spec = CUES[id];
+  const sid = howl.play();
+  hold(howl, sid, id);
+
+  const vol = levelOf(id, opts.gain);
+  howl.volume(vol, sid);
+  if (typeof opts.rate === "number") {
+    howl.rate(Math.max(0.5, Math.min(2, opts.rate)), sid);
+  }
   if (typeof opts.pan === "number") {
-    howl.stereo(Math.max(-1, Math.min(1, opts.pan)), sound);
+    howl.stereo(Math.max(-1, Math.min(1, opts.pan)), sid);
   }
-  if (spec.fade) {
-    howl.fade(0, vol, spec.fade.in * 1000, sound);
-  }
+  // Anything long enough to have a shape gets a fade onto it, so it arrives
+  // rather than starts.
+  if (spec.fade) howl.fade(0, vol, spec.fade.in * 1000, sid);
 }
 
 /**
  * A cue that travels across the stereo field while it plays.
  *
  * Used for exactly one thing: the beam crossing you. A beam sweeping past is
- * the only sound on this site with a direction, so it is the only one that
- * earns a moving pan — everything else stays where it is, because panned
+ * the only sound on this site with a direction of travel, so it is the only one
+ * that earns a moving pan — everything else stays where it is, because panned
  * interface clicks are a gimmick and they get tiring fast.
  */
 export function emitMoving(
@@ -191,28 +331,23 @@ export function emitMoving(
   ms: number,
   gain = 1
 ) {
-  if (!state.enabled || prefersQuiet()) return;
-
-  const spec = CUES[id];
-  const now = performance.now();
-  const gap = spec.throttle ?? 0;
-  if (gap && now - (lastPlayed.get(id) ?? -Infinity) < gap) return;
-  lastPlayed.set(id, now);
+  if (!claim(id, false)) return;
 
   const howl = load(id);
-  if (!howl) return; // no synthesised stand-in: better silent than wrong
+  if (!howl) return;
 
-  const sound = howl.play();
-  howl.volume(spec.volume * gain, sound);
-  howl.stereo(from, sound);
+  const sid = howl.play();
+  hold(howl, sid, id);
+  howl.volume(levelOf(id, gain), sid);
+  howl.stereo(from, sid);
 
   const start = performance.now();
   const step = () => {
     const t = Math.min(1, (performance.now() - start) / ms);
     // Ease so the pass feels like it accelerates through the middle.
     const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-    howl.stereo(from + (to - from) * e, sound);
-    if (t < 1 && howl.playing(sound)) requestAnimationFrame(step);
+    howl.stereo(from + (to - from) * e, sid);
+    if (t < 1 && howl.playing(sid)) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
@@ -221,48 +356,73 @@ export function emitMoving(
  * The bed
  * ---------------------------------------------------------------------- */
 
+function ambientTarget() {
+  return CUES.ambient.volume * state.levels.ambient;
+}
+
+/** Keep a playing bed in step with the mixer, without stepping its volume. */
+function applyAmbientLevel() {
+  const bed = howls.get("ambient");
+  if (!bed?.playing()) return;
+  bed.fade(bed.volume(), ambientTarget(), 220);
+}
+
 export function setAmbient(on: boolean) {
   commit({ ambient: on });
-  if (!state.enabled) return;
+  if (!audible() || prefersQuiet()) return;
 
   const spec = CUES.ambient;
-  const howl = load("ambient");
-  if (!howl) return; // no bed file; the site is simply quiet between cues
+  const bed = load("ambient");
+  if (!bed) return; // no bed file; the site is simply quiet between cues
 
   if (on) {
-    if (!howl.playing()) {
-      const s = howl.play();
-      howl.volume(0, s);
-      howl.fade(0, spec.volume, (spec.fade?.in ?? 2) * 1000, s);
+    if (!bed.playing()) {
+      const sid = bed.play();
+      bed.volume(0, sid);
+      bed.fade(0, ambientTarget(), (spec.fade?.in ?? 2) * 1000, sid);
     }
-  } else if (howl.playing()) {
-    howl.fade(howl.volume(), 0, (spec.fade?.out ?? 1.5) * 1000);
-    howl.once("fade", () => howl.stop());
+  } else if (bed.playing()) {
+    bed.fade(bed.volume(), 0, (spec.fade?.out ?? 1.5) * 1000);
+    bed.once("fade", () => bed.stop());
   }
+}
+
+/**
+ * Pull the bed down and let it back up. Used across a route change, so the
+ * page arrives on a crossfade instead of on a cut.
+ */
+export function duck(ms = 900) {
+  const bed = howls.get("ambient");
+  if (!bed?.playing()) return;
+  const full = ambientTarget();
+  bed.fade(bed.volume(), full * 0.25, 300);
+  window.setTimeout(() => {
+    if (bed.playing()) bed.fade(bed.volume(), full, ms);
+  }, 340);
 }
 
 /* -------------------------------------------------------------------------
  * The controls a person actually touches
  * ---------------------------------------------------------------------- */
 
-/**
- * Turning sound on is the explicit interaction the whole module waits for —
- * it is the first moment anything is allowed to make a noise, and the first
- * moment anything beyond the essentials is fetched.
- */
 export function setEnabled(on: boolean) {
-  if (on && prefersQuiet()) return;
-  commit({ enabled: on });
+  // Pressing the control is itself the gesture that arms the page.
+  commit({ enabled: on, armed: true });
 
   if (on) {
-    preloadEssential();
+    warm();
     emit("transition", { force: true, gain: 0.7 });
     if (state.ambient) setAmbient(true);
   } else {
+    // Stop everything that is in flight, gently. Turning sound off has to be
+    // instant in intent and smooth in fact.
     const bed = howls.get("ambient");
     if (bed?.playing()) {
-      bed.fade(bed.volume(), 0, 600);
+      bed.fade(bed.volume(), 0, 500);
       bed.once("fade", () => bed.stop());
+    }
+    for (const [id, howl] of howls) {
+      if (id !== "ambient") howl.stop();
     }
   }
 }
@@ -271,13 +431,71 @@ export function toggle() {
   setEnabled(!state.enabled);
 }
 
-export function setVolume(v: number) {
-  commit({ volume: Math.max(0, Math.min(1, v)) });
+export function setMaster(v: number) {
+  commit({ master: Math.max(0, Math.min(1, v)) });
+}
+
+export function setLevel(category: Category, v: number) {
+  commit({
+    levels: { ...state.levels, [category]: Math.max(0, Math.min(1, v)) },
+  });
+}
+
+export function resetMix() {
+  commit({ master: 0.7, levels: { ...DEFAULT_LEVELS } });
+}
+
+/** Cues with no file behind them. The mixer greys these out rather than lying. */
+export function unavailable(): CueId[] {
+  return [...missing];
 }
 
 export function teardown() {
   for (const howl of howls.values()) howl.unload();
   howls.clear();
   lastPlayed.clear();
+  cueVoices.clear();
   listeners.clear();
+  voices = 0;
 }
+
+/* -------------------------------------------------------------------------
+ * The named vocabulary
+ *
+ * Anything outside React reaches the system through this — including the R3F
+ * scene, which has no hooks to spare on a frame loop.
+ * ---------------------------------------------------------------------- */
+
+export const sfx = {
+  playHover: () => emit("hover"),
+  playClick: () => emit("click"),
+  playSoftClick: () => emit("click", { gain: 0.6 }),
+  playPress: () => emit("press"),
+  playRelease: () => emit("release"),
+  playCta: () => emit("cta"),
+  playDisabled: () => emit("disabled"),
+  playToggle: (on: boolean) => emit(on ? "toggle-on" : "toggle-off"),
+  playDetent: () => emit("detent"),
+  playFocus: () => emit("focus"),
+  playSelect: (opts?: PlayOptions) => emit("select", opts),
+  playExpand: () => emit("expand"),
+  playCollapse: () => emit("collapse"),
+  playCopy: () => emit("copy"),
+  playNavigation: () => emit("nav-click"),
+  playNavHover: () => emit("nav-hover"),
+  playOpen: () => emit("open"),
+  playClose: () => emit("close"),
+  playExternal: () => emit("external"),
+  playTransition: () => {
+    emit("transition");
+    duck();
+  },
+  playScroll: (opts?: PlayOptions) => emit("scroll", opts),
+  playSectionTransition: () => emit("section"),
+  play3DInteraction: (opts?: PlayOptions) => emit("enter3d", opts),
+  playSnap: (opts?: PlayOptions) => emit("snap", opts),
+  playSuccess: () => emit("success"),
+  playError: () => emit("error"),
+};
+
+export { CATEGORIES };

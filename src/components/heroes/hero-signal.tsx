@@ -5,7 +5,7 @@ import ShinyText from "@/components/reactbits/ShinyText";
 import { SegmentedControl } from "@/components/interior/segmented-control";
 import { TimingStrip } from "@/components/timing-strip";
 import { HERO_EYEBROW, HeroFooter, HeroNav } from "@/components/heroes/chrome";
-import { useSound } from "@/components/sound-provider";
+import { emit } from "@/lib/audio/engine";
 import { LIGHTHOUSES, describeCharacteristic } from "@/lib/lighthouses";
 import { parseCharacteristic } from "@/lib/lights";
 
@@ -27,7 +27,6 @@ const CHOICES = PICKS.map((id) => {
  */
 export function HeroSignal() {
   const [id, setId] = useState(CHOICES[0].id);
-  const { cue } = useSound();
   const l = CHOICES.find((x) => x.id === id) ?? CHOICES[0];
   const c = parseCharacteristic(l.characteristic);
 
@@ -63,7 +62,7 @@ export function HeroSignal() {
               value={id}
               onValueChange={(v) => {
                 setId(v);
-                cue("select");
+                emit("select");
               }}
             />
           </div>
@@ -100,8 +99,6 @@ export function HeroSignal() {
             </p>
             <a
               href="#coast"
-              onMouseEnter={() => cue("tick")}
-              onClick={() => cue("click")}
               className="eyebrow shrink-0 transition-colors hover:text-foreground"
             >
               All fifteen ↓

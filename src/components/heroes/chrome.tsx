@@ -1,6 +1,6 @@
 "use client";
 
-import { SoundToggle, useSound } from "@/components/sound-provider";
+import { SoundControl } from "@/components/audio/sound-control";
 import { UtcClock } from "@/components/utc-clock";
 import { cn } from "@/lib/utils";
 
@@ -9,8 +9,6 @@ import { cn } from "@/lib/utils";
  * five *ideas* rather than five sets of navigation.
  */
 export function HeroNav({ className }: { className?: string }) {
-  const { cue } = useSound();
-
   return (
     <nav
       className={cn(
@@ -28,8 +26,6 @@ export function HeroNav({ className }: { className?: string }) {
           <a
             key={href}
             href={href}
-            onMouseEnter={() => cue("tick")}
-            onClick={() => cue("click")}
             className="pill px-3.5 py-1.5 text-[12px] text-foreground/70 transition-colors hover:bg-white/[0.07] hover:text-foreground"
           >
             {label}
@@ -46,7 +42,7 @@ export function HeroFooter({ caption }: { caption: string }) {
   return (
     <>
       <div className="absolute bottom-0 left-0 z-30 p-5 md:p-8">
-        <SoundToggle />
+        <SoundControl />
       </div>
       <div className="absolute right-0 bottom-0 z-30 p-5 text-right md:p-8">
         <p className="eyebrow">{caption}</p>

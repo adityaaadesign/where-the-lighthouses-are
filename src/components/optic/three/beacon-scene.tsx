@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Stars } from "@react-three/drei";
 import * as THREE from "three";
-import { emitMoving } from "@/lib/audio/engine";
+import { emit, emitMoving } from "@/lib/audio/engine";
 import {
   buildSegments,
   intensityAt,
@@ -28,6 +28,26 @@ export const approach = { value: 0 };
 
 const BEAM_LENGTH = 33;
 const BEAM_RADIUS = 1.7;
+
+/**
+ * Where a thing is on your screen is where it should sound from. The scene has
+ * no listener and no positional audio — that would be a lot of Web Audio for a
+ * fixed camera — so the pointer, which is by definition on the object, gives
+ * the pan directly.
+ */
+const panOf = (e: ThreeEvent<PointerEvent>) =>
+  (e.clientX / window.innerWidth) * 2 - 1;
+
+/** Shortest signed angle to zero, in (-pi, pi]. */
+function wrap(a: number) {
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}
+
+/**
+ * How far ahead of alignment the beam is heard, in radians. The cue swells to
+ * its middle, and the middle is the part that should arrive with the light.
+ */
+const LEAD = 0.45;
 
 function Beam({
   count,
@@ -158,6 +178,26 @@ function Tower({ colour, lit }: { colour: THREE.Color; lit: React.RefObject<numb
         <meshStandardMaterial color="#0a1624" roughness={0.8} />
       </mesh>
 
+      {/* One invisible body around the whole tower, so the scene can be
+          reached into. Kept as a single proxy rather than handlers on the
+          lantern, the gallery and the roof: R3F only raycasts objects that
+          carry handlers, and one twelve-sided cylinder is far cheaper to test
+          on every pointer move than the tower is. */}
+      <mesh
+        position={[0, -5, 0]}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          emit("enter3d", { pan: panOf(e) });
+        }}
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          emit("press", { pan: panOf(e) });
+        }}
+      >
+        <cylinderGeometry args={[3.4, 6, 24, 12]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+
       {/* the lamp */}
       <mesh ref={lamp} position={[0, 2.5, 0]}>
         <sphereGeometry args={[0.62, 24, 24]} />
@@ -262,8 +302,7 @@ function Rig({ char, colour }: { char: Characteristic; colour: string }) {
   const c = useMemo(() => new THREE.Color(colour), [colour]);
   const panels = char.kind === "Iso" ? 1 : (char.groups[0] ?? 1);
 
-  const lastTurn = useRef(0);
-  const heard = useRef(false);
+  const lastPhase = useRef(0);
   const home = useRef(new THREE.Vector3());
   const aim = useRef(new THREE.Vector3(0, 0, 0));
 
@@ -277,14 +316,20 @@ function Rig({ char, colour }: { char: Characteristic; colour: string }) {
       const turns = (t / char.period) % 1;
       spin.current.rotation.y = turns * Math.PI * 2;
 
-      // One beam per revolution is allowed to be heard going past — not all
-      // three. Once every twenty seconds is atmosphere; every seven is a tic.
-      if (turns < lastTurn.current) heard.current = false;
-      if (!heard.current && turns > 0.34) {
-        heard.current = true;
-        emitMoving("sweep", -0.75, 0.75, 1400, 0.85);
+      // The beam is heard when it is actually about to point at you, rather
+      // than at a fixed moment in the turn: the camera moves, so where "at
+      // you" is keeps changing. A rotation about Y sends +X to (cos, 0, -sin),
+      // which is why the camera's bearing is measured the same way.
+      //
+      // Only the first of the three panels is tracked, so this happens once a
+      // revolution. Once every twenty seconds is atmosphere; every seven is a
+      // tic.
+      const bearing = Math.atan2(-camera.position.z, camera.position.x);
+      const phase = wrap(spin.current.rotation.y - bearing);
+      if (lastPhase.current < -LEAD && phase >= -LEAD) {
+        emitMoving("sweep", -0.8, 0.8, 1400, 0.85);
       }
-      lastTurn.current = turns;
+      lastPhase.current = phase;
     }
 
     if (home.current.lengthSq() === 0) home.current.copy(camera.position);

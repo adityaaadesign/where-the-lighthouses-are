@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SoundToggle, useSound } from "@/components/sound-provider";
+import { SoundControl } from "@/components/audio/sound-control";
+import { emit } from "@/lib/audio/engine";
 import { LighthouseIllustration } from "@/components/lighthouse-illustration";
 import { TimingStrip } from "@/components/timing-strip";
 import {
@@ -25,11 +26,6 @@ export function Voyage({ chrome = true }: { chrome?: boolean }) {
   const [progress, setProgress] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
   const spoken = useRef(-1);
-  const { cue } = useSound();
-  const cueRef = useRef(cue);
-  useEffect(() => {
-    cueRef.current = cue;
-  });
 
   const total = (LIGHTHOUSES.length - 1) * LEG;
 
@@ -44,7 +40,8 @@ export function Voyage({ chrome = true }: { chrome?: boolean }) {
       const idx = Math.round(p * (LIGHTHOUSES.length - 1));
       if (idx !== spoken.current) {
         spoken.current = idx;
-        cueRef.current("select", 0.7 + (idx % 9) / 12);
+        // Each station reached rings a little higher than the last few.
+        emit("select", { rate: 0.88 + (idx % 9) / 18, gain: 0.8 });
       }
     };
     onScroll();
@@ -238,7 +235,7 @@ export function Voyage({ chrome = true }: { chrome?: boolean }) {
               </p>
             </div>
             <div className="absolute top-0 right-0 z-10 p-5 md:p-8">
-              <SoundToggle />
+              <SoundControl />
             </div>
           </>
         )}

@@ -140,6 +140,10 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
                 key={chip.role}
                 type="button"
                 data-cursor="Pull it apart"
+                /* Pulling a piece out and putting it back are different
+                   gestures, so they are different sounds. */
+                data-sfx-press={open === chip.k ? "collapse" : "expand"}
+                aria-expanded={open === chip.k}
                 onClick={() => setOpen(chip.k === open ? null : chip.k)}
                 className={cn(
                   "group rounded-2xl border px-6 py-4 text-center transition-all hover:-translate-y-1",

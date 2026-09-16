@@ -1,45 +1,53 @@
-# Audio
+# The sound
 
-These files are **generated, not downloaded**:
+Twenty-seven cues, all of them generated. Nothing in here was downloaded.
 
 ```bash
 node scripts/make-sounds.mjs
 ```
 
-Pixabay has no audio API, and hand-picking library clips is a licensing and
-taste lottery. So every interface cue is synthesised from first principles in
-that script and committed. The numbers in it *are* the sound design — change a
-filter frequency or an envelope and re-run.
+That script writes every file in these folders from filters and envelopes. It
+is the sound design — the frequencies, lengths and decay curves in it *are* the
+instrument — so a cue is retuned by changing a number there and running it
+again, never by editing a `.wav`.
 
-| File             | What it is                                    | Size   |
-| ---------------- | --------------------------------------------- | ------ |
-| `hover.wav`      | A dull tick. Barely a sound.                  | 4 KB   |
-| `click.wav`      | Soft transient with a little body under it.   | 8 KB   |
-| `select.wav`     | Warm short bell, for something actually chosen | 47 KB |
-| `transition.wav` | Low air moving, for arriving somewhere        | 69 KB  |
-| `sweep.wav`      | The beam going past. Panned live in the 3D scene | 129 KB |
+## Why generated
 
-Uncompressed WAV is the right call at this length: every cue is under two
-seconds, so the file is kilobytes and there is no decode cost worth naming.
+Pixabay has no audio endpoint on its public API, so library clips cannot be
+fetched programmatically, and hand-picking twenty-seven of them is a licensing
+and taste lottery. More to the point, cues that have to sound like one
+instrument cannot be assembled from twenty-seven unrelated recordings. Five
+families — ticks, taps, bells, movements, air — built from the same handful of
+functions is what makes the set cohere.
 
-## The one file that is not here
+Mono 16-bit PCM WAV at 22.05 kHz. Nothing here carries content above about
+5 kHz, so the ceiling costs nothing audible and halves every file. The whole
+language is roughly 410 KB on disk, of which about 40 KB is preloaded; the rest
+is fetched the first time it is actually needed.
 
-`ambient-sea.mp3` — the bed under everything. A usable one is minutes long and
-has no business in a repo, so it is not committed. Drop an mp3 at that exact
-path and the "Sea, underneath" switch in the sound control starts working;
-until then it is honest about having nothing to play.
+## Layout
 
-Search [pixabay.com/sound-effects](https://pixabay.com/sound-effects/) for calm
-ocean waves, 1–3 minutes, no gulls and no music. Everything there is
-royalty-free under the [Pixabay licence](https://pixabay.com/service/license-summary/).
+| Folder          | What lives there                                            |
+| --------------- | ----------------------------------------------------------- |
+| `ui/`           | hover, click, press, release, cta, disabled, toggles, detent, focus, select, expand, collapse, copy |
+| `navigation/`   | hover, click, open, close, external, transition              |
+| `scroll/`       | tick, section                                                |
+| `3d/`           | enter, sweep, snap                                           |
+| `notification/` | success, error                                               |
+| `ambient/`      | the bed — **not committed**, see below                       |
 
-## Rules the engine will not break
+`src/lib/audio/cues.ts` is the other half of this: it says how loud each one is,
+how often it may retrigger, how many may sound at once and which are fetched up
+front.
 
-See `src/lib/audio/engine.ts`. In short: nothing sounds until the toggle is
-pressed, `prefers-reduced-motion` means silence and the toggle stays off, and
-every cue carries a minimum gap so it can never pile up on itself.
+## The one file that is not generated
 
-**Only list files that exist** in `src/lib/audio/cues.ts`. Howler picks the
-first source whose extension it thinks it can decode — it does not check the
-file is there — so a hopeful `.webm` in front of a real `.wav` gets chosen,
-404s, and writes the cue off for the session.
+`ambient/sea.mp3` — a continuous sea bed, behind the "Sea, underneath" switch in
+the mixer. A usable one is minutes long and has no business being synthesised or
+committed, so it is absent, and the mixer says so plainly rather than leaving a
+switch that looks on.
+
+Drop an mp3 at `public/audio/ambient/sea.mp3` and it starts working. Look for
+calm ocean waves or distant surf, one to three minutes, seamlessly looping, no
+gulls and no music. Everything on Pixabay is royalty-free under the Pixabay
+Content License.

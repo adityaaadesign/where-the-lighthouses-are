@@ -5,7 +5,6 @@ import { LogoMarquee } from "@/components/interior/logo-marquee";
 import { LightPip } from "@/components/light-pip";
 import { Separator } from "@/components/ui/separator";
 import { HERO_EYEBROW, HERO_LEAD, HeroFooter, HeroNav } from "@/components/heroes/chrome";
-import { useSound } from "@/components/sound-provider";
 import { LIGHTHOUSES } from "@/lib/lighthouses";
 import { parseCharacteristic, phaseOf } from "@/lib/lights";
 
@@ -16,7 +15,6 @@ import { parseCharacteristic, phaseOf } from "@/lib/lights";
  * rhythms, running past at their real periods. The only motion is the light.
  */
 export function HeroIndex() {
-  const { cue } = useSound();
 
   const items = LIGHTHOUSES.map((l, i) => {
     const c = parseCharacteristic(l.characteristic);
@@ -83,8 +81,6 @@ export function HeroIndex() {
             </p>
             <a
               href="#coast"
-              onMouseEnter={() => cue("tick")}
-              onClick={() => cue("click")}
               className="eyebrow shrink-0 transition-colors hover:text-foreground"
             >
               Sail the coast ↓

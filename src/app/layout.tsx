@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { Archivo, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
 import { Agentation } from "agentation";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { SoundProvider } from "@/components/sound-provider";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { LampCursor } from "@/components/motion/lamp-cursor";
 import { UiSounds } from "@/components/audio/audio-provider";
+import { ScrollSounds } from "@/components/audio/scroll-sounds";
+import { RouteSounds } from "@/components/audio/route-sounds";
 import "./globals.css";
 
 const sans = Archivo({
@@ -41,10 +42,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <SmoothScroll />
         <LampCursor />
+        {/* One audio system, wired once: presses and hovers, the scroll, and
+            arriving on a new page. Nothing is heard until it is asked for. */}
         <UiSounds />
-        <SoundProvider>
-          <TooltipProvider delay={120}>{children}</TooltipProvider>
-        </SoundProvider>
+        <ScrollSounds />
+        <RouteSounds />
+        <TooltipProvider delay={120}>{children}</TooltipProvider>
         {/* Dev-only annotation toolbar; tree-shaken out of production. */}
         {process.env.NODE_ENV === "development" && <Agentation />}
       </body>

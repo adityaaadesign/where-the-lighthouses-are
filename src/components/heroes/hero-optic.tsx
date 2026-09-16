@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ValueFlash } from "@/components/interior/value-flash";
 import { HERO_EYEBROW, HeroFooter, HeroNav } from "@/components/heroes/chrome";
-import { useSound } from "@/components/sound-provider";
 import { LIGHTHOUSES, nmToKm } from "@/lib/lighthouses";
 import { parseCharacteristic } from "@/lib/lights";
 
@@ -30,12 +29,6 @@ export function HeroOptic() {
 
   const [active, setActive] = useState(0);
   const lastRef = useRef(-1);
-  const { cue } = useSound();
-  const cueRef = useRef(cue);
-  useEffect(() => {
-    cueRef.current = cue;
-  });
-
   /* The beam turns in CSS; this only reports which station it is passing.
      State is set on the step, not every frame. */
   useEffect(() => {

@@ -59,11 +59,26 @@ and the boundary through one shared Mercator and writes
 **Illustrations are parametric.** `lighthouse-illustration.tsx` draws each tower
 from its own `shape`/`band`/height record. No images.
 
-**Sound: files override synthesis.** `src/lib/sound.ts` synthesises every cue via
-Web Audio. If a file named in `src/lib/audio-manifest.ts` exists under
-`public/audio/`, it is used instead. Missing files are cached as misses. The site
-is never silent and never blocked on assets. Pixabay's API has no audio endpoint
-— files are added by hand; see `public/audio/README.md`.
+**Sound is one system, and the cues are generated.** `src/lib/audio/cues.ts` is
+the sound design as data — category, level, minimum gap, voice limit, priority,
+what is preloaded. `src/lib/audio/engine.ts` owns every Howl on the site;
+components never construct one. `scripts/make-sounds.mjs` writes all 27 WAVs
+from filters and envelopes, so retuning a cue means changing a number there, not
+editing an asset.
+
+- Almost nothing calls the engine directly. One delegated listener in
+  `UiSounds` derives a cue from what the DOM already says — tag, href, disabled,
+  `aria-expanded` — so presentation components stay presentation. The escape
+  hatches are `data-sfx="off"`, `data-sfx-press`, `data-sfx-hover` and
+  `data-sfx-kind="cta"`.
+- The exceptions earn it: the map pans a station by its longitude, Night Watch
+  answers with success/error, and the R3F scene sounds the beam when it is
+  actually about to point at the camera.
+- Nothing is heard until sound is switched on **and** a gesture has happened on
+  the page. Reduced motion silences the unattended cues (scroll, sea, beam) and
+  leaves the ones that answer a press, because that is feedback.
+- `public/audio/ambient/sea.mp3` is the only cue with no file; see
+  `public/audio/README.md`.
 
 **Design tokens live at the top of `src/app/globals.css`.** One ground ramp
 (`--ink-950…600`), one warm light (`--lamp`), one cold water (`--tide`), plus the

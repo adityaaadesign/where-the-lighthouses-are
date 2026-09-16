@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { LightPip } from "@/components/light-pip";
 import { TimingStrip } from "@/components/timing-strip";
+import { emit } from "@/lib/audio/engine";
 import { describeCharacteristic, LIGHTHOUSES } from "@/lib/lighthouses";
 import { cn } from "@/lib/utils";
 
@@ -40,6 +41,9 @@ export function NightWatch() {
 
   function choose(characteristic: string) {
     if (answered || finished) return;
+    // The answer is the sound. A press cue underneath it would only smear the
+    // front of the confirmation, which is the part that carries the verdict.
+    emit(characteristic === answer.characteristic ? "success" : "error");
     setPicked(characteristic);
     setMarks((m) => [...m, characteristic === answer.characteristic]);
   }
@@ -121,6 +125,7 @@ export function NightWatch() {
                 key={o.id}
                 type="button"
                 disabled={answered}
+                data-sfx-press="off"
                 onClick={() => choose(o.characteristic)}
                 className={cn(
                   "pill border border-border px-4 py-2.5 font-mono text-[length:var(--text-fine)] transition-colors",
@@ -160,6 +165,9 @@ export function NightWatch() {
           <button
             type="button"
             disabled={!answered}
+            /* The last press of a run reveals a score, which is worth more
+               than the one before it. */
+            data-sfx-press={marks.length === ROUND - 1 ? "cta" : "click"}
             onClick={next}
             className={cn(
               "pill bg-lamp px-5 py-2.5 text-[length:var(--text-fine)] font-medium text-ink-950 transition-colors hover:bg-lamp-soft",
@@ -171,6 +179,7 @@ export function NightWatch() {
         )}
         <button
           type="button"
+          data-sfx-press="close"
           onClick={reset}
           className="pill border border-border px-5 py-2.5 text-[length:var(--text-fine)] text-muted-foreground transition-colors hover:border-lamp/45 hover:bg-lamp/[0.07] hover:text-foreground"
         >

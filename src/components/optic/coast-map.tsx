@@ -11,6 +11,7 @@ import {
   MAP_POINTS,
   MAP_WIDTH,
 } from "@/lib/india-map.generated";
+import { emit } from "@/lib/audio/engine";
 import { LIGHTHOUSES, nmToKm, type Lighthouse } from "@/lib/lighthouses";
 import { animationName, parseCharacteristic, phaseOf } from "@/lib/lights";
 
@@ -37,6 +38,20 @@ const LABEL: Record<string, { dx: number; dy: number; anchor: "start" | "end" }>
   kanyakumari: { dx: 9, dy: 13, anchor: "start" },
 };
 const DEFAULT_LABEL = { dx: 9, dy: 4, anchor: "start" as const };
+
+/**
+ * Where a station sits in the stereo field.
+ *
+ * Normalised across the stations themselves rather than across the map, so the
+ * coast uses the whole width of your head: Dwarka is hard left and Sagar Island
+ * hard right, instead of both sitting in the left third because that is where
+ * India happens to fall inside the frame. Stops short of the edges, because a
+ * cue panned all the way over is uncomfortable on headphones.
+ */
+const XS = Object.values(MAP_POINTS).map((p) => p.x);
+const X0 = Math.min(...XS);
+const X1 = Math.max(...XS);
+const panOf = (x: number) => ((x - X0) / (X1 - X0)) * 1.7 - 0.85;
 
 export function CoastMap({
   selected,
@@ -91,11 +106,20 @@ export function CoastMap({
               tabIndex={0}
               aria-label={`${l.name} — ${l.characteristic}`}
               data-cursor={`Show ${l.name}`}
+              /* Sounded here rather than by the delegated listener, because
+                 this is the one cue on the site that knows where it is: a
+                 station is panned to where it stands on the coast, so pressing
+                 down the west side and up the east is audibly a journey. */
+              data-sfx-press="off"
               className="cursor-pointer"
-              onClick={() => onSelect(l.id)}
+              onClick={() => {
+                emit("select", { pan: panOf(p.x) });
+                onSelect(l.id);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
+                  emit("select", { pan: panOf(p.x) });
                   onSelect(l.id);
                 }
               }}

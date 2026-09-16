@@ -16,7 +16,7 @@
   resolves into the map, hands off to Voyage, then **Notation** and
   **Colophon**. All four live in `src/components/home/`.
 - **Design system** — tokens at top of `globals.css`.
-- **Sound engine** — synthesised cues + ambient; file override wired.
+- **Sound** — 27 generated cues, one engine, a mixer. See below.
 - **React Bits** — registry configured; ClickSpark, Magnet, CountUp, BlurText,
   DecryptedText, Threads vendored.
 
@@ -117,27 +117,59 @@ than `sr-only` behind it. Both are deliberate local edits, not upstream drift.
 
 ## Audio (Howler)
 
-One module owns every Howl: `src/lib/audio/engine.ts`. Components never build
-one — they call `useAudio().play("click")` or, more often, nothing at all,
-because hover and press sound through a single delegated listener
-(`UiSounds` in `components/audio/audio-provider.tsx`). Presentation stays
-presentation; opt an element out with `data-sound="off"` or name a cue with
-`data-sound="select"`.
+A micro-interaction system, not a background track. Twenty-seven cues, one
+engine, and almost no audio code anywhere else.
 
-`src/lib/audio/cues.ts` is the sound design as data — level, throttle, preload,
-fades, per cue.
+**The vocabulary.** Five families, so the set sounds like one instrument:
+*ticks* (band-passed noise, milliseconds long — hover, detents, scroll),
+*taps* (a tick with a sine body — presses), *bells* (stacked sines — choices
+and confirmations), *movements* (a band pass and a pitch travelling together —
+open, close, expand, collapse), *air* (noise swelling and falling — sections,
+the beam). Six categories — ui, nav, scroll, three, notify, ambient — each with
+its own fader.
 
-**The files are generated.** `node scripts/make-sounds.mjs` synthesises all
-five from first principles (filters and envelopes in that script) and writes
-them to `public/audio`. 258 KB total. No licensing, no taste lottery, fully
-tunable. `ambient-sea.mp3` is deliberately absent — drop one in and the "Sea,
-underneath" switch starts working.
+**The files are generated.** `node scripts/make-sounds.mjs` writes all 27 from
+filters and envelopes; the numbers in that script *are* the sound design. Mono
+16-bit WAV at 22.05 kHz, laid out under `public/audio/{ui,navigation,scroll,3d,
+notification,ambient}/`. 410 KB on disk, **67 KB over the wire** — 9 cues (40 KB
+raw) preloaded, the rest warmed the moment sound is switched on, and the three
+long swells left lazy. Only `ambient/sea.mp3` is absent, and the mixer says so.
 
-Verified behaviour: master volume is **0** before the toggle is pressed and only
-`hover/click/select` are fetched; pressing it lazy-loads the rest. 48 rapid
-hover events produce **one** play.
+**`src/lib/audio/cues.ts`** is the design as data: category, level, minimum gap,
+voice limit, priority, preload, fades, whether the cue is *unattended*.
+**`src/lib/audio/engine.ts`** owns every Howl. Components never build one.
 
-Two traps worth keeping:
+**One delegated listener does almost everything.** `UiSounds` derives a cue from
+what the DOM already says — tag, `href` (anchor / internal / external),
+`disabled`, `aria-expanded`, input type — so a button is just a button.
+Escape hatches: `data-sfx="off"`, `data-sfx-press`, `data-sfx-hover`,
+`data-sfx-kind="cta"`. Three places call the engine directly, and each earns
+it: the map pans a station by its longitude, Night Watch answers with
+success/error, and the R3F scene sounds the beam when it is actually about to
+point at the camera.
+
+**Scroll** (`scroll-sounds.tsx`) asks two questions separately: distance (a tick
+per 240 px) and speed (silent below 0.35 px/ms; speed sets pitch and level up
+to 2.2). Section boundaries are an IntersectionObserver on the middle band of
+the screen, and play a slow swell rather than a tick.
+
+**Two rules about when.** Nothing sounds until someone has *both* asked for
+sound and touched the page — the preference is remembered, the permission is
+not. And reduced motion silences the unattended cues (scroll, section, sea,
+beam) while leaving everything that answers a gesture, because that is
+feedback; the control stays visible either way, so the choice is still theirs.
+
+Verified: 60 hovers across 60 elements → **2 sounds**. 30 presses in one tick →
+**6**. 1800 px of real scrolling under reduced motion → **0**. A slider dragged
+its full travel in 60 steps → **6 detents**. Map pan runs −0.85 (Dwarka) to
++0.85 (Sagar Island).
+
+Gone in this pass: the older `SoundProvider`, the `src/lib/sound.ts` Web Audio
+synthesiser and `audio-manifest.ts` — two sound systems with two toggles and
+two vocabularies, which is one too many of each. Every `cue("tick")` bolted
+onto a component went with them; the delegated listener covers all of it.
+
+Four traps worth keeping:
 
 - **Only list sources that exist.** Howler picks the first extension it thinks
   it can decode without checking the file is there, so a hopeful `.webm` ahead
@@ -146,10 +178,15 @@ Two traps worth keeping:
 - **Hold `Howler.volume(0)` from the first frame.** The per-cue guard already
   refuses to play while disabled, but leaving the master at its default 1 means
   anything slipping past that guard arrives at full volume.
-
-Cues with no file fall back to the pre-existing Web Audio synthesis in
-`src/lib/sound.ts`, so the site is never silent. The older `SoundProvider` is
-still mounted for the legacy `/`, `/heroes`, `/hero/N` and `/v5` routes.
+- **Declare panning up front.** `howl.stereo(pan, id)` on a sound that is
+  already playing makes Howler rebuild the node chain by stopping and
+  restarting it — an audible doubled attack. `stereo: 0.0001` at construction
+  (dead centre, but not falsy, which Howler reads as "no panner wanted") puts
+  the node in the chain before anything starts. `spatial: true` in `cues.ts`.
+- **Warm on arm, not just on toggle.** A returning visitor arrives with the
+  preference already on and never presses the control, so the warm-up has to
+  happen in `arm()` too. Without it their first expand/close/success was a
+  fetch away and arrived late.
 
 ## The motion layer
 
@@ -280,10 +317,14 @@ announced as "g1" (now an explicit `a11y` prop).
 
 ## In progress / not started
 
-- **Audio files** — none present. `public/audio/README.md` lists the filenames
-  and what to search on Pixabay; they have to be fetched by hand (no audio API).
-  Synthesis covers everything until then. Retune `gain` in `audio-manifest.ts`
-  once real material is in.
+- **The sea bed** — `public/audio/ambient/sea.mp3` is the one cue with no file.
+  Everything else is generated; a usable sea is minutes long and has no business
+  being synthesised. Drop one in and the "Sea, underneath" switch starts
+  working. See `public/audio/README.md`.
+- **Page transitions are wired but unexercised.** `RouteSounds` plays a
+  transition and ducks the bed on a pathname change, but the site has no
+  same-tab internal link — every one is a hash anchor or `target="_blank"` —
+  so nothing triggers it yet. It will work the day a `<Link>` appears.
 - **All six vendored React Bits are now unused** — BlurText, ClickSpark,
   CountUp, DecryptedText, Magnet, Threads. They only ever appeared in the
   deleted directions. Left in place deliberately: they are a vendored
@@ -313,7 +354,7 @@ announced as "g1" (now an explicit `a11y` prop).
 
 1. **Get the map confirmed** by the user (`scripts/data/map-check.svg`) — sent
    for review 7 Sep, still no verdict. Five surfaces depend on it.
-2. **Add audio files** to `public/audio/` per its README.
+2. **Add a sea bed** at `public/audio/ambient/sea.mp3` (the only missing cue).
 3. **Decide on the vendored React Bits**, now that nothing imports them.
 
 ## Uncommitted
