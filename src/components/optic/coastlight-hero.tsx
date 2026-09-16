@@ -112,6 +112,7 @@ export function CoastlightHero() {
             ["The coast", "#coast"],
             ["Decoder", "#decoder"],
             ["Night watch", "#watch"],
+            ["Colophon", "#colophon"],
           ].map(([label, href]) => (
             <a
               key={href}

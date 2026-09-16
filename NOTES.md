@@ -1,4 +1,4 @@
-# State — 7 Sep 2026
+# State — 16 Sep 2026
 
 ## Complete
 
@@ -10,18 +10,15 @@
   `india-map.generated.ts` (112 KB landmass + 13 coastal state paths).
   Regenerate: `node scripts/build-map.mjs`.
 - **Parametric tower illustrations** — silhouette/banding from the data.
-- **v5 Voyage chosen**, and the losing five directions have now been deleted.
-  `/v5` still exists as the full-chrome version of it.
-- **Homepage** — hero ribbon (= real track through all 15 stations) scroll-
-  resolves into the map, hands off to Voyage, then **Notation** and
-  **Colophon**. All four live in `src/components/home/`.
+- **Coastlight is the site**, and it is the only route. The hero direction
+  known as "The Optic" won, was rebuilt as a night coast in three dimensions,
+  and has now been promoted from `/optic` to `/`. Everything else — the old
+  Arrival/Voyage homepage, the five-hero gallery, `/v5`, and the authoring
+  knobs at `/optic/tune` — is deleted. `/optic` 308s to `/`.
 - **Design system** — tokens at top of `globals.css`.
 - **Sound** — 27 generated cues, one engine, a mixer. See below.
-- **React Bits** — registry configured; ClickSpark, Magnet, CountUp, BlurText,
-  DecryptedText, Threads vendored.
 
-Build, `tsc`, and `eslint --max-warnings 0` all clean. Both routes (`/`,
-`/v5`) static.
+Build, `tsc`, and `eslint --max-warnings 0` all clean. One route, static.
 
 ## Fixed this session
 
@@ -53,29 +50,18 @@ and the colophon lost its link to the gallery. `audio-manifest.ts` and
 `public/audio/README.md` were trimmed to the three cues still fired — `tick`,
 `click`, `select`.
 
-## Five hero directions — awaiting a pick
+## The five hero directions — decided, and gone
 
-`/heroes` reviews all five live — each panel is the real route rendered at a
-true viewport (desktop / laptop / mobile, switchable) and scaled to fit, with a
-sticky jump index. `/hero/1`–`/hero/5` are the full pages.
-Only the first screen differs — voyage, notation and colophon are identical in
-each, so the comparison is about the opening alone.
+`/heroes` reviewed five openings side by side at true viewport sizes.
+**Direction 2, "The Optic", won.** It has since been rebuilt twice — first as a
+night coast, then in real 3D — and bears little resemblance to the panel that
+was picked, but it is the one that was picked.
 
-1. **Lightfall** — React Bits `LightRays` beam overhead, interior.dev
-   `PressDepth` CTA, `ShinyText` eyebrow.
-2. **The Optic** — the lens head-on. Panel count and rotation period come from
-   `Fl(3) W 20s` via the notation engine; interior.dev `ValueFlash` on the
-   bearing readout, shadcn `Badge`.
-3. **The Index** — no picture. React Bits `DecryptedText` headline, interior.dev
-   `LogoMarquee` carrying all fifteen names with live pips.
-4. **The Signal** — one period drawn the width of the screen, reusing
-   `TimingStrip`; interior.dev `SegmentedControl` switches station.
-5. **Deep Water** — the existing Arrival unchanged, with React Bits `Threads`
-   as a live current and an interior.dev `ReadingProgress` landfall bar.
-   `Arrival` gained one optional `field` slot for this; default is unchanged.
-
-**If a hero other than 5 wins**, the colophon's opening paragraph still
-describes the ribbon-into-map sequence and must be rewritten.
+The gallery, the four losing heroes and the shared Arrival/Voyage/Notation
+homepage they all sat on were deleted when the winner was promoted to `/`. They
+are in git history if a comparison is ever wanted again. The colophon came
+across and was rewritten for what the site actually is now; its opening
+paragraph no longer describes the ribbon sequence, which no longer exists.
 
 ## Vendored animation: what stalls
 
@@ -285,35 +271,37 @@ the DOM. Anything load-bearing (size, stacking, position) in these components is
 set with inline `style` instead. Worth a proper look at the Tailwind v4 +
 Turbopack content scan; until then, do not trust an arbitrary value to render.
 
-## The Optic, on localhost
+## Coastlight, on localhost
 
-`/optic` is what a visitor gets. `/optic/tune` is the same component with a
-**Parameters & knobs** panel bolted on — `<OpticView tune />`, one prop. The
-panel is an authoring tool only; it never renders on the public route, so
-tuning there is tuning the real page rather than a preview of it.
+`/` is the whole site. There is no second route and no authoring route: the
+**Parameters & knobs** panel and `/optic/tune` were deleted with everything
+else, so the optic now renders at the defaults in `components/optic/state.ts`.
+Retuning it means changing a number there — which is worse than a slider, and
+better than a route nobody can reach.
 
 Built on the existing engine, not a copy of it: `notationOf()` was added to
 `lights.ts` as the inverse of the parser, and `describeCharacteristic()` now
-mentions the second half of a composite group (no station uses one, but the
-tuner can build them). `TimingStrip` takes an optional `colour` override for
-the custom tint.
+mentions the second half of a composite group. `TimingStrip` takes an optional
+`colour` override for the custom tint.
 
-**There is no requestAnimationFrame anywhere in it.** The dialled-in
-characteristic is turned into real `@keyframes` by `keyframeBody()` and
-injected as a `<style>`, so the lamp, the beams, the timing strip and all
-fifteen map pips run on one clock the browser owns and cannot drift apart.
+**There is no requestAnimationFrame anywhere in it.** The characteristic is
+turned into real `@keyframes` by `keyframeBody()` and injected as a `<style>`,
+so the lamp, the beams, the timing strip and all fifteen map pips run on one
+clock the browser owns and cannot drift apart.
 
-Sections: the optic · a decoder that takes the notation apart a field at a
-time · the coast map (click a station, the optic becomes it) · a 23-entry
-glossary in `src/lib/terms.ts` · Night Watch, a name-that-rhythm game. Terms
-are explained inline by `<Term k="...">`, which renders its definition in flow
-rather than positioned against the viewport — nothing to go stale on scroll.
+Sections, in order: the hero (full-bleed, R3F, pinned) · the coast map (press a
+station, the card becomes it) · a decoder that takes the notation apart a field
+at a time · the instrument · Night Watch, a name-that-rhythm game · the
+colophon, which ends on all fifteen lights running at true speed. Terms are
+explained inline by `<Term k="...">`, portalled to `<body>` so the surfaces
+that clip their overflow cannot clip a definition.
 
 Two defects found and fixed while building: SVG rim marks used full-precision
 trig, which serialises differently on server and client and tripped a
 hydration mismatch (now rounded to 3dp); and sliders whose visible label
-carries a `<Term>` fell back to their raw id as the accessible name, so they
-announced as "g1" (now an explicit `a11y` prop).
+carried a `<Term>` fell back to their raw id as the accessible name, so they
+announced as "g1" (fixed with an explicit `a11y` prop — the panel that held
+them is gone, but `Slider` patterns elsewhere should keep the lesson).
 
 ## In progress / not started
 
@@ -325,11 +313,14 @@ announced as "g1" (now an explicit `a11y` prop).
   transition and ducks the bed on a pathname change, but the site has no
   same-tab internal link — every one is a hash anchor or `target="_blank"` —
   so nothing triggers it yet. It will work the day a `<Link>` appears.
-- **All six vendored React Bits are now unused** — BlurText, ClickSpark,
-  CountUp, DecryptedText, Magnet, Threads. They only ever appeared in the
-  deleted directions. Left in place deliberately: they are a vendored
-  dependency with a scoped ESLint carve-out, and re-adding one is a single
-  `npx shadcn add` away. Delete them if the homepage is never going to use one.
+- **Sixteen components are now unreachable.** All eight vendored React Bits
+  (BlurText, ClickSpark, CountUp, DecryptedText, LightRays, Magnet, ShinyText,
+  Threads), five interior.dev components (LogoMarquee, PressDepth,
+  ReadingProgress, SegmentedControl, ValueFlash) and shadcn `badge`, `button`
+  and `card`. They only ever appeared in the deleted routes. Left in place
+  pending a decision: each is vendored copy-and-own source behind a scoped
+  ESLint carve-out, and re-adding one is a single `npx shadcn add` away.
+  Nothing imports them, so nothing ships them — they cost disk, not bytes.
 
 ## Known bugs / risks
 
@@ -343,10 +334,8 @@ announced as "g1" (now an explicit `a11y` prop).
    scripts/build-map.mjs`). Numerically correct; five surfaces depend on it.
 3. **Engineering figures are best-effort**, not DGLL-verified. Flagged in the
    colophon. Must stay flagged.
-4. **Homepage ships the map path twice** (Arrival + Voyage) — ~512 KB dev HTML.
-   Hoist to one shared module if it matters.
-5. **Any new map source must keep the official Indian depiction.**
-6. A named animation with no `@keyframes` rule fails *silently* and leaves the
+4. **Any new map source must keep the official Indian depiction.**
+5. A named animation with no `@keyframes` rule fails *silently* and leaves the
    element permanently lit. `LightKeyframes` must cover every notation that is
    actually rendered — see the note in that file before adding data.
 
@@ -355,7 +344,11 @@ announced as "g1" (now an explicit `a11y` prop).
 1. **Get the map confirmed** by the user (`scripts/data/map-check.svg`) — sent
    for review 7 Sep, still no verdict. Five surfaces depend on it.
 2. **Add a sea bed** at `public/audio/ambient/sea.mp3` (the only missing cue).
-3. **Decide on the vendored React Bits**, now that nothing imports them.
+3. **Decide on the orphaned components.** Promoting `/` left sixteen files that
+   nothing can reach: all eight vendored React Bits, five interior.dev
+   components, and shadcn `badge`/`button`/`card`. Every one is a single CLI
+   command to re-add. Deleting them also empties the two scoped ESLint
+   carve-outs in `eslint.config.mjs`.
 
 ## Uncommitted
 

@@ -1,12 +1,14 @@
+import { LightPip } from "@/components/light-pip";
 import { Separator } from "@/components/ui/separator";
 import { UtcClock } from "@/components/utc-clock";
 import { LIGHTHOUSES } from "@/lib/lighthouses";
+import { parseCharacteristic, phaseOf } from "@/lib/lights";
 
 /** Method, sources and the honest limits of the data. */
 const METHOD: Array<{ heading: string; body: string }> = [
   {
     heading: "One engine drives every light",
-    body: "The characteristic string is parsed once, into on/off segments. Those same segments become the CSS keyframes each blinking element runs, the timing strips drawn to scale, the lamp intensity on the canvas, and the plain-English sentence beside it. Change a station's notation and all four change together — there is no hand-authored blink anywhere in the project.",
+    body: "The characteristic string is parsed once, into on/off segments. Those same segments become the CSS keyframes each blinking element runs, the timing strips drawn to scale, the brightness of the beam in the opening scene, and the plain-English sentence beside it. Change a station's notation and all four change together — there is no hand-authored blink anywhere in the project.",
   },
   {
     heading: "The map is generated, not drawn",
@@ -17,8 +19,12 @@ const METHOD: Array<{ heading: string; body: string }> = [
     body: "Every illustration is parametric — the silhouette, banding and proportions come from each station's shape, band and height fields. Nothing is an image, so the fifteen towers differ from one another in exactly the ways the data says they do.",
   },
   {
-    heading: "Sound is synthesised",
-    body: "Every cue is generated with the Web Audio API rather than sampled, so the site is never silent and never waiting on an asset to download. Sound is off until you ask for it.",
+    heading: "The beam is a real cone in a real scene",
+    body: "An optic throws a cone of light that sweeps through the air, and a flat wedge on a flat circle was always a lie about how the thing works. The opening is three-dimensional for that reason. It is not choreographed: the cone turns once every twenty seconds and brightens three times a turn because that is what Kanyakumari's Fl(3) W 20s says, read by the same parser as everything else.",
+  },
+  {
+    heading: "Every sound is generated",
+    body: "Twenty-seven cues, built from filters and envelopes rather than sampled, so they belong to one instrument instead of to twenty-seven unrelated recordings. Nothing is heard until you have both asked for sound and touched the page, and anyone who has asked for reduced motion keeps the cues that answer a gesture while losing the ones that arrive on their own.",
   },
 ];
 
@@ -36,11 +42,11 @@ export function Colophon() {
         </h2>
 
         <p className="mt-6 max-w-[62ch] text-[length:var(--text-body)] leading-relaxed text-muted-foreground">
-          The ribbon of light in the opening is not decoration — it is the track
-          through all fifteen stations, drawn from the same coordinates the map
-          uses. Scrolling turns it upright and fades the coast in beneath it, so
-          what you arrived on turns out to have been the coastline the whole
-          time.
+          A lighthouse is told apart from every other lighthouse by the exact
+          rhythm of its flashes. That rhythm is written down as one line of
+          notation, and almost never seen. Everything here — the beam over the
+          water, the fifteen dots on the map, the lens turning, the strips
+          measuring out a period — is that one line, read back.
         </p>
 
         <div className="mt-12 grid gap-x-12 gap-y-9 md:grid-cols-2">
@@ -88,8 +94,36 @@ export function Colophon() {
 
         <Separator className="mt-12" />
 
-        <div className="mt-6 flex flex-col gap-3 font-mono text-[length:var(--text-meta)] tracking-[0.2em] text-muted-foreground/70 uppercase sm:flex-row sm:items-center sm:justify-between">
-          <span>Where the lighthouses are</span>
+        {/* The whole coast, at real speed, keeping time under everything
+            else. Each pip runs its own station's characteristic off the same
+            keyframes the map does, offset so they are never in step — which is
+            the entire point of a characteristic. */}
+        <div className="mt-8">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            {LIGHTHOUSES.map((l, i) => {
+              const c = parseCharacteristic(l.characteristic);
+              return (
+                <span key={l.id} className="flex items-center gap-2">
+                  <LightPip
+                    notation={l.characteristic}
+                    phase={phaseOf(i, c.period)}
+                    size={7}
+                  />
+                  <span className="font-mono text-[length:var(--text-meta)] tracking-[0.14em] text-muted-foreground/60 uppercase">
+                    {l.name}
+                  </span>
+                </span>
+              );
+            })}
+          </div>
+          <p className="mt-4 text-[length:var(--text-fine)] text-muted-foreground/70">
+            Fifteen lights, running at true speed. None of them is ever in step
+            with another — that is how you tell which one you are looking at.
+          </p>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-3 font-mono text-[length:var(--text-meta)] tracking-[0.2em] text-muted-foreground/70 uppercase sm:flex-row sm:items-center sm:justify-between">
+          <span>Coastlight</span>
           <span>Indian coast · {LIGHTHOUSES.length} stations</span>
           <UtcClock />
         </div>

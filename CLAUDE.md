@@ -27,9 +27,15 @@ Never run dev servers with the Bash tool — use `preview_start`.
 
 ## Routes
 
-`/` homepage (hero → scroll transition → Voyage) · `/versions` review gallery ·
-`/v1`–`/v6` the six directions. **v5 Voyage is the chosen direction**; the
-homepage embeds it via `<Voyage chrome={false} />`.
+**One route: `/`.** It is the whole site — hero, the coast, the decoder, the
+instrument, night watch, colophon. `/optic`, where this used to live while it
+was one direction among several, 308s to `/` from `next.config.ts`.
+
+Everything else was deleted on promotion: the old homepage (Arrival, Voyage,
+Notation), the five-hero review gallery at `/heroes` and `/hero/N`, `/v5`, and
+the author-only knobs at `/optic/tune` along with `ControlPanel`. The optic now
+renders at the defaults in `components/optic/state.ts`; change a number there
+to retune it.
 
 ## Architecture
 

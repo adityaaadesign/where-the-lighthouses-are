@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ControlPanel } from "@/components/optic/control-panel";
 import { CoastMap, StationCard } from "@/components/optic/coast-map";
+import { Colophon } from "@/components/optic/colophon";
 import { CoastlightHero } from "@/components/optic/coastlight-hero";
 import { Reveal } from "@/components/motion/reveal";
 import { SoundControl } from "@/components/audio/sound-control";
@@ -42,28 +42,9 @@ function chips(s: OpticState): Array<{ text: string; role: string; k: TermKey }>
   return out;
 }
 
-export function OpticView({ tune = false }: { tune?: boolean }) {
+export function OpticView() {
   const [s, setS] = useState<OpticState>(DEFAULTS);
   const [open, setOpen] = useState<TermKey | null>(null);
-
-  const set = (patch: Partial<OpticState>) =>
-    setS((prev) => {
-      const next = { ...prev, ...patch };
-      const character: Array<keyof OpticState> = [
-        "kind",
-        "g1",
-        "g2",
-        "comp",
-        "period",
-        "colour",
-      ];
-      if (character.some((k) => k in patch)) next.preset = "custom";
-      if ("preset" in patch && patch.preset && patch.preset !== "custom") {
-        return stateFromStation(patch.preset);
-      }
-      if (next.kind === "VQ" && next.comp) next.comp = false;
-      return next;
-    });
 
   const char = charOf(s);
   const notation = notationOf(char);
@@ -185,12 +166,7 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
         </section>
 
         {/* ---- the instrument ---------------------------------------------- */}
-        <div
-          className={cn(
-            "grid gap-5 pt-2",
-            tune && "lg:grid-cols-[minmax(0,1fr)_356px] lg:items-start"
-          )}
-        >
+        <div className="pt-2">
           <OpticStage
             char={char}
             tint={tint}
@@ -204,9 +180,6 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
             showBeams={s.showBeams}
             showTicks={s.showTicks}
           />
-          {tune && (
-            <ControlPanel s={s} set={set} reset={() => setS(DEFAULTS)} char={char} />
-          )}
         </div>
 
         {/* ---- night watch -------------------------------------------------- */}
@@ -214,6 +187,9 @@ export function OpticView({ tune = false }: { tune?: boolean }) {
           <NightWatch />
         </section>
       </div>
+
+      {/* Full width, like the hero — the page opens and closes on the sea. */}
+      <Colophon />
     </main>
   );
 }
