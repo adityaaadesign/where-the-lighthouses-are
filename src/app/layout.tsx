@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
-import { Archivo, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
+import { IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { LampCursor } from "@/components/motion/lamp-cursor";
@@ -10,16 +11,32 @@ import { ScrollSounds } from "@/components/audio/scroll-sounds";
 import { RouteSounds } from "@/components/audio/route-sounds";
 import "./globals.css";
 
-const sans = Archivo({
-  variable: "--font-sans",
-  subsets: ["latin"],
+/**
+ * Cabinet Grotesk and Switzer, both from the Indian Type Foundry.
+ *
+ * A site about the Indian coast set in Indian type is an argument rather than a
+ * decoration, which is more than could be said for what was here before:
+ * Archivo and Instrument Serif are the faces every generated site arrives
+ * wearing. Self-hosted as variable woff2 — 116 KB for all three — so nothing is
+ * fetched from a third party and there is no flash of the wrong face.
+ *
+ * Cabinet Grotesk ships no italic. That is why the wordmark's second half is
+ * Switzer: the roman-into-italic break is the shape of the mark, and keeping it
+ * mattered more than setting both halves in one family.
+ */
+const display = localFont({
+  src: [{ path: "./fonts/cabinet-grotesk.woff2", weight: "100 900", style: "normal" }],
+  variable: "--font-display",
+  display: "swap",
 });
 
-const serif = Instrument_Serif({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
+const sans = localFont({
+  src: [
+    { path: "./fonts/switzer.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/switzer-italic.woff2", weight: "100 900", style: "italic" },
+  ],
+  variable: "--font-sans",
+  display: "swap",
 });
 
 const mono = IBM_Plex_Mono({
@@ -47,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`dark ${sans.variable} ${serif.variable} ${mono.variable} h-full antialiased`}
+      className={`dark ${sans.variable} ${display.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Ground />

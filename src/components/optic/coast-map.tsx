@@ -374,7 +374,7 @@ export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
       </p>
 
       <blockquote className="mt-5 border-l-2 border-lamp/45 pl-4">
-        <p className="font-serif text-foreground/90 italic" style={{ fontSize: "clamp(16px,1.4vw,19px)", lineHeight: 1.45 }}>
+        <p className="text-foreground/90 italic" style={{ fontSize: "clamp(16px,1.4vw,19px)", lineHeight: 1.5 }}>
           {l.note}
         </p>
       </blockquote>

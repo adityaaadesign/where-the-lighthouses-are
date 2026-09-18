@@ -68,11 +68,9 @@ export function NightWatch() {
       }}
     >
       <div className="flex flex-col items-center gap-4 text-center">
-        <h2 className="text-[length:var(--text-title)] leading-none font-extralight tracking-[-0.03em]">
+        <h2 className="text-[length:var(--text-title)] leading-none font-bold tracking-[-0.03em]">
           It is dark. Something is{" "}
-          <em className="beacon-glow font-serif text-[1.1em] italic">
-            blinking
-          </em>
+          <em className="beacon-glow not-italic">blinking</em>
           . What is it?
         </h2>
 
@@ -113,7 +111,7 @@ export function NightWatch() {
 
       {finished ? (
         <div className="text-center">
-          <p className="font-serif text-[clamp(22px,3vw,30px)] leading-tight italic">
+          <p className="text-[clamp(22px,3vw,30px)] leading-tight font-light">
             {right === ROUND
               ? "Five from five. You could stand a watch."
               : right >= 3

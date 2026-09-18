@@ -142,6 +142,8 @@ export function Colophon() {
           <SoundControl />
           <div className="flex flex-col gap-2 font-mono text-[length:var(--text-fine)] tracking-[0.18em] text-muted-foreground/60 uppercase sm:flex-row sm:items-center sm:gap-7">
             <span>Coastlight · {LIGHTHOUSES.length} stations</span>
+            {/* The faces are free, but the foundry should still be named. */}
+            <span>Cabinet Grotesk &amp; Switzer · Indian Type Foundry</span>
             <UtcClock />
           </div>
         </div>

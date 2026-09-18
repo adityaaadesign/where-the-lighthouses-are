@@ -18,9 +18,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-serif: var(--font-serif);
+  --font-display: var(--font-display);
   --font-mono: var(--font-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-display);
 
   /* Subject palette */
   --color-lamp: var(--lamp);
@@ -164,6 +164,16 @@
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
   }
+  /* Headings carry the display face, and carry it heavy. Weight is what
+     emphasis is made of here now — the italicised word inside an upright
+     headline was doing that job, and it is the single loudest tell that a
+     page was generated rather than designed. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
   html {
     @apply font-sans;
     scroll-behavior: smooth;

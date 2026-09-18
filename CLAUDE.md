@@ -86,6 +86,21 @@ editing an asset.
 - `public/audio/ambient/sea.mp3` is the only cue with no file; see
   `public/audio/README.md`.
 
+**Type is three families, self-hosted.** Cabinet Grotesk (display, `--font-display`,
+h1–h3) and Switzer (body, `--font-sans`) are Indian Type Foundry faces served
+from `src/app/fonts/` as variable woff2 via `next/font/local`; IBM Plex Mono
+(`--font-mono`) stays on Google Fonts and is reserved for notation, figures and
+labels — measurement, never decoration. There is no serif and no `--font-serif`.
+
+- **Headings are never italic.** Emphasis comes from weight or the lamp colour.
+  An italicised word inside an upright heading is the loudest signal that a page
+  was generated rather than designed; it was here four times. Italic is allowed
+  only as body-copy emphasis inside running prose.
+- Cabinet Grotesk ships **no italic**, which is why the wordmark's second half is
+  Switzer. Do not add a fourth family to get an italic display face.
+- Plex Mono is loaded at 300/400/500 only, and `font-synthesis-weight` is off, so
+  never let mono inherit a bold heading weight — set it explicitly.
+
 **Design tokens live at the top of `src/app/globals.css`.** One ground ramp
 (`--ink-950…600`), one warm light (`--lamp`), one cold water (`--tide`), plus the
 real `--sector-red`/`--sector-green` a navigator sees. Type scale is

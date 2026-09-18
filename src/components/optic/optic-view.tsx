@@ -94,7 +94,7 @@ export function OpticView() {
           <Reveal className="mb-10" dir="up">
             <div>
               <h2
-                className="mt-2 font-extralight"
+                className="mt-2 font-bold"
                 style={{
                   fontSize: "clamp(30px,4vw,48px)",
                   lineHeight: 1.02,
@@ -102,12 +102,9 @@ export function OpticView() {
                 }}
               >
                 Fifteen,{" "}
-                <em
-                  className="beacon-glow font-serif italic"
-                  style={{ fontSize: "1.12em" }}
-                >
-                  blinking their own
-                </em>
+                {/* Emphasis by light, not by italic. The glow was already
+                    carrying it; the italic was decoration on top. */}
+                <em className="beacon-glow not-italic">blinking their own</em>
               </h2>
               <p
                 className="mt-4 text-[length:var(--text-body)] text-muted-foreground"
@@ -138,7 +135,7 @@ export function OpticView() {
         <section id="decoder" className="scroll-mt-6 py-16">
           <div className="mb-8 text-center">
             <h2
-              className="mx-auto font-extralight"
+              className="mx-auto font-bold"
               style={{
                 fontSize: "clamp(28px,3.6vw,46px)",
                 lineHeight: 1.05,
@@ -146,10 +143,15 @@ export function OpticView() {
                 maxWidth: "20ch",
               }}
             >
-              <span className="font-mono" style={{ color: tint }}>
+              {/* Explicit: the heading is bold now, and Plex Mono is only
+                  loaded at 300/400/500 — inheriting 700 would have asked for a
+                  weight that does not exist, and synthesis is off. */}
+              <span className="font-mono font-normal" style={{ color: tint }}>
                 {notation}
               </span>{" "}
-              <em className="font-serif italic">— what does that even mean?</em>
+              <span className="font-light text-muted-foreground">
+                — what does that even mean?
+              </span>
             </h2>
           </div>
 
@@ -187,7 +189,7 @@ export function OpticView() {
           <div className="mx-auto mt-8 max-w-[62ch] text-center">
             {open ? (
               <p
-                className="font-serif italic"
+                className="italic"
                 style={{ fontSize: "clamp(17px,1.7vw,23px)", lineHeight: 1.45 }}
               >
                 <span className="not-italic" style={{ color: tint }}>
@@ -197,7 +199,7 @@ export function OpticView() {
               </p>
             ) : (
               <p
-                className="font-serif text-foreground/85 italic"
+                className="text-foreground/85 italic"
                 style={{ fontSize: "clamp(17px,1.7vw,23px)", lineHeight: 1.45 }}
               >
                 {describeCharacteristic(notation)}
