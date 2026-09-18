@@ -5,27 +5,35 @@ import { UtcClock } from "@/components/utc-clock";
 import { LIGHTHOUSES } from "@/lib/lighthouses";
 import { parseCharacteristic, phaseOf } from "@/lib/lights";
 
-/** Method, sources and the honest limits of the data. */
+/**
+ * Five claims, one line each.
+ *
+ * This was five paragraphs, and read as a technical appendix bolted to the
+ * bottom of the page — the right facts at a size and density nobody finishes.
+ * A colophon earns attention by being short. Each of these is now the claim
+ * itself with the explanation cut away; anyone who wants the explanation is
+ * reading the source, not the footer.
+ */
 const METHOD: Array<{ heading: string; body: string }> = [
   {
-    heading: "One engine drives every light",
-    body: "The characteristic string is parsed once, into on/off segments. Those same segments become the CSS keyframes each blinking element runs, the timing strips drawn to scale, the brightness of the beam in the opening scene, and the plain-English sentence beside it. Change a station's notation and all four change together — there is no hand-authored blink anywhere in the project.",
+    heading: "One engine, every light",
+    body: "The notation is parsed once. Those segments drive the keyframes, the strips, the beam and the sentence beside it. No blink is hand-authored.",
   },
   {
-    heading: "The map is generated, not drawn",
-    body: "Station coordinates and the national boundary are projected through one shared Mercator at build time and written out as plain path data. No mapping library reaches the browser. The coastline is lifted out of the filled silhouette by an SVG edge filter rather than stroked, so land and coast can never disagree.",
+    heading: "The map is generated",
+    body: "Coordinates and boundary are projected at build time into plain paths. No mapping library reaches the browser.",
   },
   {
-    heading: "Towers are drawn from their own records",
-    body: "Every illustration is parametric — the silhouette, banding and proportions come from each station's shape, band and height fields. Nothing is an image, so the fifteen towers differ from one another in exactly the ways the data says they do.",
+    heading: "Towers from their own records",
+    body: "Each silhouette, banding and height comes from that station's data. Nothing here is an image.",
   },
   {
-    heading: "The beam is a real cone in a real scene",
-    body: "An optic throws a cone of light that sweeps through the air, and a flat wedge on a flat circle was always a lie about how the thing works. The opening is three-dimensional for that reason. It is not choreographed: the cone turns once every twenty seconds and brightens three times a turn because that is what Kanyakumari's Fl(3) W 20s says, read by the same parser as everything else.",
+    heading: "A real cone, in a real scene",
+    body: "The opening is three-dimensional because a flat wedge was a lie about how an optic works. It turns on Kanyakumari's own Fl(3) W 20s.",
   },
   {
-    heading: "Every sound is generated",
-    body: "Twenty-seven cues, built from filters and envelopes rather than sampled, so they belong to one instrument instead of to twenty-seven unrelated recordings. Nothing is heard until you have both asked for sound and touched the page, and anyone who has asked for reduced motion keeps the cues that answer a gesture while losing the ones that arrive on their own.",
+    heading: "Every sound is synthesised",
+    body: "Twenty-seven cues built from filters and envelopes. Nothing plays until you ask for it.",
   },
 ];
 
@@ -35,26 +43,31 @@ export function Colophon() {
       id="colophon"
       className="scroll-mt-8 border-t border-border px-5 py-16 md:px-10 md:py-24"
     >
-      <div className="mx-auto max-w-6xl">
-        <h2 className="max-w-[20ch] text-[length:var(--text-title)] leading-[1.1] font-extralight tracking-[-0.025em] text-balance">
+      <div className="mx-auto max-w-5xl">
+        {/* Larger than it was, but deliberately under the section headings
+            above it — a colophon that shouts louder than the page is wrong. */}
+        <h2
+          className="max-w-[16ch] font-extralight text-balance"
+          style={{ fontSize: "clamp(28px,3.4vw,42px)", lineHeight: 1.05, letterSpacing: "-0.03em" }}
+        >
           How this was made.
         </h2>
 
-        <p className="mt-6 max-w-[62ch] text-[length:var(--text-body)] leading-relaxed text-muted-foreground">
-          A lighthouse is told apart from every other lighthouse by the exact
-          rhythm of its flashes. That rhythm is written down as one line of
-          notation, and almost never seen. Everything here — the beam over the
-          water, the fifteen dots on the map, the lens turning, the strips
-          measuring out a period — is that one line, read back.
+        <p
+          className="mt-6 text-[length:var(--text-lead)] leading-relaxed text-muted-foreground"
+          style={{ maxWidth: "46ch" }}
+        >
+          Everything here — the beam, the fifteen dots, the lens, the strips —
+          is one line of notation, read back.
         </p>
 
-        <div className="mt-12 grid gap-x-12 gap-y-9 md:grid-cols-2">
+        <div className="mt-14 grid gap-x-14 gap-y-10 md:grid-cols-2">
           {METHOD.map((m) => (
             <div key={m.heading}>
-              <h3 className="text-[length:var(--text-fine)] font-medium tracking-tight text-foreground/90">
+              <h3 className="text-[length:var(--text-body)] font-medium tracking-tight text-foreground">
                 {m.heading}
               </h3>
-              <p className="mt-2 max-w-[52ch] text-[length:var(--text-fine)] leading-relaxed text-muted-foreground">
+              <p className="mt-2 max-w-[46ch] text-[length:var(--text-body)] leading-relaxed text-muted-foreground">
                 {m.body}
               </p>
             </div>
@@ -64,45 +77,49 @@ export function Colophon() {
         <Separator className="mt-14" />
 
         {/* ---- What to trust, and what not to -------------------------- */}
-        <div className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-2">
+        <div className="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-2">
           <div>
-            <h3 className="text-[length:var(--text-fine)] font-medium tracking-tight text-foreground/90">
+            <h3 className="text-[length:var(--text-body)] font-medium tracking-tight text-foreground">
               On the data
             </h3>
-            <p className="mt-2 max-w-[58ch] text-[length:var(--text-fine)] leading-relaxed text-muted-foreground">
-              Names, states, coordinates, structures and histories are held to a
-              high bar. The engineering figures —{" "}
-              <span className="text-foreground/80">
-                characteristic, focal plane, tower height and nominal range
+            <p className="mt-2 max-w-[46ch] text-[length:var(--text-body)] leading-relaxed text-muted-foreground">
+              Names, places and histories are held to a high bar.{" "}
+              <span className="text-foreground/85">
+                Characteristic, focal plane, tower height and range
               </span>{" "}
-              — are best-effort and should be checked against the current
-              Directorate General of Lighthouses and Lightships List of Lights
-              before anyone relies on them.{" "}
-              <span className="text-foreground/80">Not for navigation.</span>
+              are best-effort — check them against the current DGLL List of
+              Lights. <span className="text-foreground/85">Not for navigation.</span>
             </p>
           </div>
 
           <div>
-            <h3 className="text-[length:var(--text-fine)] font-medium tracking-tight text-foreground/90">
+            <h3 className="text-[length:var(--text-body)] font-medium tracking-tight text-foreground">
               On the boundary
             </h3>
-            <p className="mt-2 max-w-[58ch] text-[length:var(--text-fine)] leading-relaxed text-muted-foreground">
-              The outline follows the official Indian depiction: Jammu &amp;
-              Kashmir in full, Ladakh included, northern extent 37.08°N. Several
-              common public datasets do not, which is why the geometry here is
-              built from district polygons rather than a ready-made silhouette.
+            <p className="mt-2 max-w-[46ch] text-[length:var(--text-body)] leading-relaxed text-muted-foreground">
+              The official Indian depiction: Jammu &amp; Kashmir in full, Ladakh
+              included, north to 37.08°N. Built from district polygons, because
+              the common datasets get it wrong.
             </p>
           </div>
         </div>
 
-        <Separator className="mt-12" />
+        <Separator className="mt-14" />
 
         {/* The whole coast, at real speed, keeping time under everything
             else. Each pip runs its own station's characteristic off the same
             keyframes the map does, offset so they are never in step — which is
             the entire point of a characteristic. */}
-        <div className="mt-8">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="mt-10">
+          <p
+            className="text-[length:var(--text-body)] text-muted-foreground"
+            style={{ maxWidth: "42ch" }}
+          >
+            Fifteen lights, at true speed. No two ever in step — which is how
+            you tell them apart.
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3.5">
             {LIGHTHOUSES.map((l, i) => {
               const c = parseCharacteristic(l.characteristic);
               return (
@@ -110,29 +127,23 @@ export function Colophon() {
                   <LightPip
                     notation={l.characteristic}
                     phase={phaseOf(i, c.period)}
-                    size={7}
+                    size={8}
                   />
-                  <span className="font-mono text-[length:var(--text-meta)] tracking-[0.14em] text-muted-foreground/60 uppercase">
+                  <span className="font-mono text-[length:var(--text-fine)] tracking-[0.1em] text-muted-foreground/70">
                     {l.name}
                   </span>
                 </span>
               );
             })}
           </div>
-          <p className="mt-4 text-[length:var(--text-fine)] text-muted-foreground/70">
-            Fifteen lights, running at true speed. None of them is ever in step
-            with another — that is how you tell which one you are looking at.
-          </p>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-5 border-t border-border pt-7 sm:flex-row sm:items-center sm:justify-between">
           <SoundControl />
-          <UtcClock className="font-mono text-[length:var(--text-meta)] tracking-[0.2em] text-muted-foreground/70 uppercase" />
-        </div>
-
-        <div className="mt-8 flex flex-col gap-3 font-mono text-[length:var(--text-meta)] tracking-[0.2em] text-muted-foreground/70 uppercase sm:flex-row sm:items-center sm:justify-between">
-          <span>Coastlight</span>
-          <span>Indian coast · {LIGHTHOUSES.length} stations</span>
+          <div className="flex flex-col gap-2 font-mono text-[length:var(--text-fine)] tracking-[0.18em] text-muted-foreground/60 uppercase sm:flex-row sm:items-center sm:gap-7">
+            <span>Coastlight · {LIGHTHOUSES.length} stations</span>
+            <UtcClock />
+          </div>
         </div>
       </div>
     </footer>
