@@ -42,3 +42,14 @@ next-env.d.ts
 
 # generated map source data and preview artifacts
 /scripts/data
+
+# Installed agent skills. `skills-lock.json` pins every one by source and
+# content hash, so the lockfile is what belongs in the repo — the directories
+# themselves are 20 MB of third-party source that `npx skills install` restores.
+# (Agentation predates this and stays tracked; it is two small files.)
+.agents/skills/*
+!.agents/skills/agentation/
+!.agents/skills/agentation-self-driving/
+.claude/skills/*
+!.claude/skills/agentation/
+!.claude/skills/agentation-self-driving/

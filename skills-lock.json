@@ -12,6 +12,72 @@
       "sourceType": "github",
       "skillPath": "skills/agentation-self-driving/SKILL.md",
       "computedHash": "1f642b851633a7c796c8a42670a10ef8f3d81cab438bc9e5cfc986082ad8ccf2"
+    },
+    "answer-first": {
+      "source": "charlie947/answer-first",
+      "sourceType": "github",
+      "skillPath": "skills/answer-first/SKILL.md",
+      "computedHash": "8d63d540873133ecc3da566e46063ffc098c5a3655b6284da1584434d918eb43"
+    },
+    "archify": {
+      "source": "tt-a1i/archify",
+      "sourceType": "github",
+      "skillPath": "archify/SKILL.md",
+      "computedHash": "f52b30468fcccabb55357ae19d531059ca460fbbca77727946287413cc5cc027"
+    },
+    "archify-review": {
+      "source": "tt-a1i/archify",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/archify-review/SKILL.md",
+      "computedHash": "ea17fd7a735f2e787defcc35d67f97908ddb7c5817220d6163a32998b4573f8f"
+    },
+    "diagram-design": {
+      "source": "cathrynlavery/diagram-design",
+      "sourceType": "github",
+      "skillPath": "skills/diagram-design/SKILL.md",
+      "computedHash": "712734c3eb4fc4bc6f318802edd2416bc9cb6a8c0cb5c361b3ba2e6965c16f6e"
+    },
+    "frontend-slides": {
+      "source": "zarazhangrui/frontend-slides",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "3c675102c958c917c31c9c3f4752939d9f93fc1f15051f3ab56300068b7c5913"
+    },
+    "hallmark": {
+      "source": "nutlope/hallmark",
+      "sourceType": "github",
+      "skillPath": "skills/hallmark/SKILL.md",
+      "computedHash": "6d53b2b609e05849c1dd0fc53e37daa7515089d5880c15e7e885c86e8b814e9c"
+    },
+    "humanizer": {
+      "source": "blader/humanizer",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "d1a90f19fa4c39cb8105998bf38a6e6a41788e3b4329be086952efa6a3aa362c"
+    },
+    "i-have-adhd": {
+      "source": "ayghri/i-have-adhd",
+      "sourceType": "github",
+      "skillPath": "skills/i-have-adhd/SKILL.md",
+      "computedHash": "ff5ac62815dc9c74709333f433e667ea76215126afb628e7dd8e021758a9e3a7"
+    },
+    "impeccable": {
+      "source": "pbakaus/impeccable",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "computedHash": "ec48c58ca973b42c826d5d3be9069b7023d2361ebf7f89ee56b0bae7eb92390a"
+    },
+    "stop-slop": {
+      "source": "hardikpandya/stop-slop",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "09acd38f01d6c643bce871a739141c01a06a04f43d8b55959ef73550476e771c"
+    },
+    "voiceprint": {
+      "source": "charlie947/voiceprint",
+      "sourceType": "github",
+      "skillPath": "skill/SKILL.md",
+      "computedHash": "3c4a4fdfb9cd2a691f18cf04b669eb22a0873621d38976baf8ff7a008cf41278"
     }
   }
 }
