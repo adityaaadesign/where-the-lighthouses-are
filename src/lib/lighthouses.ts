@@ -374,6 +374,33 @@ export function describeCharacteristic(raw: string): string {
   }
 }
 
+/**
+ * The same notation, read as a machine rather than as a signal.
+ *
+ * `describeCharacteristic` says what you would see from a boat. This says what
+ * is happening inside the lantern to produce it — which is a different fact,
+ * and the reason the optic section exists at all. Derived from the same parse,
+ * so the two sentences can never drift apart or repeat each other.
+ */
+export function describeMechanism(raw: string): string {
+  const c = parseCharacteristic(raw);
+  const turn = `one turn every ${c.period} seconds`;
+
+  if (c.kind === "Iso") {
+    return `A steady lamp behind a shade that opens and closes in equal time — ${c.period / 2} seconds of each, for as long as the light is lit.`;
+  }
+  if (c.kind === "Oc") {
+    const n = c.groups[0] ?? 1;
+    return `The lamp never stops burning. A shade crosses it ${n === 1 ? "once" : `${(NUMBER_WORDS[n] ?? n).toString().toLowerCase()} times`} a period, and those brief interruptions are the signal.`;
+  }
+
+  const panels = c.groups[0] ?? 1;
+  const word = (NUMBER_WORDS[panels] ?? panels).toString().toLowerCase();
+  return panels === 1
+    ? `A single panel on a turntable, ${turn}. The flash is that panel coming round to face you.`
+    : `${word.charAt(0).toUpperCase() + word.slice(1)} panels ride one turntable, ${turn}. Each throws its own flash as it passes, which is why they arrive in a burst and not spread out.`;
+}
+
 /** Nautical miles to kilometres, for readers who have never used a chart. */
 export function nmToKm(nm: number): number {
   return Math.round(nm * 1.852);

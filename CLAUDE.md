@@ -101,7 +101,19 @@ real `--sector-red`/`--sector-green` a navigator sees. Type scale is
   ESLint relaxation in `eslint.config.mjs`. That relaxation stops at that
   directory. Keep them close to upstream so they can be re-pulled.
 - **Never park content at `opacity: 0` waiting on an animation.** A stalled
-  animation then hides real content. Learned the hard way twice.
+  animation then hides real content. Anything that animates in from hidden must
+  go through `guardReveal` (`components/motion/rescue.ts`), which polls for the
+  one invariant that matters — nothing on screen may be invisible. Read the
+  comment in that file before changing it: the three obvious implementations
+  (a flat timer, a `played` flag, an IntersectionObserver) each failed in a way
+  that looked fine.
+- **The page has a ground.** `components/motion/ground.tsx` is one fixed
+  backdrop whose layers cross-fade on a scrubbed timeline, so sections below the
+  hero sit in a continuous night rather than on a flat fill. Sections should not
+  reintroduce their own opaque panels; let the ground show through.
+- **No eyebrow above a heading.** A kicker over a display heading is banned
+  outright — the heading carries its own weight. Corner captions next to content
+  (the optic's "Inside the lantern") are a different thing and are fine.
 - Base UI's `Collapsible` height/starting-style handshake is unreliable here — a
   `useState` + conditional render was used instead. Don't reintroduce it.
 - Anchors rendered through shadcn `Button` need `nativeButton={false}`.

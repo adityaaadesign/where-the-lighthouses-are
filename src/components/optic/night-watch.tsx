@@ -60,8 +60,14 @@ export function NightWatch() {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-[radial-gradient(70%_120%_at_50%_0%,#0f2a3c_0%,var(--ink-900)_70%)] p-6">
-      <div className="flex flex-wrap items-end justify-between gap-5">
+    <div
+      className="relative px-1 py-2"
+      style={{
+        background:
+          "radial-gradient(65% 90% at 50% 0%, rgba(20,58,84,0.34) 0%, transparent 68%)",
+      }}
+    >
+      <div className="flex flex-col items-center gap-4 text-center">
         <h2 className="text-[length:var(--text-title)] leading-none font-extralight tracking-[-0.03em]">
           It is dark. Something is{" "}
           <em className="beacon-glow font-serif text-[1.1em] italic">
@@ -69,6 +75,12 @@ export function NightWatch() {
           </em>
           . What is it?
         </h2>
+
+        <p className="text-[length:var(--text-fine)] text-muted-foreground" style={{ maxWidth: "64ch" }}>
+          Three characteristics below. One of them is the light you are watching
+          — the other two belong to somewhere else on this coast. Call it five
+          times.
+        </p>
 
         {/* Five slots, filling in as you answer. */}
         <div className="flex items-center gap-1.5">
@@ -89,17 +101,14 @@ export function NightWatch() {
         </div>
       </div>
 
-      <p className="mt-3 max-w-[62ch] text-[length:var(--text-fine)] text-muted-foreground">
-        Three characteristics below. One of them is the light you are watching —
-        the other two belong to somewhere else on this coast. Call it five times.
-      </p>
-
-      <div className="flex flex-wrap items-center justify-center gap-5 py-6">
-        <LightPip notation={answer.characteristic} size={26} />
-        <TimingStrip
-          notation={answer.characteristic}
-          className="h-14 max-w-[520px] flex-[1_1_300px]"
-        />
+      {/* The light itself is the question, so it is the largest thing here.
+          The strip below is the same rhythm measured out — the answer sheet,
+          not the puzzle — so it reads quieter and narrower than the lamp. */}
+      <div className="flex flex-col items-center gap-5 py-10">
+        <LightPip notation={answer.characteristic} size={58} />
+        <div className="w-full" style={{ maxWidth: 420, opacity: 0.72 }}>
+          <TimingStrip notation={answer.characteristic} className="h-9 w-full" />
+        </div>
       </div>
 
       {finished ? (
@@ -170,8 +179,10 @@ export function NightWatch() {
             data-sfx-press={marks.length === ROUND - 1 ? "cta" : "click"}
             onClick={next}
             className={cn(
-              "pill bg-lamp px-5 py-2.5 text-[length:var(--text-fine)] font-medium text-ink-950 transition-colors hover:bg-lamp-soft",
-              !answered && "cursor-not-allowed opacity-35"
+              "pill px-5 py-2.5 text-[length:var(--text-fine)] font-medium transition-colors",
+              answered
+                ? "bg-lamp text-ink-950 hover:bg-lamp-soft"
+                : "cursor-not-allowed border border-border text-muted-foreground/50"
             )}
           >
             {marks.length === ROUND - 1 ? "See the result" : "Next light"}

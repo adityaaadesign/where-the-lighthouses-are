@@ -106,12 +106,17 @@ export function SoundControl({ className }: { className?: string }) {
         aria-pressed={enabled}
         aria-label={enabled ? "Turn sound off" : "Turn sound on"}
         className={cn(
-          "glass pill flex items-center gap-2.5 px-3.5 py-2 font-mono text-[10px] tracking-[0.2em] uppercase transition-colors",
+          "glass pill flex items-center gap-2.5 px-3 py-2 font-mono text-[10px] tracking-[0.2em] uppercase transition-colors sm:px-3.5",
           enabled ? "text-lamp" : "text-muted-foreground hover:text-foreground"
         )}
       >
         <Bars on={enabled} />
-        {enabled ? "Sound on" : "Sound off"}
+        {/* On a phone the label is most of the control, and the control is
+            fixed over the page — so below sm it is the bars alone, and the
+            accessible name carries the rest. */}
+        <span className="hidden sm:inline">
+          {enabled ? "Sound on" : "Sound off"}
+        </span>
       </button>
 
       {/* The mixer only matters once something is audible. */}

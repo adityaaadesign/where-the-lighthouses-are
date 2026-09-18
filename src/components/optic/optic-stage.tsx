@@ -2,7 +2,7 @@
 
 import { Term } from "@/components/optic/term";
 import { TimingStrip } from "@/components/timing-strip";
-import { describeCharacteristic } from "@/lib/lighthouses";
+import { describeMechanism } from "@/lib/lighthouses";
 import {
   animationName,
   buildSegments,
@@ -69,13 +69,22 @@ export function OpticStage({
   }).join(", ");
 
   return (
-    <div className="relative min-h-[420px] overflow-hidden rounded-2xl border border-border bg-[radial-gradient(85%_70%_at_50%_46%,#0c2334_0%,var(--ink-900)_62%,var(--ink-950)_100%)]">
+    /* No box. The lens is the brightest thing on the page and the ground is
+       already burning warm behind it at this scroll position — a border and a
+       second gradient here only fought both. */
+    <div className="relative" style={{ minHeight: 420 }}>
       {/* One <style> per characteristic. This is the engine, not a loop. */}
       <style>{`@keyframes ${anim}{${keyframeBody(segs, char.period)}}`}</style>
 
-      <div className="pointer-events-none absolute inset-x-4 top-3.5 z-10 flex justify-between gap-3">
+      {/* Captions belong to the lens, not to the section. Pinned to the
+          section edges they sat marooned in the dark once the panel came off;
+          held to the lens width they read as annotations on a drawing. */}
+      <div
+        className="mx-auto mb-3 flex items-baseline justify-between gap-3 px-1"
+        style={{ width: `min(80vw, ${opticSize}px)` }}
+      >
         <span className="eyebrow">Inside the lantern</span>
-        <span className="eyebrow pointer-events-auto normal-case">
+        <span className="eyebrow normal-case">
           {rotating ? (
             <>
               <Term k="panel">Rotating</Term> · {panels} panel
@@ -91,13 +100,13 @@ export function OpticStage({
       </div>
 
       <div
-        className="relative mx-auto aspect-square pt-14 pb-1"
+        className="relative mx-auto aspect-square pb-1"
         style={{ width: `min(80vw, ${opticSize}px)` }}
       >
         {showBeams && rotating && (
           <div
             data-light-anim=""
-            className="absolute inset-x-0 top-14 bottom-1 rounded-full blur-[3px]"
+            className="absolute inset-x-0 top-0 bottom-1 rounded-full blur-[3px]"
             style={{
               background: `conic-gradient(from 0deg, ${stops})`,
               opacity: beamStrength / 100,
@@ -193,9 +202,9 @@ export function OpticStage({
       <div className="flex flex-col items-center gap-3 px-5 pt-1 pb-6 text-center">
         <p
           className="font-serif text-foreground/90 italic"
-          style={{ fontSize: "clamp(18px,2vw,27px)", lineHeight: 1.4, maxWidth: "30ch" }}
+          style={{ fontSize: "clamp(18px,2vw,27px)", lineHeight: 1.45, maxWidth: "46ch" }}
         >
-          {describeCharacteristic(notation)}
+          {describeMechanism(notation)}
         </p>
         <span
           className="pill border px-4 py-1.5 font-mono"
@@ -209,12 +218,11 @@ export function OpticStage({
         </span>
       </div>
 
-      <div className="px-4 pb-4">
-        <TimingStrip
-          notation={notation}
-          colour={tint}
-          className="h-[76px] rounded-lg"
-        />
+      {/* Held to the lens width. Spanning the column it read as a footer bar
+          bolted under the drawing rather than as the same instrument measured
+          out flat. */}
+      <div className="mx-auto px-4 pb-4" style={{ maxWidth: 620 }}>
+        <TimingStrip notation={notation} colour={tint} className="h-14 rounded-lg" />
       </div>
     </div>
   );

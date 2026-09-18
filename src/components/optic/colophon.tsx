@@ -1,4 +1,5 @@
 import { LightPip } from "@/components/light-pip";
+import { SoundControl } from "@/components/audio/sound-control";
 import { Separator } from "@/components/ui/separator";
 import { UtcClock } from "@/components/utc-clock";
 import { LIGHTHOUSES } from "@/lib/lighthouses";
@@ -35,9 +36,7 @@ export function Colophon() {
       className="scroll-mt-8 border-t border-border px-5 py-16 md:px-10 md:py-24"
     >
       <div className="mx-auto max-w-6xl">
-        <span className="eyebrow">Colophon</span>
-
-        <h2 className="mt-5 max-w-[20ch] text-[length:var(--text-title)] leading-[1.1] font-extralight tracking-[-0.025em] text-balance">
+        <h2 className="max-w-[20ch] text-[length:var(--text-title)] leading-[1.1] font-extralight tracking-[-0.025em] text-balance">
           How this was made.
         </h2>
 
@@ -67,8 +66,10 @@ export function Colophon() {
         {/* ---- What to trust, and what not to -------------------------- */}
         <div className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-2">
           <div>
-            <span className="eyebrow">On the data</span>
-            <p className="mt-3 max-w-[58ch] text-[length:var(--text-fine)] leading-relaxed text-muted-foreground">
+            <h3 className="text-[length:var(--text-fine)] font-medium tracking-tight text-foreground/90">
+              On the data
+            </h3>
+            <p className="mt-2 max-w-[58ch] text-[length:var(--text-fine)] leading-relaxed text-muted-foreground">
               Names, states, coordinates, structures and histories are held to a
               high bar. The engineering figures —{" "}
               <span className="text-foreground/80">
@@ -82,8 +83,10 @@ export function Colophon() {
           </div>
 
           <div>
-            <span className="eyebrow">On the boundary</span>
-            <p className="mt-3 max-w-[58ch] text-[length:var(--text-fine)] leading-relaxed text-muted-foreground">
+            <h3 className="text-[length:var(--text-fine)] font-medium tracking-tight text-foreground/90">
+              On the boundary
+            </h3>
+            <p className="mt-2 max-w-[58ch] text-[length:var(--text-fine)] leading-relaxed text-muted-foreground">
               The outline follows the official Indian depiction: Jammu &amp;
               Kashmir in full, Ladakh included, northern extent 37.08°N. Several
               common public datasets do not, which is why the geometry here is
@@ -122,10 +125,14 @@ export function Colophon() {
           </p>
         </div>
 
+        <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <SoundControl />
+          <UtcClock className="font-mono text-[length:var(--text-meta)] tracking-[0.2em] text-muted-foreground/70 uppercase" />
+        </div>
+
         <div className="mt-8 flex flex-col gap-3 font-mono text-[length:var(--text-meta)] tracking-[0.2em] text-muted-foreground/70 uppercase sm:flex-row sm:items-center sm:justify-between">
           <span>Coastlight</span>
           <span>Indian coast · {LIGHTHOUSES.length} stations</span>
-          <UtcClock />
         </div>
       </div>
     </footer>

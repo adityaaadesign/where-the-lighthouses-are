@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CoastMap, StationCard } from "@/components/optic/coast-map";
 import { Colophon } from "@/components/optic/colophon";
 import { CoastlightHero } from "@/components/optic/coastlight-hero";
@@ -22,13 +22,17 @@ import { TERMS, type TermKey } from "@/lib/terms";
 import { cn } from "@/lib/utils";
 
 /** Each field of the notation, and the word that explains it. */
-function chips(s: OpticState): Array<{ text: string; role: string; k: TermKey }> {
+function chips(
+  s: OpticState,
+): Array<{ text: string; role: string; k: TermKey }> {
   const c = charOf(s);
   const out: Array<{ text: string; role: string; k: TermKey }> = [
     {
       text: c.kind,
       role: "what kind",
-      k: ({ Fl: "flashing", Oc: "occulting", Iso: "isophase", VQ: "vq" } as const)[c.kind],
+      k: (
+        { Fl: "flashing", Oc: "occulting", Iso: "isophase", VQ: "vq" } as const
+      )[c.kind],
     },
   ];
   if (c.groups.length)
@@ -46,6 +50,21 @@ export function OpticView() {
   const [s, setS] = useState<OpticState>(DEFAULTS);
   const [open, setOpen] = useState<TermKey | null>(null);
 
+  const dock = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = dock.current;
+    const foot = document.getElementById("colophon");
+    if (!el || !foot) return;
+    const io = new IntersectionObserver((entries) => {
+      const hit = entries[0]?.isIntersecting ?? false;
+      el.style.opacity = hit ? "0" : "1";
+      el.style.pointerEvents = hit ? "none" : "";
+    });
+    io.observe(foot);
+    return () => io.disconnect();
+  }, []);
+
   const char = charOf(s);
   const notation = notationOf(char);
   const tint = s.colour === "W" ? s.tint : HEX[s.colour];
@@ -58,29 +77,46 @@ export function OpticView() {
       {/* Full bleed: the hero owns the window, not a column inside it. */}
       <CoastlightHero />
 
-      <div className="fixed bottom-5 left-5 z-50 md:bottom-7 md:left-7">
+      {/* Fixed, until the colophon arrives underneath it. That footer is the
+          one dense block of text on the page and a floating control parked on
+          top of it was simply covering words; below, the colophon carries its
+          own copy of the control in the flow. */}
+      <div
+        ref={dock}
+        className="fixed bottom-5 left-5 z-50 transition-opacity duration-300 md:bottom-7 md:left-7"
+      >
         <SoundControl />
       </div>
 
       <div className="mx-auto max-w-[82rem] px-5 md:px-9">
         {/* ---- the coast --------------------------------------------------- */}
         <section id="coast" className="scroll-mt-6 py-16">
-          <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-5" dir="up">
+          <Reveal className="mb-10" dir="up">
             <div>
-              <p className="eyebrow">The coast</p>
               <h2
                 className="mt-2 font-extralight"
-                style={{ fontSize: "clamp(30px,4vw,48px)", lineHeight: 1.02, letterSpacing: "-0.03em" }}
+                style={{
+                  fontSize: "clamp(30px,4vw,48px)",
+                  lineHeight: 1.02,
+                  letterSpacing: "-0.03em",
+                }}
               >
                 Fifteen,{" "}
-                <em className="beacon-glow font-serif italic" style={{ fontSize: "1.12em" }}>
+                <em
+                  className="beacon-glow font-serif italic"
+                  style={{ fontSize: "1.12em" }}
+                >
                   blinking their own
                 </em>
               </h2>
+              <p
+                className="mt-4 text-[length:var(--text-body)] text-muted-foreground"
+                style={{ maxWidth: "48ch" }}
+              >
+                Every name on the map is a button. Press one and the record
+                beside it becomes that station.
+              </p>
             </div>
-            <p className="text-[length:var(--text-fine)] text-muted-foreground" style={{ maxWidth: "30ch" }}>
-              Every name on the map is a button. Press one.
-            </p>
           </Reveal>
 
           <Reveal
@@ -100,22 +136,24 @@ export function OpticView() {
 
         {/* ---- decoder ----------------------------------------------------- */}
         <section id="decoder" className="scroll-mt-6 py-16">
-          <Reveal className="mb-8 text-center" dir="up" stagger={0.1}>
-            <p className="eyebrow">Four letters and a number</p>
+          <div className="mb-8 text-center">
             <h2
-              className="mx-auto mt-3 font-extralight"
-              style={{ fontSize: "clamp(28px,3.6vw,46px)", lineHeight: 1.05, letterSpacing: "-0.03em", maxWidth: "20ch" }}
+              className="mx-auto font-extralight"
+              style={{
+                fontSize: "clamp(28px,3.6vw,46px)",
+                lineHeight: 1.05,
+                letterSpacing: "-0.03em",
+                maxWidth: "20ch",
+              }}
             >
-              <span className="font-mono" style={{ color: tint }}>{notation}</span>{" "}
+              <span className="font-mono" style={{ color: tint }}>
+                {notation}
+              </span>{" "}
               <em className="font-serif italic">— what does that even mean?</em>
             </h2>
-          </Reveal>
+          </div>
 
-          <Reveal
-            className="flex flex-wrap justify-center gap-3"
-            dir="scale"
-            stagger={0.09}
-          >
+          <div className="flex flex-wrap justify-center gap-3">
             {chips(s).map((chip) => (
               <button
                 key={chip.role}
@@ -130,7 +168,7 @@ export function OpticView() {
                   "group rounded-2xl border px-6 py-4 text-center transition-all hover:-translate-y-1",
                   open === chip.k
                     ? "border-lamp/60 bg-lamp/[0.12]"
-                    : "border-border bg-ink-850 hover:border-lamp/50 hover:bg-lamp/[0.08]"
+                    : "border-border bg-ink-850 hover:border-lamp/50 hover:bg-lamp/[0.08]",
                 )}
               >
                 <span
@@ -144,23 +182,31 @@ export function OpticView() {
                 </span>
               </button>
             ))}
-          </Reveal>
+          </div>
 
           <div className="mx-auto mt-8 max-w-[62ch] text-center">
             {open ? (
-              <p className="font-serif italic" style={{ fontSize: "clamp(17px,1.7vw,23px)", lineHeight: 1.45 }}>
+              <p
+                className="font-serif italic"
+                style={{ fontSize: "clamp(17px,1.7vw,23px)", lineHeight: 1.45 }}
+              >
                 <span className="not-italic" style={{ color: tint }}>
                   {TERMS[open].title}.
                 </span>{" "}
                 {TERMS[open].body}
               </p>
             ) : (
-              <p className="font-serif text-foreground/85 italic" style={{ fontSize: "clamp(17px,1.7vw,23px)", lineHeight: 1.45 }}>
+              <p
+                className="font-serif text-foreground/85 italic"
+                style={{ fontSize: "clamp(17px,1.7vw,23px)", lineHeight: 1.45 }}
+              >
                 {describeCharacteristic(notation)}
               </p>
             )}
             <p className="mt-4 text-[length:var(--text-meta)] tracking-[0.18em] text-muted-foreground/60 uppercase">
-              {open ? "Press it again to hear the whole thing" : "Press a piece to pull it apart"}
+              {open
+                ? "Press it again to hear the whole thing"
+                : "Press a piece to pull it apart"}
             </p>
           </div>
         </section>

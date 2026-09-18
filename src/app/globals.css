@@ -169,8 +169,53 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
   }
+  /* --- The surfaces the browser draws, which belong to the design too ----
+     Selection, the caret, the scrollbar and the focus ring all ship with
+     defaults that belong to no design system. On a page this dark, a stock
+     light-grey scrollbar and a blue focus ring are the two loudest things on
+     screen. Theming them is the cheapest signal that a page was built rather
+     than assembled. */
   ::selection {
-    background: rgba(255, 214, 138, 0.24);
+    background: rgba(255, 214, 138, 0.26);
+    color: #fff8ea;
+    text-shadow: none;
+  }
+  ::-moz-selection {
+    background: rgba(255, 214, 138, 0.26);
+    color: #fff8ea;
+  }
+
+  html {
+    caret-color: var(--lamp);
+    scrollbar-color: var(--ink-700) transparent;
+    scrollbar-width: thin;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+    background-color: var(--ink-700);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--lamp-deep);
+  }
+
+  /* One ring, warm, and only for the keyboard. A mouse press should not put a
+     halo round the thing it just pressed. */
+  :focus-visible {
+    outline: 2px solid var(--lamp);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
   }
 }
 

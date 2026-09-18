@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, useMotionValue, useSpring } from "motion/react";
+import { guardReveal } from "@/components/motion/rescue";
 
 type Dir = "up" | "left" | "right" | "scale";
 
@@ -21,10 +22,9 @@ const FROM: Record<Dir, gsap.TweenVars> = {
  * between something appearing and something *arriving*.
  *
  * The failsafe matters more than the animation: this project has twice shipped
- * content parked at opacity 0 behind an animation that never ran. If the
- * trigger has not fired a second after load — a stalled ticker, a tab opened in
- * the background, ScrollTrigger measuring a page that had not settled — every
- * property this set is cleared and the content is simply there.
+ * content parked at opacity 0 behind an animation that never ran. See
+ * `guardReveal` for what it watches and why a plain timer was worse than
+ * useless here.
  */
 export function Reveal({
   children,
@@ -50,7 +50,6 @@ export function Reveal({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     gsap.registerPlugin(ScrollTrigger);
-    let played = false;
 
     const ctx = gsap.context(() => {
       const targets = selector
@@ -65,27 +64,16 @@ export function Reveal({
         stagger,
         delay,
         ...FROM[dir],
-        scrollTrigger: {
-          trigger: el,
-          start: "top 84%",
-          once: true,
-          onEnter: () => {
-            played = true;
-          },
-        },
+        scrollTrigger: { trigger: el, start: "top 84%", once: true },
       });
     }, el);
 
-    const rescue = window.setTimeout(() => {
-      if (!played) {
-        gsap.set(selector ? el.querySelectorAll(selector) : el.children, {
-          clearProps: "all",
-        });
-      }
-    }, 2600);
+    const release = guardReveal(el, () =>
+      selector ? el.querySelectorAll(selector) : el.children
+    );
 
     return () => {
-      window.clearTimeout(rescue);
+      release();
       ctx.revert();
     };
   }, [dir, stagger, delay, selector]);

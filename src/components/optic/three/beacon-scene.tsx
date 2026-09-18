@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Stars } from "@react-three/drei";
 import * as THREE from "three";
@@ -25,6 +25,20 @@ import {
  * this changes on every frame of a scroll and must never cause a re-render.
  */
 export const approach = { value: 0 };
+
+/**
+ * The scene's clock, fixed to the wall rather than to the render loop.
+ *
+ * `clock.getElapsedTime()` only advances on frames that actually render, so
+ * the moment the loop is allowed to idle off-screen the beam starts losing
+ * time — and comes back in the wrong part of its period, out of step with the
+ * map pips and the timing strips, which run on CSS keyframes the browser never
+ * stops. The whole site rests on those agreeing. Reading a wall clock instead
+ * costs nothing and means the light keeps true time even while nobody is
+ * drawing it.
+ */
+const EPOCH = typeof performance !== "undefined" ? performance.now() : 0;
+const now = () => (performance.now() - EPOCH) / 1000;
 
 const BEAM_LENGTH = 33;
 const BEAM_RADIUS = 1.7;
@@ -129,7 +143,13 @@ function Beam({
   );
 }
 
-function Tower({ colour, lit }: { colour: THREE.Color; lit: React.RefObject<number> }) {
+function Tower({
+  colour,
+  lit,
+}: {
+  colour: THREE.Color;
+  lit: React.RefObject<number>;
+}) {
   const lamp = useRef<THREE.Mesh>(null);
   const glow = useRef<THREE.Mesh>(null);
   const light = useRef<THREE.PointLight>(null);
@@ -214,7 +234,13 @@ function Tower({ colour, lit }: { colour: THREE.Color; lit: React.RefObject<numb
           toneMapped={false}
         />
       </mesh>
-      <pointLight ref={light} position={[0, 2.5, 0]} color={colour} distance={70} decay={2} />
+      <pointLight
+        ref={light}
+        position={[0, 2.5, 0]}
+        color={colour}
+        distance={70}
+        decay={2}
+      />
     </group>
   );
 }
@@ -229,13 +255,14 @@ function Sea() {
     return g;
   }, []);
 
-  useFrame(({ clock }) => {
+  useFrame(() => {
     const mesh = water.current;
     if (!mesh) return;
     const pos = mesh.geometry.attributes.position as THREE.BufferAttribute;
-    if (!rest.current) rest.current = Float32Array.from(pos.array as Float32Array);
+    if (!rest.current)
+      rest.current = Float32Array.from(pos.array as Float32Array);
     const base = rest.current;
-    const t = clock.getElapsedTime();
+    const t = now();
 
     // Swell: a few crossing sine trains, shorter and choppier close in.
     for (let i = 0; i < pos.count; i++) {
@@ -256,7 +283,12 @@ function Sea() {
   });
 
   return (
-    <mesh ref={water} geometry={geo} rotation={[-Math.PI / 2, 0, 0]} position={[0, -17.4, 0]}>
+    <mesh
+      ref={water}
+      geometry={geo}
+      rotation={[-Math.PI / 2, 0, 0]}
+      position={[0, -17.4, 0]}
+    >
       <meshStandardMaterial
         color="#05111d"
         roughness={0.14}
@@ -289,7 +321,12 @@ function Sky() {
 
   return (
     <mesh geometry={geo}>
-      <meshBasicMaterial vertexColors side={THREE.BackSide} depthWrite={false} fog={false} />
+      <meshBasicMaterial
+        vertexColors
+        side={THREE.BackSide}
+        depthWrite={false}
+        fog={false}
+      />
     </mesh>
   );
 }
@@ -306,8 +343,8 @@ function Rig({ char, colour }: { char: Characteristic; colour: string }) {
   const home = useRef(new THREE.Vector3());
   const aim = useRef(new THREE.Vector3(0, 0, 0));
 
-  useFrame(({ clock, camera, pointer }, delta) => {
-    const t = clock.getElapsedTime();
+  useFrame(({ camera, pointer }, delta) => {
+    const t = now();
     lit.current = intensityAt(segs, char.period, t);
 
     // The optic keeps true time whatever the page is doing. Scroll moves the
@@ -336,9 +373,7 @@ function Rig({ char, colour }: { char: Characteristic; colour: string }) {
 
     const a = approach.value;
     // Scroll walks you in toward the lantern and lifts you slightly.
-    const want = home.current
-      .clone()
-      .lerp(new THREE.Vector3(9.5, 1.4, 12), a);
+    const want = home.current.clone().lerp(new THREE.Vector3(9.5, 1.4, 12), a);
     // The pointer leans the camera; the effect eases off as you close in.
     want.x += pointer.x * 4.2 * (1 - a * 0.65);
     want.y += pointer.y * 2.1 * (1 - a * 0.65);
@@ -352,12 +387,32 @@ function Rig({ char, colour }: { char: Characteristic; colour: string }) {
   return (
     <>
       <ambientLight intensity={0.16} color="#5f86a8" />
-      <directionalLight position={[-18, 10, -14]} intensity={0.22} color="#4e7ea3" />
-      <directionalLight position={[22, 6, 16]} intensity={0.5} color="#8fb8d8" />
+      <directionalLight
+        position={[-18, 10, -14]}
+        intensity={0.22}
+        color="#4e7ea3"
+      />
+      <directionalLight
+        position={[22, 6, 16]}
+        intensity={0.5}
+        color="#8fb8d8"
+      />
       {/* a low moon, so the swell has something to catch */}
-      <directionalLight position={[-40, 12, -30]} intensity={1.1} color="#9ec6e6" />
+      <directionalLight
+        position={[-40, 12, -30]}
+        intensity={1.1}
+        color="#9ec6e6"
+      />
       <Sky />
-      <Stars radius={150} depth={70} count={3200} factor={3} saturation={0} fade speed={0.3} />
+      <Stars
+        radius={150}
+        depth={70}
+        count={3200}
+        factor={3}
+        saturation={0}
+        fade
+        speed={0.3}
+      />
       <group position={[0, -2.5, 0]}>
         <Sea />
         <Tower colour={c} lit={lit} />
@@ -379,20 +434,47 @@ export function BeaconScene({
   className?: string;
 }) {
   const char = useMemo(() => parseCharacteristic(notation), [notation]);
+  const host = useRef<HTMLDivElement>(null);
+  const [live, setLive] = useState(true);
+
+  /**
+   * The hero is nine thousand vertices of moving water and a sky dome, and it
+   * was rendering all of it at sixty frames a second while the reader was four
+   * screens further down looking at a colophon. Off screen, the loop stops
+   * dead; the light keeps its own time regardless, so coming back finds the
+   * beam exactly where the notation says it should be.
+   */
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => setLive(entries[0]?.isIntersecting ?? true),
+      { rootMargin: "140px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <Canvas
-      className={className}
-      style={{ width: "100%", height: "100%", display: "block" }}
-      resize={{ offsetSize: true, scroll: false, debounce: { scroll: 0, resize: 40 } }}
-      dpr={[1, 1.75]}
-      gl={{ antialias: true, alpha: true }}
-      camera={{ position: [31, 2.2, 38], fov: 35 }}
-      onCreated={({ scene }) => {
-        scene.fog = new THREE.FogExp2("#040a12", 0.0075);
-      }}
-    >
-      <Rig char={char} colour={colour} />
-    </Canvas>
+    <div ref={host} style={{ position: "absolute", inset: 0 }}>
+      <Canvas
+        frameloop={live ? "always" : "never"}
+        className={className}
+        style={{ width: "100%", height: "100%", display: "block" }}
+        resize={{
+          offsetSize: true,
+          scroll: false,
+          debounce: { scroll: 0, resize: 40 },
+        }}
+        dpr={[1, 1.75]}
+        gl={{ antialias: true, alpha: true }}
+        camera={{ position: [31, 2.2, 38], fov: 35 }}
+        onCreated={({ scene }) => {
+          scene.fog = new THREE.FogExp2("#040a12", 0.0075);
+        }}
+      >
+        <Rig char={char} colour={colour} />
+      </Canvas>
+    </div>
   );
 }

@@ -1,5 +1,10 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { guardReveal } from "@/components/motion/rescue";
+
 import {
   LighthouseIllustration,
   lampAnchor,
@@ -64,9 +69,58 @@ export function CoastMap({
   showRange: boolean;
   showNames: boolean;
 }) {
+  const svg = useRef<SVGSVGElement>(null);
+
+  /**
+   * The coast lights up the way you would sail it: Dwarka first, Sagar Island
+   * last, about a second of travel between the two ends of the country. It is
+   * the one entrance on this page that carries information — the order *is*
+   * the geography — which is why it earns being something other than a fade.
+   *
+   * Built as a `from` tween off the resting state, plus the rescue this
+   * project learned to fit the hard way: if the trigger never fires, every
+   * property is cleared and fifteen stations are simply there.
+   */
+  useEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const stations = () =>
+      Array.from(el.querySelectorAll<SVGGElement>("g[data-station]"));
+
+    const ctx = gsap.context(() => {
+      const west = stations().sort(
+        (a, b) => Number(a.dataset.x) - Number(b.dataset.x)
+      );
+      if (!west.length) return;
+
+      gsap.from(west, {
+        opacity: 0,
+        scale: 0.35,
+        transformOrigin: "50% 50%",
+        duration: 0.55,
+        ease: "power2.out",
+        stagger: 0.062,
+        scrollTrigger: { trigger: el, start: "top 78%", once: true },
+      });
+    }, el);
+
+    const release = guardReveal(el, stations);
+
+    return () => {
+      release();
+      ctx.revert();
+    };
+  }, []);
+
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-b from-ink-900 to-ink-950 p-2.5">
+    /* The map hangs in the night rather than sitting in a panel: a chart is a
+       picture, and a picture with a 1px border round it is a widget. */
+    <div className="relative">
       <svg
+        ref={svg}
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
         className="block h-auto max-h-[74svh] w-full"
         aria-label="The Indian coast, with fifteen lighthouse stations"
@@ -102,6 +156,8 @@ export function CoastMap({
           return (
             <g
               key={l.id}
+              data-station=""
+              data-x={p.x}
               role="button"
               tabIndex={0}
               aria-label={`${l.name} — ${l.characteristic}`}
@@ -266,7 +322,15 @@ function TowerWithBeams({ l, tint }: { l: Lighthouse; tint: string }) {
 
 export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border bg-[radial-gradient(90%_70%_at_50%_18%,#0d2436_0%,var(--ink-900)_58%,var(--ink-950)_100%)] p-5">
+    <div
+      className="relative overflow-hidden px-1 py-2"
+      style={{
+        // Just enough light behind the tower to separate it from the ground,
+        // with no edge anywhere. Elevation is declared once, by the glow.
+        background:
+          "radial-gradient(80% 55% at 50% 26%, rgba(26,68,96,0.38) 0%, rgba(10,28,44,0.12) 46%, transparent 74%)",
+      }}
+    >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h3

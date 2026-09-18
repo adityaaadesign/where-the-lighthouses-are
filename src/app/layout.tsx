@@ -4,6 +4,7 @@ import { Agentation } from "agentation";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { LampCursor } from "@/components/motion/lamp-cursor";
+import { Ground } from "@/components/motion/ground";
 import { UiSounds } from "@/components/audio/audio-provider";
 import { ScrollSounds } from "@/components/audio/scroll-sounds";
 import { RouteSounds } from "@/components/audio/route-sounds";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`dark ${sans.variable} ${serif.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <Ground />
         <SmoothScroll />
         <LampCursor />
         {/* One audio system, wired once: presses and hovers, the scroll, and
