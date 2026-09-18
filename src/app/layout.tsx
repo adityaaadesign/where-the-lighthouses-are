@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import { Archivo, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
-import { Agentation } from "agentation";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { LampCursor } from "@/components/motion/lamp-cursor";
@@ -34,6 +34,15 @@ export const metadata: Metadata = {
     "Fifteen working lighthouses of the Indian coast, each blinking the exact character that tells it apart in the dark — in real time.",
 };
 
+/**
+ * Resolved at build time: in production this folds to a component that renders
+ * nothing, and the import behind it becomes unreachable and is dropped.
+ */
+const DevTools =
+  process.env.NODE_ENV === "development"
+    ? dynamic(() => import("@/components/dev-tools"))
+    : () => null;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -50,8 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ScrollSounds />
         <RouteSounds />
         <TooltipProvider delay={120}>{children}</TooltipProvider>
-        {/* Dev-only annotation toolbar; tree-shaken out of production. */}
-        {process.env.NODE_ENV === "development" && <Agentation />}
+        <DevTools />
       </body>
     </html>
   );
