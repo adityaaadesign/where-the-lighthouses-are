@@ -614,7 +614,7 @@ export const RECIPES: Record<string, Recipe> = {
     family: "air",
     about: "Entering something you can reach into. Air with a slow front, no transient.",
     params: {
-      band: filt(1750, "Air band", 100, 6000),
+      band: filt(100, "Air band", 100, 6000),
       q: q(2.6),
       tone: hz(1316, "Tone", 100, 4000),
       toneGain: amt(0.22, "Tone amount"),
@@ -637,7 +637,7 @@ export const RECIPES: Record<string, Recipe> = {
     family: "air",
     about: "The beam going past: air that swells and falls while it crosses the stereo field.",
     params: {
-      band: filt(760, "Air band", 100, 5000),
+      band: filt(100, "Air band", 100, 5000),
       q: q(1.6),
       cutoff: filt(2600, "Top filter", 300, 8000),
       dur: time(1.5, "Length", 0.3, 4),

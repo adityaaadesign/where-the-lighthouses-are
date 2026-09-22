@@ -167,9 +167,9 @@ export const BED_DEFAULT: Bed = {
   depth: 0.28,
   root: 182.2,
   chord: "minor",
-  hornEvery: 12,
+  hornEvery: 20,
   rhythm: "rupak",
-  tempo: 84,
+  tempo: 70,
   pulse: 0.6,
   glide: 0.35,
 };

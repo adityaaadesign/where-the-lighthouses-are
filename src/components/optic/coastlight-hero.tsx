@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useAudio } from "@/components/audio/audio-provider";
 import { Magnetic } from "@/components/motion/reveal";
 import { BeaconScene, approach } from "@/components/optic/three/beacon-scene";
 
@@ -24,6 +25,7 @@ const DRIVER = "Fl(3) W 20s";
  */
 export function CoastlightHero() {
   const root = useRef<HTMLElement>(null);
+  const { enabled } = useAudio();
 
   useEffect(() => {
     const el = root.current;
@@ -162,6 +164,23 @@ export function CoastlightHero() {
             Find out ↓
           </a>
         </Magnetic>
+
+        {/* A pointer to the switch, not a second one: the only sound control
+            on the site is the pill in the bottom-left corner. */}
+        <p
+          aria-live="polite"
+          className="hero-cta mt-5 font-mono text-[length:var(--text-meta)] tracking-[0.2em] text-muted-foreground uppercase"
+        >
+          {enabled ? (
+            <span className="text-lamp/90">Sound on · listen to the coast</span>
+          ) : (
+            <>
+              Best experienced with sound on
+              <span className="hidden sm:inline"> · switch, bottom left</span>
+              <span className="sm:hidden"> · bottom left</span>
+            </>
+          )}
+        </p>
       </div>
     </section>
   );
