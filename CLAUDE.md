@@ -84,23 +84,42 @@ asset. The dev sound lab renders the same recipes live.
 - Nothing is heard until sound is switched on **and** a gesture has happened on
   the page. Reduced motion silences the unattended cues (scroll, sea, beam) and
   leaves the ones that answer a press, because that is feedback.
-- `public/audio/ambient/sea.mp3` is the only cue with no file; see
-  `public/audio/README.md`.
+- The background has no file: `src/lib/audio/bed.ts` synthesises it live
+  (sea, foam, wind, a minor drone, a foghorn) through Howler's context and
+  master. Its drone can walk a rhythm — Rupak taal, the Andalusian cadence,
+  tresillo, or Kanyakumari's own Fl(3) 20s read through the notation engine.
+  `BED_DEFAULT` is what ships. It plays whenever sound is on, unless turned off.
+- The shipped voice (`VOICE` in `recipes.ts`) multiplies every recipe's
+  pitch, brightness, length and level; `FLAT` is the recipes as written.
+  Focus, transition, scroll and section ship muted (volume 0 in `cues.ts`),
+  and the beam category ships at 0 — both are choices, not bugs.
 
-**Type is three families, self-hosted.** Cabinet Grotesk (display, `--font-display`,
-h1–h3) and Switzer (body, `--font-sans`) are Indian Type Foundry faces served
-from `src/app/fonts/` as variable woff2 via `next/font/local`; IBM Plex Mono
-(`--font-mono`) stays on Google Fonts and is reserved for notation, figures and
-labels — measurement, never decoration. There is no serif and no `--font-serif`.
+**Type is six faces, one job each, all self-hosted.** Chosen by eye in the
+type lab and written into the unlayered "TYPE ROLES" block of `globals.css`:
 
-- **Headings are never italic.** Emphasis comes from weight or the lamp colour.
-  An italicised word inside an upright heading is the loudest signal that a page
+| Role | Face | Token |
+| --- | --- | --- |
+| Headings h1–h3 | Bricolage Grotesque 350, line-height 1.2 | `--font-display` |
+| Wordmark "Coast" | Clash Display 500 | `--font-wordmark` |
+| Wordmark "light" | Plus Jakarta Sans 300 italic | `--font-light` |
+| Hero line | Gambetta 400 italic | `--font-sub` |
+| Body | Archivo | `--font-sans` |
+| Labels & figures | Inter 275, tracked 0.105em | `--font-mono` |
+
+The Google faces come through `next/font/google` (downloaded at build, served
+from this origin); Clash Display and Gambetta are Indian Type Foundry faces
+committed in `src/app/fonts/`, each cut to the one weight and style it is used
+at — so they have no other weights to give. `--font-mono` is a name kept for
+the role; the face is not monospaced, so use `tabular-nums` where digits must
+line up.
+
+- Role sizes are scaled by redefining the `--text-*` tokens on the role's own
+  elements (headings ×0.95, reading text ×0.92, labels ×0.81). Inline
+  `clamp()` sizes were multiplied by hand to match; keep them in step.
+- **Headings are never italic.** Emphasis comes from the lamp colour. An
+  italicised word inside an upright heading is the loudest signal that a page
   was generated rather than designed; it was here four times. Italic is allowed
-  only as body-copy emphasis inside running prose.
-- Cabinet Grotesk ships **no italic**, which is why the wordmark's second half is
-  Switzer. Do not add a fourth family to get an italic display face.
-- Plex Mono is loaded at 300/400/500 only, and `font-synthesis-weight` is off, so
-  never let mono inherit a bold heading weight — set it explicitly.
+  in the wordmark, the hero line, and as emphasis inside running prose.
 
 **Design tokens live at the top of `src/app/globals.css`.** One ground ramp
 (`--ink-950…600`), one warm light (`--lamp`), one cold water (`--tide`), plus the

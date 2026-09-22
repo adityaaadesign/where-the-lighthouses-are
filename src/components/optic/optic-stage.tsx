@@ -202,7 +202,7 @@ export function OpticStage({
       <div className="flex flex-col items-center gap-3 px-5 pt-1 pb-6 text-center">
         <p
           className="text-foreground/90 italic"
-          style={{ fontSize: "clamp(18px,2vw,27px)", lineHeight: 1.45, maxWidth: "46ch" }}
+          style={{ fontSize: "clamp(16.6px,1.84vw,24.8px)", lineHeight: 1.45, maxWidth: "46ch" }}
         >
           {describeMechanism(notation)}
         </p>

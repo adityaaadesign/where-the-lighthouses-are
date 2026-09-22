@@ -61,7 +61,10 @@ export type CueSpec = {
    * chosen, 404s, and the cue is written off as missing for the session.
    */
   src: string[];
-  /** Resting level, 0–1, before the category and master volumes are applied. */
+  /**
+   * Resting level, 0–1, before the category and master volumes are applied.
+   * Zero mutes the cue outright: it never loads and never claims a voice.
+   */
   volume: number;
   /** Fetched up front. Only the cues that must answer instantly. */
   preload: boolean;
@@ -187,7 +190,7 @@ export const CUES: Record<CueId, CueSpec> = {
   focus: {
     category: "ui",
     src: f("ui/focus"),
-    volume: 0.22,
+    volume: 0 /* muted by choice */,
     preload: false,
     throttle: 140,
     voices: 1,
@@ -232,7 +235,7 @@ export const CUES: Record<CueId, CueSpec> = {
   "nav-hover": {
     category: "nav",
     src: f("navigation/hover"),
-    volume: 0.2,
+    volume: 0.31,
     preload: true,
     throttle: 75,
     voices: 2,
@@ -276,7 +279,7 @@ export const CUES: Record<CueId, CueSpec> = {
   transition: {
     category: "nav",
     src: f("navigation/transition"),
-    volume: 0.26,
+    volume: 0 /* muted by choice */,
     preload: false,
     throttle: 500,
     voices: 1,
@@ -288,7 +291,7 @@ export const CUES: Record<CueId, CueSpec> = {
   scroll: {
     category: "scroll",
     src: f("scroll/tick"),
-    volume: 0.3,
+    volume: 0 /* muted by choice */,
     preload: true,
     throttle: 150,
     voices: 2,
@@ -298,7 +301,7 @@ export const CUES: Record<CueId, CueSpec> = {
   section: {
     category: "scroll",
     src: f("scroll/section"),
-    volume: 0.26,
+    volume: 0 /* muted by choice */,
     preload: false,
     throttle: 1400,
     voices: 1,
@@ -357,14 +360,11 @@ export const CUES: Record<CueId, CueSpec> = {
     priority: "high",
   },
 
-  /* --- the bed: only ever loaded if someone turns it on ----------------- */
+  /* --- the bed: synthesised live (lib/audio/bed.ts), so there is no file */
   ambient: {
     category: "ambient",
-    // Not shipped: a usable sea bed is minutes long and has no business in a
-    // repo. Drop an mp3 here and the bed turns on; until then the switch is
-    // honest about there being nothing to play.
-    src: ["/audio/ambient/sea.mp3"],
-    volume: 0.3,
+    src: [],
+    volume: 1,
     preload: false,
     loop: true,
     fade: { in: 3.5, out: 2 },
@@ -398,5 +398,5 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   scroll: "Scroll",
   three: "The beam",
   notify: "Answers",
-  ambient: "Sea",
+  ambient: "Background",
 };

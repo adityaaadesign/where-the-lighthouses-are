@@ -6,6 +6,7 @@ import {
   type Category,
   type CueId,
 } from "@/lib/audio/cues";
+import { BED_DEFAULT, BedPlayer, type Bed } from "@/lib/audio/bed";
 
 /**
  * The audio manager.
@@ -48,11 +49,13 @@ const STORE = "coastlight.audio.v2";
  */
 const MAX_VOICES = 8;
 
+/** The mix as chosen in the sound lab. The beam is silent unless asked for. */
+const DEFAULT_MASTER = 1;
 const DEFAULT_LEVELS: Record<Category, number> = {
   ui: 1,
   nav: 1,
-  scroll: 0.85,
-  three: 1,
+  scroll: 1,
+  three: 0,
   notify: 1,
   ambient: 0.8,
 };
@@ -60,9 +63,10 @@ const DEFAULT_LEVELS: Record<Category, number> = {
 let state: State = {
   enabled: false,
   armed: false,
-  master: 0.7,
+  master: DEFAULT_MASTER,
   levels: { ...DEFAULT_LEVELS },
-  ambient: false,
+  // The background plays whenever sound is on, unless someone turns it off.
+  ambient: true,
 };
 
 const howls = new Map<CueId, Howl>();
@@ -136,7 +140,7 @@ export function restore() {
       enabled: Boolean(saved.enabled),
       master: typeof saved.master === "number" ? saved.master : state.master,
       levels: { ...DEFAULT_LEVELS, ...(saved.levels ?? {}) },
-      ambient: Boolean(saved.ambient),
+      ambient: saved.ambient === undefined ? state.ambient : Boolean(saved.ambient),
     });
   } catch {
     /* ignore a corrupt entry */
@@ -165,6 +169,8 @@ export function arm() {
 
 function load(id: CueId): Howl | null {
   if (missing.has(id)) return null;
+  // Muted cues cost nothing: no fetch, no decode.
+  if ((volOverride.get(id) ?? CUES[id].volume) <= 0 || CUES[id].src.length === 0) return null;
   const existing = howls.get(id);
   if (existing) return existing;
 
@@ -262,7 +268,7 @@ function claim(id: CueId, force: boolean): boolean {
   // A sound nobody asked for is a sound someone who asked for calm does not get.
   if (spec.unattended && prefersQuiet()) return false;
   if (state.levels[spec.category] <= 0) return false;
-  if (volOverride.get(id) === 0) return false;
+  if ((volOverride.get(id) ?? spec.volume) <= 0) return false;
 
   const now = performance.now();
   const gap = spec.throttle ?? 0;
@@ -376,35 +382,44 @@ export function emitMoving(
  * The bed
  * ---------------------------------------------------------------------- */
 
+/**
+ * The bed is synthesised live (lib/audio/bed.ts) through Howler's own context
+ * and master, so the master volume and the on/off switch govern it exactly as
+ * they govern every cue.
+ */
+let bedPlayer: BedPlayer | null = null;
+let bedParams: Bed = BED_DEFAULT;
+
 function ambientTarget() {
-  return CUES.ambient.volume * state.levels.ambient;
+  return state.levels.ambient;
 }
 
 /** Keep a playing bed in step with the mixer, without stepping its volume. */
 function applyAmbientLevel() {
-  const bed = howls.get("ambient");
-  if (!bed?.playing()) return;
-  bed.fade(bed.volume(), ambientTarget(), 220);
+  bedPlayer?.setGain(ambientTarget());
+}
+
+function stopBed() {
+  bedPlayer?.stop(CUES.ambient.fade?.out ?? 1.5);
+  bedPlayer = null;
 }
 
 export function setAmbient(on: boolean) {
   commit({ ambient: on });
-  if (!audible() || prefersQuiet()) return;
+  if (!on) return stopBed();
+  if (!audible() || prefersQuiet() || bedPlayer) return;
+  // Howler.volume() is what makes Howler build its AudioContext.
+  Howler.volume(Howler.volume());
+  const ctx = Howler.ctx;
+  if (!ctx) return;
+  void ctx.resume();
+  bedPlayer = new BedPlayer(ctx, Howler.masterGain, bedParams, ambientTarget());
+}
 
-  const spec = CUES.ambient;
-  const bed = load("ambient");
-  if (!bed) return; // no bed file; the site is simply quiet between cues
-
-  if (on) {
-    if (!bed.playing()) {
-      const sid = bed.play();
-      bed.volume(0, sid);
-      bed.fade(0, ambientTarget(), (spec.fade?.in ?? 2) * 1000, sid);
-    }
-  } else if (bed.playing()) {
-    bed.fade(bed.volume(), 0, (spec.fade?.out ?? 1.5) * 1000);
-    bed.once("fade", () => bed.stop());
-  }
+/** Retune the bed while it plays. For the development sound lab. */
+export function tuneBed(bed: Bed) {
+  bedParams = bed;
+  bedPlayer?.update(bed);
 }
 
 /**
@@ -412,13 +427,10 @@ export function setAmbient(on: boolean) {
  * page arrives on a crossfade instead of on a cut.
  */
 export function duck(ms = 900) {
-  const bed = howls.get("ambient");
-  if (!bed?.playing()) return;
-  const full = ambientTarget();
-  bed.fade(bed.volume(), full * 0.25, 300);
-  window.setTimeout(() => {
-    if (bed.playing()) bed.fade(bed.volume(), full, ms);
-  }, 340);
+  if (!bedPlayer) return;
+  const player = bedPlayer;
+  player.setGain(ambientTarget() * 0.25);
+  window.setTimeout(() => player.setGain(ambientTarget()), 340 + ms / 4);
 }
 
 /* -------------------------------------------------------------------------
@@ -436,14 +448,8 @@ export function setEnabled(on: boolean) {
   } else {
     // Stop everything that is in flight, gently. Turning sound off has to be
     // instant in intent and smooth in fact.
-    const bed = howls.get("ambient");
-    if (bed?.playing()) {
-      bed.fade(bed.volume(), 0, 500);
-      bed.once("fade", () => bed.stop());
-    }
-    for (const [id, howl] of howls) {
-      if (id !== "ambient") howl.stop();
-    }
+    stopBed();
+    for (const howl of howls.values()) howl.stop();
   }
 }
 
@@ -462,7 +468,7 @@ export function setLevel(category: Category, v: number) {
 }
 
 export function resetMix() {
-  commit({ master: 0.7, levels: { ...DEFAULT_LEVELS } });
+  commit({ master: DEFAULT_MASTER, levels: { ...DEFAULT_LEVELS } });
 }
 
 /** Cues with no file behind them. The mixer greys these out rather than lying. */

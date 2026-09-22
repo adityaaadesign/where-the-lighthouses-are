@@ -394,7 +394,7 @@ export const RECIPES: Record<string, Recipe> = {
     params: {
       note: hz(658, "Note", 100, 3000),
       dur: time(0.55, "Length", 0.08, 2),
-      peak: peak(0.15),
+      peak: peak(0.205),
     },
     make: (p) => bell(p.note, p.dur, p.peak),
   },
@@ -403,13 +403,13 @@ export const RECIPES: Record<string, Recipe> = {
     family: "movement",
     about: "Expand: a band pass and a pitch travelling up together.",
     params: {
-      from: filt(520, "Air from", 80, 6000),
-      to: filt(2100, "Air to", 80, 6000),
+      from: filt(80, "Air from", 80, 6000),
+      to: filt(80, "Air to", 80, 6000),
       q: q(2.4),
       tone0: hz(330, "Tone from", 60, 2000),
       tone1: hz(495, "Tone to", 60, 2000),
       toneGain: amt(0.5, "Tone amount"),
-      dur: time(0.34, "Length", 0.08, 1.5),
+      dur: time(0.45, "Length", 0.08, 1.5),
       peak: peak(0.13),
     },
     make: (p) => {
@@ -428,13 +428,13 @@ export const RECIPES: Record<string, Recipe> = {
     family: "movement",
     about: "Collapse: the same movement, reversed and a little shorter.",
     params: {
-      from: filt(2100, "Air from", 80, 6000),
-      to: filt(520, "Air to", 80, 6000),
+      from: filt(80, "Air from", 80, 6000),
+      to: filt(80, "Air to", 80, 6000),
       q: q(2.4),
       tone0: hz(495, "Tone from", 60, 2000),
       tone1: hz(330, "Tone to", 60, 2000),
       toneGain: amt(0.5, "Tone amount"),
-      dur: time(0.3, "Length", 0.08, 1.5),
+      dur: time(0.415, "Length", 0.08, 1.5),
       peak: peak(0.12),
     },
     make: (p) => {
@@ -481,8 +481,8 @@ export const RECIPES: Record<string, Recipe> = {
     family: "movement",
     about: "Open: air and pitch moving up. Something arrived.",
     params: {
-      from: filt(300, "Air from", 80, 6000),
-      to: filt(1500, "Air to", 80, 6000),
+      from: filt(80, "Air from", 80, 6000),
+      to: filt(80, "Air to", 80, 6000),
       cutoff: filt(3200, "Top filter", 300, 8000),
       tone0: hz(196, "Tone from", 40, 2000),
       tone1: hz(294, "Tone to", 40, 2000),
@@ -505,8 +505,8 @@ export const RECIPES: Record<string, Recipe> = {
     family: "movement",
     about: "Close: down a fifth, and shorter. Endings are quicker than beginnings.",
     params: {
-      from: filt(1500, "Air from", 80, 6000),
-      to: filt(300, "Air to", 80, 6000),
+      from: filt(80, "Air from", 80, 6000),
+      to: filt(80, "Air to", 80, 6000),
       cutoff: filt(3200, "Top filter", 300, 8000),
       tone0: hz(294, "Tone from", 40, 2000),
       tone1: hz(196, "Tone to", 40, 2000),
@@ -534,11 +534,11 @@ export const RECIPES: Record<string, Recipe> = {
     family: "bell",
     about: "External: two notes up and a breath of air.",
     params: {
-      note1: hz(523, "First note", 100, 3000),
-      note2: hz(784, "Second note", 100, 3000),
-      gap: time(0.085, "Gap", 0, 0.4),
-      air: filt(1800, "Air filter", 200, 6000),
-      airGain: amt(0.28, "Air amount"),
+      note1: hz(920, "First note", 100, 3000),
+      note2: hz(1120, "Second note", 100, 3000),
+      gap: time(0, "Gap", 0, 0.4),
+      air: filt(1450, "Air filter", 200, 6000),
+      airGain: amt(0, "Air amount"),
       peak: peak(0.14),
     },
     make: (p) => {
@@ -583,7 +583,7 @@ export const RECIPES: Record<string, Recipe> = {
    * fast the page is moving, so a flick is brighter than a nudge — and a slow
    * read never reaches the speed at which it plays at all.
    */
-  "scroll/tick": tickRecipe("Scroll: fourteen milliseconds of pitched air, brighter the faster you move.", 5200, 6, 0.014, 0.005, 0.035),
+  "scroll/tick": tickRecipe("Scroll: a high, ringing tick, brighter the faster you move. Muted by default.", 7140, 15.5, 0.239, 0.115, 0.46),
 
   "scroll/section": {
     family: "air",
@@ -654,9 +654,9 @@ export const RECIPES: Record<string, Recipe> = {
     family: "bell",
     about: "Right: a fifth, arriving in two stages. Pleasant, and over quickly.",
     params: {
-      note1: hz(659, "First note", 100, 3000),
-      note2: hz(988, "Second note", 100, 3000),
-      gap: time(0.09, "Gap", 0, 0.4),
+      note1: hz(850, "First note", 100, 3000),
+      note2: hz(1460, "Second note", 100, 3000),
+      gap: time(0.033, "Gap", 0, 0.4),
       peak: peak(0.15),
     },
     make: (p) => {
@@ -683,7 +683,7 @@ export const RECIPES: Record<string, Recipe> = {
       note2: hz(110, "Lower note", 40, 1000),
       cutoff: filt(700, "Filter", 100, 4000),
       dur: time(0.46, "Length", 0.1, 1.5),
-      peak: peak(0.13),
+      peak: peak(0.225),
     },
     make: (p) => {
       const n = seconds(p.dur);
@@ -702,12 +702,55 @@ export const RECIPES: Record<string, Recipe> = {
 };
 
 /* -------------------------------------------------------------------------
+ * Borrowed recipes
+ *
+ * Some cues sound best as another cue's recipe with different numbers — a
+ * hover that is a small bell rather than a tick. Each is a copy of its source
+ * with new defaults, so tuning it never retunes the original.
+ * ---------------------------------------------------------------------- */
+
+function variant(base: Recipe, about: string, over: Record<string, number>): Recipe {
+  const params: Record<string, Param> = {};
+  for (const [k, p] of Object.entries(base.params)) {
+    params[k] = k in over ? { ...p, v: over[k] } : p;
+  }
+  return { ...base, about, params };
+}
+
+RECIPES["ui/hover"] = variant(
+  RECIPES["ui/copy"],
+  "Hover: a soft tap under a bright little bell.",
+  { freq: 1250, bellGain: 1.5, body: 30, note: 1500 }
+);
+RECIPES["ui/focus"] = variant(
+  RECIPES["navigation/hover"],
+  "Focus: a link-hover tick. Muted by default.",
+  {}
+);
+RECIPES["navigation/hover"] = variant(
+  RECIPES["ui/select"],
+  "A link, hovered: a short bell, a little higher than select.",
+  { note: 770, dur: 0.34, peak: 0.15 }
+);
+RECIPES["navigation/click"] = variant(
+  RECIPES["ui/select"],
+  "A link, taken: the select bell.",
+  { peak: 0.15 }
+);
+
+/* -------------------------------------------------------------------------
  * Voice: the controls that move the whole language at once
+ *
+ * What ships is lower, brighter, longer and louder than the recipes as
+ * written. Chosen by ear in the sound lab; every recipe is rendered through it.
  * ---------------------------------------------------------------------- */
 
 export type Voice = { pitch: number; bright: number; length: number; level: number };
 
-export const VOICE: Voice = { pitch: 1, bright: 1, length: 1, level: 1 };
+export const VOICE: Voice = { pitch: 0.75, bright: 1.37, length: 2.03, level: 1.31 };
+
+/** Parameters as written, with nothing applied. */
+export const FLAT: Voice = { pitch: 1, bright: 1, length: 1, level: 1 };
 
 /** The value each parameter actually renders at, after the voice is applied. */
 export function resolve(

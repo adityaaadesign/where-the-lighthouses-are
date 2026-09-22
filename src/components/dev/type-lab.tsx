@@ -28,7 +28,7 @@ import {
  *
  * Candidate faces load from the Google Fonts and Fontshare CDNs on first use.
  * That is fine for an audition and is not how the winner ships: whichever face
- * is chosen gets downloaded and self-hosted next to Cabinet Grotesk and Switzer.
+ * is chosen gets self-hosted alongside the faces that already ship.
  */
 
 /* ---- the faces --------------------------------------------------------- */
@@ -71,27 +71,28 @@ const face = (
 
 const FACES: Face[] = [
   // What ships. Stacks are read from the page's own tokens at start-up.
-  face("cabinet", "Cabinet Grotesk", "Current", 100, 900, false),
-  face("switzer", "Switzer", "Current", 100, 900, true),
-  face("plexmono", "IBM Plex Mono", "Current", 300, 500, false),
+  face("bricolage", "Bricolage Grotesque", "Current", 200, 800, false),
+  face("clash", "Clash Display", "Current", 500, 500, false),
+  face("jakarta", "Plus Jakarta Sans", "Current", 300, 300, true),
+  face("gambetta", "Gambetta", "Current", 400, 400, true),
+  face("archivo", "Archivo", "Current", 100, 900, true),
+  face("inter", "Inter", "Current", 100, 900, false),
+  face("cabinet", "Cabinet Grotesk", "Display", 100, 900, false, F("cabinet-grotesk", false)),
+  face("switzer", "Switzer", "Sans", 100, 900, true, F("switzer")),
+  face("plexmono", "IBM Plex Mono", "Mono", 100, 700, true, G("IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,300;1,400")),
 
-  face("clash", "Clash Display", "Display", 200, 700, false, F("clash-display", false)),
-  face("bricolage", "Bricolage Grotesque", "Display", 200, 800, false, G("Bricolage+Grotesque:opsz,wght@12..96,200..800")),
   face("bigshoulders", "Big Shoulders Display", "Display", 100, 900, false, GV("Big Shoulders Display", 100, 900, false)),
   face("anton", "Anton", "Display", 400, 400, false, G("Anton")),
   face("syne", "Syne", "Display", 400, 800, false, GV("Syne", 400, 800, false)),
   face("unbounded", "Unbounded", "Display", 200, 900, false, GV("Unbounded", 200, 900, false)),
   face("spacegro", "Space Grotesk", "Display", 300, 700, false, GV("Space Grotesk", 300, 700, false)),
-  face("archivo", "Archivo", "Display", 100, 900, true, GV("Archivo", 100, 900)),
 
   face("generalsans", "General Sans", "Sans", 200, 700, true, F("general-sans")),
   face("satoshi", "Satoshi", "Sans", 300, 900, true, F("satoshi")),
-  face("inter", "Inter", "Sans", 100, 900, true, GV("Inter", 100, 900)),
   face("manrope", "Manrope", "Sans", 200, 800, false, GV("Manrope", 200, 800, false)),
   face("dmsans", "DM Sans", "Sans", 100, 900, true, GV("DM Sans", 100, 900)),
   face("instrumentsans", "Instrument Sans", "Sans", 400, 700, true, GV("Instrument Sans", 400, 700)),
   face("plexsans", "IBM Plex Sans", "Sans", 100, 700, true, GV("IBM Plex Sans", 100, 700)),
-  face("jakarta", "Plus Jakarta Sans", "Sans", 200, 800, true, GV("Plus Jakarta Sans", 200, 800)),
   face("geist", "Geist", "Sans", 100, 900, false, GV("Geist", 100, 900, false)),
 
   face("fraunces", "Fraunces", "Serif", 100, 900, true, GV("Fraunces", 100, 900)),
@@ -100,7 +101,6 @@ const FACES: Face[] = [
   face("playfair", "Playfair Display", "Serif", 400, 900, true, GV("Playfair Display", 400, 900)),
   face("bodoni", "Bodoni Moda", "Serif", 400, 900, true, GV("Bodoni Moda", 400, 900)),
   face("instrumentserif", "Instrument Serif", "Serif", 400, 400, true, G("Instrument+Serif:ital@0;1")),
-  face("gambetta", "Gambetta", "Serif", 300, 700, true, F("gambetta")),
 
   face("jetbrains", "JetBrains Mono", "Mono", 100, 800, true, GV("JetBrains Mono", 100, 800)),
   face("dmmono", "DM Mono", "Mono", 300, 500, true, G("DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500")),
@@ -131,12 +131,12 @@ type Role = {
 };
 
 const ROLES: Role[] = [
-  { id: "headings", label: "Headings (h1–h3)", sel: "h1, h2, h3", token: "--font-display", follows: "Cabinet Grotesk (ships)", ships: { face: "cabinet", w: 700, t: -0.03, lh: 1.05 } },
-  { id: "wordmark", label: "Wordmark · “Coast”", sel: ".hero-coast", follows: "follow Headings", ships: { face: "cabinet", w: 800, t: -0.04, lh: 0.92 } },
-  { id: "light", label: "Wordmark · “light”", sel: ".hero-light", follows: "follow Body text", ships: { face: "switzer", w: 300, t: 0.01, lh: 0.92 } },
-  { id: "sub", label: "Hero line", sel: ".hero-sub", follows: "follow Body text", ships: { face: "switzer", w: 400, t: 0, lh: 1.25 } },
-  { id: "body", label: "Body text", sel: "p, li, dd, blockquote", token: "--font-sans", follows: "Switzer (ships)", ships: { face: "switzer", w: 400, t: 0, lh: 1.6 } },
-  { id: "mono", label: "Labels & figures (mono)", sel: ".font-mono, code, kbd", token: "--font-mono", follows: "IBM Plex Mono (ships)", ships: { face: "plexmono", w: 400, t: 0.12, lh: 1.4 } },
+  { id: "headings", label: "Headings (h1–h3)", sel: "h1, h2, h3", token: "--font-display", follows: "Bricolage Grotesque (ships)", ships: { face: "bricolage", w: 350, t: -0.03, lh: 1.2 } },
+  { id: "wordmark", label: "Wordmark · “Coast”", sel: ".hero-coast", follows: "Clash Display (ships)", ships: { face: "clash", w: 500, t: -0.04, lh: 1.2 } },
+  { id: "light", label: "Wordmark · “light”", sel: ".hero-light", follows: "Plus Jakarta Sans (ships)", ships: { face: "jakarta", w: 300, t: -0.02, lh: 1.2 } },
+  { id: "sub", label: "Hero line", sel: ".hero-sub", follows: "Gambetta (ships)", ships: { face: "gambetta", w: 400, t: 0, lh: 1.25 } },
+  { id: "body", label: "Body text", sel: "p, li, dd, blockquote", token: "--font-sans", follows: "Archivo (ships)", ships: { face: "archivo", w: 400, t: 0, lh: 1.6 } },
+  { id: "mono", label: "Labels & figures (mono)", sel: ".font-mono, code, kbd", token: "--font-mono", follows: "Inter (ships)", ships: { face: "inter", w: 275, t: 0.105, lh: 1.4 } },
 ];
 
 type Style = "auto" | "normal" | "italic";
@@ -191,9 +191,12 @@ function readShipped(sheet: HTMLStyleElement | null) {
     const f = faceById(id);
     if (f && v) f.stack = v;
   };
-  set("cabinet", tok("--font-display"));
-  set("switzer", tok("--font-sans"));
-  set("plexmono", tok("--font-mono"));
+  set("bricolage", tok("--font-display"));
+  set("archivo", tok("--font-sans"));
+  set("inter", tok("--font-mono"));
+  set("clash", tok("--font-wordmark"));
+  set("jakarta", tok("--font-light"));
+  set("gambetta", tok("--font-sub"));
   if (sheet) sheet.disabled = false;
   shippedRead = true;
 }
@@ -272,16 +275,16 @@ function setRole(id: RoleId, patch: Partial<RoleSet>) {
   commit({ ...s, roles: { ...s.roles, [id]: { ...s.roles[id], ...patch } } });
 }
 
-/** One face for the whole site: headings and body take it, the rest follow. */
+/** One face for the whole site: every role but the mono labels takes it. */
 function everywhere(id: string, mono: boolean) {
   const s = store.get();
   const roles = { ...s.roles };
   const f = id === "" ? null : id;
   roles.headings = { ...roles.headings, face: f };
   roles.body = { ...roles.body, face: f };
-  roles.wordmark = { ...roles.wordmark, face: null };
-  roles.light = { ...roles.light, face: null };
-  roles.sub = { ...roles.sub, face: null };
+  roles.wordmark = { ...roles.wordmark, face: f };
+  roles.light = { ...roles.light, face: f };
+  roles.sub = { ...roles.sub, face: f };
   if (mono) roles.mono = { ...roles.mono, face: f };
   commit({ ...s, roles });
 }
@@ -389,7 +392,7 @@ export function TypeLab() {
 
       <Section title="Whole site">
         <Select label="One face everywhere" value="" onChange={(v) => everywhere(v, false)}>
-          <FaceOptions first="pick a face for headings + body" />
+          <FaceOptions first="pick one face for all text" />
         </Select>
         <div style={{ display: "flex", gap: 6 }}>
           <Btn onClick={() => everywhere("", false)}>Back to shipped faces</Btn>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
-import { IBM_Plex_Mono } from "next/font/google";
+import { Archivo, Bricolage_Grotesque, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
@@ -12,37 +12,57 @@ import { RouteSounds } from "@/components/audio/route-sounds";
 import "./globals.css";
 
 /**
- * Cabinet Grotesk and Switzer, both from the Indian Type Foundry.
+ * Six faces, each with one job, chosen by eye in the development type lab
+ * against the live page rather than from a list of names.
  *
- * A site about the Indian coast set in Indian type is an argument rather than a
- * decoration, which is more than could be said for what was here before:
- * Archivo and Instrument Serif are the faces every generated site arrives
- * wearing. Self-hosted as variable woff2 — 116 KB for all three — so nothing is
- * fetched from a third party and there is no flash of the wrong face.
+ *   display   Bricolage Grotesque  h1–h3, at 350
+ *   wordmark  Clash Display        "Coast", at 500
+ *   light     Plus Jakarta Sans    "light", 300 italic
+ *   sub       Gambetta             the hero line, 400 italic
+ *   sans      Archivo              everything you read
+ *   mono      Inter                labels and figures, at 275
  *
- * Cabinet Grotesk ships no italic. That is why the wordmark's second half is
- * Switzer: the roman-into-italic break is the shape of the mark, and keeping it
- * mattered more than setting both halves in one family.
+ * All self-hosted: the Google faces are downloaded at build time by next/font,
+ * and the two Fontshare faces (Indian Type Foundry) are committed as woff2 and
+ * cut to the single weight and style each is used at.
  */
-const display = localFont({
-  src: [{ path: "./fonts/cabinet-grotesk.woff2", weight: "100 900", style: "normal" }],
+const display = Bricolage_Grotesque({
   variable: "--font-display",
+  subsets: ["latin"],
   display: "swap",
 });
 
-const sans = localFont({
-  src: [
-    { path: "./fonts/switzer.woff2", weight: "100 900", style: "normal" },
-    { path: "./fonts/switzer-italic.woff2", weight: "100 900", style: "italic" },
-  ],
+const sans = Archivo({
   variable: "--font-sans",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
-const mono = IBM_Plex_Mono({
+const mono = Inter({
   variable: "--font-mono",
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
+  display: "swap",
+});
+
+const light = Plus_Jakarta_Sans({
+  variable: "--font-light",
+  subsets: ["latin"],
+  weight: "300",
+  style: "italic",
+  display: "swap",
+});
+
+const wordmark = localFont({
+  src: [{ path: "./fonts/clash-display-500.woff2", weight: "500", style: "normal" }],
+  variable: "--font-wordmark",
+  display: "swap",
+});
+
+const sub = localFont({
+  src: [{ path: "./fonts/gambetta-400-italic.woff2", weight: "400", style: "italic" }],
+  variable: "--font-sub",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -64,7 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`dark ${sans.variable} ${display.variable} ${mono.variable} h-full antialiased`}
+      className={`dark ${sans.variable} ${display.variable} ${mono.variable} ${light.variable} ${wordmark.variable} ${sub.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Ground />

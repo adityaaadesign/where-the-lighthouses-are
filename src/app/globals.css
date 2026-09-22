@@ -164,10 +164,9 @@
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
   }
-  /* Headings carry the display face, and carry it heavy. Weight is what
-     emphasis is made of here now — the italicised word inside an upright
-     headline was doing that job, and it is the single loudest tell that a
-     page was generated rather than designed. */
+  /* Headings carry the display face. Emphasis inside one comes from the lamp
+     colour, never from an italicised word — that is the single loudest tell
+     that a page was generated rather than designed. */
   h1,
   h2,
   h3 {
@@ -242,13 +241,68 @@
   color: var(--muted-foreground);
 }
 
-/**
- * The wordmark's first half. Unlayered so it beats the h1's own weight and
- * tracking utilities; the development type lab overrides it with !important.
- */
+/* ==========================================================================
+   TYPE ROLES
+   --------------------------------------------------------------------------
+   Set in the development type lab against the live page, then written down
+   here. Unlayered on purpose: unlayered CSS beats Tailwind's utility layer,
+   so a role's weight, tracking and leading hold wherever a component also
+   carries a weight or tracking class.
+
+   Sizes are scaled per role by redefining the type-scale tokens *on the
+   elements of that role* — a var() resolves on the element that uses it, so
+   a paragraph sized with var(--text-body) gets the body scale and a mono
+   label sized with the same token gets the mono one. The base values are
+   repeated as literals so the scales never compound through nesting.
+   ========================================================================== */
+
+/* Headings: Bricolage Grotesque, light, open leading, 0.95 of the scale. */
+h1,
+h2,
+h3 {
+  font-weight: 350;
+  line-height: 1.2;
+  --text-title: calc(clamp(1.5rem, 3.2vw, 2.25rem) * 0.95);
+  --text-display: calc(clamp(2rem, 5vw, 3.6rem) * 0.95);
+  --text-hero: calc(clamp(2.6rem, 8.5vw, 6.5rem) * 0.95);
+  --text-lead: calc(1.0625rem * 0.95);
+  --text-body: calc(0.9375rem * 0.95);
+}
+
+/* Reading text: Archivo, at 0.92 of the scale. */
+:is(p, li, dd, blockquote) {
+  --text-lead: calc(1.0625rem * 0.92);
+  --text-body: calc(0.9375rem * 0.92);
+  --text-fine: calc(0.8125rem * 0.92);
+  --text-meta: calc(0.625rem * 0.92);
+}
+
+/* Labels and figures: Inter, hairline-light, spaced, at 0.81 of the scale. */
+.font-mono {
+  font-weight: 275;
+  letter-spacing: 0.105em;
+  line-height: 1.4;
+  --text-body: calc(0.9375rem * 0.81);
+  --text-fine: calc(0.8125rem * 0.81);
+  --text-meta: calc(0.625rem * 0.81);
+}
+
+/* The wordmark: Clash Display, then Plus Jakarta Sans in italic. */
 .hero-coast {
-  font-weight: 800;
+  font-family: var(--font-wordmark);
+  font-weight: 500;
   letter-spacing: -0.04em;
+}
+.hero-light {
+  font-family: var(--font-light);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+/* The hero line: Gambetta italic. */
+.hero-sub {
+  font-family: var(--font-sub);
+  font-weight: 400;
 }
 
 /** The lamp, as type. Reserved for one word per screen. */

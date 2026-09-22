@@ -235,7 +235,7 @@ export function CoastMap({
                         y={y + 11.5}
                         textAnchor="middle"
                         className="font-mono"
-                        fontSize={10.5}
+                        fontSize={8.5}
                         fill={on ? "var(--lamp)" : "rgba(230,238,245,.95)"}
                         style={{ letterSpacing: "0.04em" }}
                       >
@@ -334,8 +334,7 @@ export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h3
-            className="font-extralight"
-            style={{ fontSize: "clamp(28px,3vw,40px)", lineHeight: 1, letterSpacing: "-0.03em" }}
+            style={{ fontSize: "clamp(26.6px,2.85vw,38px)", letterSpacing: "-0.03em" }}
           >
             {l.name}
           </h3>
@@ -363,18 +362,18 @@ export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
       {/* The figures, said out loud instead of tabulated. */}
       <p className="text-center text-[length:var(--text-body)] leading-relaxed text-foreground/85">
         Its lamp stands{" "}
-        <span className="font-mono" style={{ color: tint }}>
+        <span className="font-mono text-[0.81em]" style={{ color: tint }}>
           {l.focalHeight} m
         </span>{" "}
         above the water and can be seen{" "}
-        <span className="font-mono" style={{ color: tint }}>
+        <span className="font-mono text-[0.81em]" style={{ color: tint }}>
           {nmToKm(l.range)} km
         </span>{" "}
         out to sea.
       </p>
 
       <blockquote className="mt-5 border-l-2 border-lamp/45 pl-4">
-        <p className="text-foreground/90 italic" style={{ fontSize: "clamp(16px,1.4vw,19px)", lineHeight: 1.5 }}>
+        <p className="text-foreground/90 italic" style={{ fontSize: "clamp(14.7px,1.29vw,17.5px)", lineHeight: 1.5 }}>
           {l.note}
         </p>
       </blockquote>

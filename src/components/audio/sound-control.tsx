@@ -44,7 +44,7 @@ function Fader({
         dim && "opacity-45"
       )}
     >
-      <span className="font-mono text-[9px] tracking-[0.14em] whitespace-nowrap text-muted-foreground uppercase">
+      <span className="font-mono text-[7.3px] tracking-[0.14em] whitespace-nowrap text-muted-foreground uppercase">
         {label}
       </span>
       <input
@@ -57,7 +57,7 @@ function Fader({
         className="lh-range"
         aria-label={label}
       />
-      <span className="text-right font-mono text-[9px] text-lamp tabular-nums">
+      <span className="text-right font-mono text-[7.3px] text-lamp tabular-nums">
         {Math.round(value * 100)}
       </span>
     </label>
@@ -87,10 +87,8 @@ export function SoundControl({ className }: { className?: string }) {
     setLevel,
     setAmbient,
     resetMix,
-    unavailable,
   } = useAudio();
   const [open, setOpen] = useState(false);
-  const [noBed, setNoBed] = useState(false);
 
   return (
     <div
@@ -106,7 +104,7 @@ export function SoundControl({ className }: { className?: string }) {
         aria-pressed={enabled}
         aria-label={enabled ? "Turn sound off" : "Turn sound on"}
         className={cn(
-          "glass pill flex items-center gap-2.5 px-3 py-2 font-mono text-[10px] tracking-[0.2em] uppercase transition-colors sm:px-3.5",
+          "glass pill flex items-center gap-2.5 px-3 py-2 font-mono text-[8.1px] tracking-[0.2em] uppercase transition-colors sm:px-3.5",
           enabled ? "text-lamp" : "text-muted-foreground hover:text-foreground"
         )}
       >
@@ -123,13 +121,13 @@ export function SoundControl({ className }: { className?: string }) {
       {enabled && open && (
         <div className="glass absolute bottom-[calc(100%+10px)] left-0 w-60 rounded-xl p-3.5">
           <div className="mb-2.5 flex items-center justify-between gap-3">
-            <span className="font-mono text-[9px] tracking-[0.18em] text-muted-foreground uppercase">
+            <span className="font-mono text-[7.3px] tracking-[0.18em] text-muted-foreground uppercase">
               Mix
             </span>
             <button
               type="button"
               onClick={resetMix}
-              className="font-mono text-[9px] tracking-[0.14em] text-muted-foreground uppercase transition-colors hover:text-foreground"
+              className="font-mono text-[7.3px] tracking-[0.14em] text-muted-foreground uppercase transition-colors hover:text-foreground"
             >
               Reset
             </button>
@@ -157,23 +155,13 @@ export function SoundControl({ className }: { className?: string }) {
               quiet && "opacity-45"
             )}
           >
-            <span>Sea, underneath</span>
+            <span>Background</span>
             <input
               type="checkbox"
               className="peer sr-only"
               checked={ambient}
               disabled={quiet}
-              onChange={(e) => {
-                setAmbient(e.target.checked);
-                // The bed is the one cue with no file committed. If the load
-                // fails, say so rather than leaving a switch that looks on.
-                if (e.target.checked) {
-                  window.setTimeout(
-                    () => setNoBed(unavailable().includes("ambient")),
-                    900
-                  );
-                }
-              }}
+              onChange={(e) => setAmbient(e.target.checked)}
             />
             <span className="relative h-[20px] w-[36px] shrink-0 rounded-full border border-border bg-ink-700 transition-colors peer-checked:border-lamp/50 peer-checked:bg-lamp/25 after:absolute after:top-[2px] after:left-[2px] after:h-[14px] after:w-[14px] after:rounded-full after:bg-muted-foreground after:transition-transform peer-checked:after:translate-x-[16px] peer-checked:after:bg-lamp" />
           </label>
@@ -184,20 +172,14 @@ export function SoundControl({ className }: { className?: string }) {
                 label={CATEGORY_LABEL.ambient}
                 value={levels.ambient}
                 onChange={(v) => setLevel("ambient", v)}
-                dim={noBed}
               />
             </div>
           )}
 
-          {noBed && (
-            <p className="mt-2 text-[length:var(--text-meta)] leading-relaxed text-muted-foreground/70">
-              No sea recording installed — see public/audio/README.
-            </p>
-          )}
 
           {quiet && (
             <p className="mt-3 text-[length:var(--text-meta)] leading-relaxed text-muted-foreground/70">
-              You have asked for reduced motion, so the scroll and the sea stay
+              You have asked for reduced motion, so the scroll and the background stay
               off. Everything that answers a press still sounds.
             </p>
           )}

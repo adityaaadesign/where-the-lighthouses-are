@@ -169,7 +169,7 @@ export function ReadingProgress({
       </div>
 
       {estimate ? (
-        <div className="grid shrink-0 justify-items-end font-mono text-[10.5px] tabular-nums">
+        <div className="grid shrink-0 justify-items-end font-mono text-[8.5px] tabular-nums">
           <span
             aria-hidden
             className="invisible col-start-1 row-start-1 flex items-center gap-1 whitespace-nowrap"

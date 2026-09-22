@@ -129,18 +129,17 @@ export function CoastlightHero() {
         </p>
 
         <h1
-          className="hero-word pointer-events-auto mt-5 font-extrabold"
+          className="hero-word pointer-events-auto mt-5"
           style={{
-            fontSize: "clamp(3.4rem, 11vw, 9rem)",
-            lineHeight: 0.92,
+            fontSize: "clamp(3.23rem, 10.45vw, 8.55rem)",
             letterSpacing: "-0.04em",
           }}
         >
           <span className="hero-coast inline-block">Coast</span>
-          {/* The serif italic needs air after the sans, or the two faces touch. */}
+          {/* The italic needs air after the roman, or the two faces touch. */}
           <em
-            className="hero-light beacon-glow inline-block font-sans font-light italic"
-            style={{ marginLeft: "0.12em", letterSpacing: "0.01em" }}
+            className="hero-light beacon-glow inline-block italic"
+            style={{ marginLeft: "0.12em" }}
           >
             light
           </em>
@@ -148,7 +147,7 @@ export function CoastlightHero() {
 
         <p
           className="hero-sub pointer-events-auto mt-6 text-foreground/90 italic"
-          style={{ fontSize: "clamp(1.15rem, 2.2vw, 1.9rem)", maxWidth: "22ch" }}
+          style={{ fontSize: "clamp(1.104rem, 2.112vw, 1.824rem)", maxWidth: "22ch" }}
         >
           Ever wondered where India&rsquo;s lighthouses are?
         </p>

@@ -1,6 +1,5 @@
 "use client";
 
-import { Howl, Howler } from "howler";
 import { useEffect, useSyncExternalStore } from "react";
 import {
   Btn,
@@ -12,18 +11,20 @@ import {
   Select,
   createStore,
 } from "@/components/dev/lab-ui";
-import { BED_DEFAULT, BED_PRESETS, BedPlayer, type Bed, type Chord } from "@/lib/audio/bed";
+import { BED_DEFAULT, BED_PRESETS, RHYTHMS, type Bed, type Chord } from "@/lib/audio/bed";
 import { CATEGORIES, CATEGORY_LABEL, CUES, type Category, type CueId } from "@/lib/audio/cues";
 import {
   emit,
   getState,
+  setAmbient,
   setEnabled,
   setLevel,
   setMaster,
   subscribe as subscribeEngine,
+  tuneBed,
   tuneCue,
 } from "@/lib/audio/engine";
-import { RECIPES, VOICE, render, wav, type Voice } from "@/lib/audio/recipes";
+import { FLAT, RECIPES, VOICE, render, wav, type Voice } from "@/lib/audio/recipes";
 
 /**
  * The sound lab. Development only.
@@ -43,7 +44,8 @@ import { RECIPES, VOICE, render, wav, type Voice } from "@/lib/audio/recipes";
 /* ---- palettes ---------------------------------------------------------- */
 
 const PALETTES: Array<{ id: string; label: string; about: string; voice: Voice }> = [
-  { id: "lamp", label: "Lamp room (ships)", about: "What the site has now.", voice: VOICE },
+  { id: "ships", label: "What ships (your mix)", about: "Lower, brighter, longer and louder than the recipes as written.", voice: VOICE },
+  { id: "lamp", label: "Lamp room (the original)", about: "The recipes exactly as written.", voice: FLAT },
   { id: "glass", label: "Glass", about: "Higher, brighter, shorter. Crisp and small.", voice: { pitch: 1.6, bright: 1.5, length: 0.8, level: 1 } },
   { id: "pin", label: "Pin-drop", about: "Tiny and quiet. Barely there.", voice: { pitch: 1.25, bright: 1.2, length: 0.6, level: 0.65 } },
   { id: "wood", label: "Driftwood", about: "Lower and duller. Knocks rather than clicks.", voice: { pitch: 0.65, bright: 0.55, length: 1.1, level: 1 } },
@@ -66,19 +68,17 @@ type SoundState = {
   cues: Partial<Record<CueId, CuePick>>;
   open: CueId;
   autoplay: boolean;
-  bedOn: boolean;
   bedPreset: string;
   bed: Bed;
 };
 
 const fresh = (): SoundState => ({
-  palette: "lamp",
+  palette: "ships",
   voice: { ...VOICE },
   cues: {},
   open: "hover",
   autoplay: true,
-  bedOn: false,
-  bedPreset: "night-sea",
+  bedPreset: "ships",
   bed: { ...BED_DEFAULT },
 });
 
@@ -91,7 +91,6 @@ const store = createStore<SoundState>("coastlight.lab.sound", fresh, (saved) => 
     voice: { ...base.voice, ...(s.voice ?? {}) },
     bed: { ...base.bed, ...(s.bed ?? {}) },
     cues: s.cues ?? {},
-    bedOn: false, // never start making noise on a reload
   };
 });
 
@@ -104,7 +103,7 @@ const ownRecipe = (id: CueId) => CUES[id].src[0].replace(/^\/audio\//, "").repla
 const urls = new Map<CueId, string>();
 
 const isDefaultVoice = (v: Voice) =>
-  v.pitch === 1 && v.bright === 1 && v.length === 1 && v.level === 1;
+  v.pitch === VOICE.pitch && v.bright === VOICE.bright && v.length === VOICE.length && v.level === VOICE.level;
 
 /** Render one cue as the lab currently describes it and hand it to the engine. */
 function apply(id: CueId, s: SoundState) {
@@ -142,7 +141,7 @@ function commit(next: SoundState, rerender: CueId[] | "all" | null) {
   store.set(next);
   if (rerender === "all") applyAll(next);
   else if (rerender) for (const id of rerender) apply(id, next);
-  player?.update(next.bed);
+  tuneBed(next.bed);
 }
 
 function patchCue(id: CueId, patch: Partial<CuePick>) {
@@ -157,27 +156,6 @@ function patchCue(id: CueId, patch: Partial<CuePick>) {
 function preview(id: CueId) {
   // A small delay lets a freshly rendered cue finish decoding before it plays.
   window.setTimeout(() => emit(id, { force: true }), 60);
-}
-
-/* ---- the bed ----------------------------------------------------------- */
-
-let player: BedPlayer | null = null;
-
-function startBed(bed: Bed) {
-  if (player) return;
-  // Howler builds its AudioContext lazily; a Howl that never loads is enough
-  // to make it exist, and routing through its master keeps the site's master
-  // volume and on/off switch in charge of the bed too.
-  if (!Howler.ctx) new Howl({ src: ["/audio/ui/hover.wav"], preload: false });
-  const ctx = Howler.ctx;
-  if (!ctx) return;
-  void ctx.resume();
-  player = new BedPlayer(ctx, Howler.masterGain, bed);
-}
-
-function stopBed() {
-  player?.stop();
-  player = null;
 }
 
 /* ---- export ------------------------------------------------------------ */
@@ -223,7 +201,6 @@ export function soundPicks() {
 }
 
 export function resetSound() {
-  stopBed();
   commit(fresh(), "all");
 }
 
@@ -241,6 +218,7 @@ export function SoundLab() {
   // React; this only hands it files.
   useEffect(() => {
     applyAll(store.get());
+    tuneBed(store.get().bed);
   }, []);
 
   const id = state.open;
@@ -437,14 +415,10 @@ export function SoundLab() {
       <Section title="Background">
         <Check
           label="Play the background"
-          checked={state.bedOn}
+          checked={engine.ambient && engine.enabled}
           onChange={(on) => {
-            const s = store.get();
-            if (on) {
-              if (!getState().enabled) setEnabled(true);
-              startBed(s.bed);
-            } else stopBed();
-            store.set({ ...s, bedOn: on });
+            if (on && !getState().enabled) setEnabled(true);
+            setAmbient(on);
           }}
         />
         <Select
@@ -479,6 +453,32 @@ export function SoundLab() {
         ).map(([k, label]) => (
           <Knob key={k} label={label} value={state.bed[k]} min={0} max={1} step={0.01} onChange={(v) => setBed({ [k]: v ?? 0 })} />
         ))}
+        <span style={{ display: "block", color: DIM, fontSize: 9, letterSpacing: ".14em", textTransform: "uppercase", margin: "8px 0 6px" }}>
+          Rhythm
+        </span>
+        <Select
+          label="Drone rhythm"
+          value={state.bed.rhythm}
+          onChange={(v) => {
+            const r = RHYTHMS.find((x) => x.id === v);
+            setBed(r ? { rhythm: v, tempo: r.tempo } : { rhythm: "none" });
+          }}
+        >
+          <option value="none">None — hold the chord still</option>
+          {RHYTHMS.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.label}
+            </option>
+          ))}
+        </Select>
+        <Note>{RHYTHMS.find((r) => r.id === state.bed.rhythm)?.about ?? "The drone holds one chord."}</Note>
+        {state.bed.rhythm !== "none" && (
+          <>
+            <Knob label="Tempo (bpm)" value={state.bed.tempo} min={30} max={180} step={1} onChange={(v) => setBed({ tempo: v ?? 84 })} />
+            <Knob label="Pulse on the beat" value={state.bed.pulse} min={0} max={1} step={0.01} onChange={(v) => setBed({ pulse: v ?? 0.6 })} />
+            <Knob label="Glide between roots (s)" value={state.bed.glide} min={0.01} max={2} step={0.01} onChange={(v) => setBed({ glide: v ?? 0.35 })} />
+          </>
+        )}
         <span style={{ display: "block", color: DIM, fontSize: 9, letterSpacing: ".14em", textTransform: "uppercase", margin: "8px 0 6px" }}>
           Character
         </span>

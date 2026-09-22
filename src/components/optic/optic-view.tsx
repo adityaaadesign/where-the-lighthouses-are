@@ -94,10 +94,9 @@ export function OpticView() {
           <Reveal className="mb-10" dir="up">
             <div>
               <h2
-                className="mt-2 font-bold"
+                className="mt-2"
                 style={{
-                  fontSize: "clamp(30px,4vw,48px)",
-                  lineHeight: 1.02,
+                  fontSize: "clamp(28.5px,3.8vw,45.6px)",
                   letterSpacing: "-0.03em",
                 }}
               >
@@ -135,18 +134,14 @@ export function OpticView() {
         <section id="decoder" className="scroll-mt-6 py-16">
           <div className="mb-8 text-center">
             <h2
-              className="mx-auto font-bold"
+              className="mx-auto"
               style={{
-                fontSize: "clamp(28px,3.6vw,46px)",
-                lineHeight: 1.05,
+                fontSize: "clamp(26.6px,3.42vw,43.7px)",
                 letterSpacing: "-0.03em",
                 maxWidth: "20ch",
               }}
             >
-              {/* Explicit: the heading is bold now, and Plex Mono is only
-                  loaded at 300/400/500 — inheriting 700 would have asked for a
-                  weight that does not exist, and synthesis is off. */}
-              <span className="font-mono font-normal" style={{ color: tint }}>
+              <span className="font-mono text-[0.81em]" style={{ color: tint }}>
                 {notation}
               </span>{" "}
               <span className="font-light text-muted-foreground">
@@ -174,12 +169,12 @@ export function OpticView() {
                 )}
               >
                 <span
-                  className="block font-mono font-light"
-                  style={{ fontSize: "clamp(26px,3.4vw,40px)", lineHeight: 1 }}
+                  className="block font-mono"
+                  style={{ fontSize: "clamp(21px,2.75vw,32.4px)" }}
                 >
                   {chip.text}
                 </span>
-                <span className="mt-2 block font-mono text-[10px] tracking-[0.18em] text-muted-foreground/80 uppercase">
+                <span className="mt-2 block font-mono text-[8.1px] tracking-[0.18em] text-muted-foreground/80 uppercase">
                   {chip.role}
                 </span>
               </button>
@@ -190,7 +185,7 @@ export function OpticView() {
             {open ? (
               <p
                 className="italic"
-                style={{ fontSize: "clamp(17px,1.7vw,23px)", lineHeight: 1.45 }}
+                style={{ fontSize: "clamp(15.6px,1.56vw,21.2px)", lineHeight: 1.45 }}
               >
                 <span className="not-italic" style={{ color: tint }}>
                   {TERMS[open].title}.
@@ -200,7 +195,7 @@ export function OpticView() {
             ) : (
               <p
                 className="text-foreground/85 italic"
-                style={{ fontSize: "clamp(17px,1.7vw,23px)", lineHeight: 1.45 }}
+                style={{ fontSize: "clamp(15.6px,1.56vw,21.2px)", lineHeight: 1.45 }}
               >
                 {describeCharacteristic(notation)}
               </p>

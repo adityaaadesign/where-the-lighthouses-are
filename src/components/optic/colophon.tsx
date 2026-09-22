@@ -47,8 +47,8 @@ export function Colophon() {
         {/* Larger than it was, but deliberately under the section headings
             above it — a colophon that shouts louder than the page is wrong. */}
         <h2
-          className="max-w-[16ch] font-extralight text-balance"
-          style={{ fontSize: "clamp(28px,3.4vw,42px)", lineHeight: 1.05, letterSpacing: "-0.03em" }}
+          className="max-w-[16ch] text-balance"
+          style={{ fontSize: "clamp(26.6px,3.23vw,39.9px)", letterSpacing: "-0.03em" }}
         >
           How this was made.
         </h2>
@@ -64,7 +64,7 @@ export function Colophon() {
         <div className="mt-14 grid gap-x-14 gap-y-10 md:grid-cols-2">
           {METHOD.map((m) => (
             <div key={m.heading}>
-              <h3 className="text-[length:var(--text-body)] font-medium tracking-tight text-foreground">
+              <h3 className="text-[length:var(--text-body)] tracking-tight text-foreground">
                 {m.heading}
               </h3>
               <p className="mt-2 max-w-[46ch] text-[length:var(--text-body)] leading-relaxed text-muted-foreground">
@@ -79,7 +79,7 @@ export function Colophon() {
         {/* ---- What to trust, and what not to -------------------------- */}
         <div className="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-2">
           <div>
-            <h3 className="text-[length:var(--text-body)] font-medium tracking-tight text-foreground">
+            <h3 className="text-[length:var(--text-body)] tracking-tight text-foreground">
               On the data
             </h3>
             <p className="mt-2 max-w-[46ch] text-[length:var(--text-body)] leading-relaxed text-muted-foreground">
@@ -93,7 +93,7 @@ export function Colophon() {
           </div>
 
           <div>
-            <h3 className="text-[length:var(--text-body)] font-medium tracking-tight text-foreground">
+            <h3 className="text-[length:var(--text-body)] tracking-tight text-foreground">
               On the boundary
             </h3>
             <p className="mt-2 max-w-[46ch] text-[length:var(--text-body)] leading-relaxed text-muted-foreground">
@@ -143,7 +143,7 @@ export function Colophon() {
           <div className="flex flex-col gap-2 font-mono text-[length:var(--text-fine)] tracking-[0.18em] text-muted-foreground/60 uppercase sm:flex-row sm:items-center sm:gap-7">
             <span>Coastlight · {LIGHTHOUSES.length} stations</span>
             {/* The faces are free, but the foundry should still be named. */}
-            <span>Cabinet Grotesk &amp; Switzer · Indian Type Foundry</span>
+            <span>Clash Display &amp; Gambetta · Indian Type Foundry</span>
             <UtcClock />
           </div>
         </div>
