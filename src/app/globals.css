@@ -242,6 +242,26 @@
   color: var(--muted-foreground);
 }
 
+/**
+ * The wordmark, and the development-only picker that auditions it.
+ *
+ * Unset, each variable falls back to what the site actually ships, so this
+ * changes nothing until the picker writes to it. Deliberately unlayered:
+ * Tailwind utilities live in a layer and unlayered CSS beats any layer, so the
+ * h1's font-extrabold cannot win against a weight being auditioned here.
+ */
+.hero-coast {
+  font-family: var(--wm-family, var(--font-display));
+  font-weight: var(--wm-weight, 800);
+  letter-spacing: var(--wm-track, -0.04em);
+}
+
+html[data-wm-scope="all"] h1,
+html[data-wm-scope="all"] h2,
+html[data-wm-scope="all"] h3 {
+  font-family: var(--wm-family, var(--font-display));
+}
+
 /** The lamp, as type. Reserved for one word per screen. */
 .beacon-glow {
   color: #fff8ea;

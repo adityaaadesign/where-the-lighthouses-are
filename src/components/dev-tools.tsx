@@ -1,6 +1,7 @@
 "use client";
 
 import { Agentation } from "agentation";
+import { TypePicker } from "@/components/dev/type-picker";
 
 /**
  * The annotation toolbar, behind its own module boundary.
@@ -13,5 +14,10 @@ import { Agentation } from "agentation";
  * prove the whole branch is unreachable and drop it.
  */
 export default function DevTools() {
-  return <Agentation />;
+  return (
+    <>
+      <Agentation />
+      <TypePicker />
+    </>
+  );
 }
