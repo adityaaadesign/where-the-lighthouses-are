@@ -53,3 +53,5 @@ next-env.d.ts
 .claude/skills/*
 !.claude/skills/agentation/
 !.claude/skills/agentation-self-driving/
+
+.vercel
