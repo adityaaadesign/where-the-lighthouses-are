@@ -1,0 +1,321 @@
+/**
+ * The bed: a live-synthesised background, built from Web Audio nodes rather
+ * than a recording.
+ *
+ * The site's one missing file was `sea.mp3` — a usable sea bed is minutes long
+ * and has no business in a repo. Synthesising it instead keeps the promise the
+ * colophon makes (every sound here is made, not downloaded) and costs a few
+ * kilobytes of code instead of megabytes of audio. It never repeats, because
+ * nothing in it is a loop of anything but white noise.
+ *
+ * Five layers, each with its own level, so a "type" of background is just a
+ * mix: the sea (low noise that swells), foam (brighter noise on the back of each
+ * swell), wind (a band of noise whose centre wanders), a drone (a slow detuned
+ * chord) and a horn (a distant foghorn every so often).
+ *
+ * Today only the development sound lab plays it. Whichever mix is chosen there
+ * becomes the default here, and the engine plays it in place of the file.
+ */
+
+export type Chord = "fifth" | "octaves" | "minor" | "major" | "sus";
+
+export type Bed = {
+  /** Overall level of the bed, 0–1. */
+  level: number;
+  sea: number;
+  foam: number;
+  wind: number;
+  drone: number;
+  horn: number;
+  /** Low-pass cutoff of the sea, in Hz. Everything else is set relative to it. */
+  bright: number;
+  /** Seconds from one swell to the next. */
+  swell: number;
+  /** How far each swell falls away, 0–1. */
+  depth: number;
+  /** Root of the drone and horn, in Hz. */
+  root: number;
+  chord: Chord;
+  /** Seconds between horns. */
+  hornEvery: number;
+};
+
+export const CHORDS: Record<Chord, number[]> = {
+  fifth: [1, 1.5, 2],
+  octaves: [0.5, 1, 2],
+  minor: [1, 1.2, 1.5],
+  major: [1, 1.25, 1.5],
+  sus: [1, 4 / 3, 1.5],
+};
+
+export const BED_DEFAULT: Bed = {
+  level: 0.5,
+  sea: 0.8,
+  foam: 0.35,
+  wind: 0.1,
+  drone: 0,
+  horn: 0,
+  bright: 700,
+  swell: 9,
+  depth: 0.7,
+  root: 73.4,
+  chord: "fifth",
+  hornEvery: 32,
+};
+
+export const BED_PRESETS: Array<{ id: string; label: string; about: string; bed: Partial<Bed> }> = [
+  {
+    id: "night-sea",
+    label: "Night sea",
+    about: "Slow swell and a little foam. Nothing tonal.",
+    bed: { ...BED_DEFAULT },
+  },
+  {
+    id: "harbour",
+    label: "Harbour, 3 a.m.",
+    about: "A calmer sea, a low chord, and a foghorn far off.",
+    bed: { sea: 0.6, foam: 0.2, wind: 0.05, drone: 0.18, horn: 0.55, bright: 600, swell: 11, depth: 0.6, root: 73.4, chord: "fifth", hornEvery: 28 },
+  },
+  {
+    id: "lantern",
+    label: "Lantern room",
+    about: "Inside the tower: a held chord and the wind outside the glass.",
+    bed: { sea: 0.15, foam: 0, wind: 0.3, drone: 0.6, horn: 0, bright: 900, swell: 12, depth: 0.4, root: 73.4, chord: "fifth" },
+  },
+  {
+    id: "monsoon",
+    label: "Monsoon",
+    about: "Wind first, a hard bright sea under it, short swells.",
+    bed: { sea: 0.5, foam: 0.5, wind: 0.8, drone: 0, horn: 0, bright: 1500, swell: 5, depth: 0.5 },
+  },
+  {
+    id: "deep",
+    label: "Deep water",
+    about: "Dark, slow and low. A minor chord under a muffled sea.",
+    bed: { sea: 0.5, foam: 0.05, wind: 0, drone: 0.45, horn: 0, bright: 380, swell: 15, depth: 0.75, root: 55, chord: "minor" },
+  },
+  {
+    id: "shimmer",
+    label: "Shimmer",
+    about: "Brighter and more musical: a major chord and fine spray.",
+    bed: { sea: 0.25, foam: 0.35, wind: 0.1, drone: 0.5, horn: 0, bright: 2200, swell: 8, depth: 0.5, root: 110, chord: "major" },
+  },
+];
+
+/* ---- the player -------------------------------------------------------- */
+
+type Voice = { oscs: OscillatorNode[] };
+
+export class BedPlayer {
+  private ctx: AudioContext;
+  private out: GainNode;
+  private nodes: AudioNode[] = [];
+  private sources: AudioScheduledSourceNode[] = [];
+  private bed: Bed;
+  private hornTimer = 0;
+
+  private seaFilter!: BiquadFilterNode;
+  private seaGain!: GainNode;
+  private seaLfoAmt!: GainNode;
+  private foamFilter!: BiquadFilterNode;
+  private foamGain!: GainNode;
+  private foamLfoAmt!: GainNode;
+  private swellLfo!: OscillatorNode;
+  private foamDelay!: DelayNode;
+  private windFilter!: BiquadFilterNode;
+  private windWander!: GainNode;
+  private windGain!: GainNode;
+  private droneFilter!: BiquadFilterNode;
+  private droneGain!: GainNode;
+  private droneTrem!: GainNode;
+  private drone: Voice[] = [];
+
+  constructor(ctx: AudioContext, destination: AudioNode, bed: Bed) {
+    this.ctx = ctx;
+    this.bed = bed;
+    this.out = ctx.createGain();
+    this.out.gain.value = 0;
+    this.out.connect(destination);
+    this.build();
+    this.apply(true);
+    // Arrive, never start.
+    this.out.gain.setTargetAtTime(1, ctx.currentTime, 1.2);
+    this.scheduleHorn(4);
+  }
+
+  private noise() {
+    const len = this.ctx.sampleRate * 4;
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.start();
+    this.sources.push(src);
+    return src;
+  }
+
+  private gain(v = 0) {
+    const g = this.ctx.createGain();
+    g.gain.value = v;
+    this.nodes.push(g);
+    return g;
+  }
+
+  private filter(type: BiquadFilterType, f: number, q = 0.7) {
+    const b = this.ctx.createBiquadFilter();
+    b.type = type;
+    b.frequency.value = f;
+    b.Q.value = q;
+    this.nodes.push(b);
+    return b;
+  }
+
+  private osc(type: OscillatorType, f: number) {
+    const o = this.ctx.createOscillator();
+    o.type = type;
+    o.frequency.value = f;
+    o.start();
+    this.sources.push(o);
+    return o;
+  }
+
+  private build() {
+    const n = this.noise();
+
+    // The swell: one slow sine that everything wet breathes with.
+    this.swellLfo = this.osc("sine", 1 / this.bed.swell);
+
+    // Sea: dark noise whose level rides the swell.
+    this.seaFilter = this.filter("lowpass", this.bed.bright, 0.5);
+    this.seaGain = this.gain();
+    this.seaLfoAmt = this.gain();
+    n.connect(this.seaFilter).connect(this.seaGain).connect(this.out);
+    this.swellLfo.connect(this.seaLfoAmt).connect(this.seaGain.gain);
+
+    // Foam: brighter, and arriving on the back of each swell rather than with it.
+    this.foamFilter = this.filter("bandpass", this.bed.bright * 2.4, 0.6);
+    this.foamGain = this.gain();
+    this.foamLfoAmt = this.gain();
+    this.foamDelay = this.ctx.createDelay(60);
+    this.nodes.push(this.foamDelay);
+    n.connect(this.foamFilter).connect(this.foamGain).connect(this.out);
+    this.swellLfo.connect(this.foamDelay).connect(this.foamLfoAmt).connect(this.foamGain.gain);
+
+    // Wind: a narrow band of noise whose centre wanders on its own clock.
+    this.windFilter = this.filter("bandpass", this.bed.bright * 0.8, 4);
+    this.windGain = this.gain();
+    this.windWander = this.gain();
+    const wander = this.osc("sine", 0.047);
+    wander.connect(this.windWander).connect(this.windFilter.frequency);
+    n.connect(this.windFilter).connect(this.windGain).connect(this.out);
+
+    // Drone: three notes, each a detuned pair, under a low pass, breathing slowly.
+    this.droneFilter = this.filter("lowpass", 900, 0.4);
+    this.droneGain = this.gain();
+    const trem = this.osc("sine", 0.07);
+    this.droneTrem = this.gain();
+    trem.connect(this.droneTrem).connect(this.droneGain.gain);
+    this.droneFilter.connect(this.droneGain).connect(this.out);
+    for (let i = 0; i < 3; i++) {
+      const pair = [this.osc("triangle", 110), this.osc("triangle", 110)];
+      pair[0].detune.value = -5;
+      pair[1].detune.value = 6;
+      const g = this.gain(0.33);
+      for (const o of pair) o.connect(g);
+      g.connect(this.droneFilter);
+      this.drone.push({ oscs: pair });
+    }
+  }
+
+  /** Move every parameter to the current bed, gliding rather than stepping. */
+  private apply(instant = false) {
+    const b = this.bed;
+    const t = this.ctx.currentTime;
+    const set = (p: AudioParam, v: number) =>
+      instant ? p.setValueAtTime(v, t) : p.setTargetAtTime(v, t, 0.25);
+
+    set(this.swellLfo.frequency, 1 / Math.max(1, b.swell));
+
+    const sea = b.level * b.sea * 0.9;
+    set(this.seaFilter.frequency, b.bright);
+    set(this.seaGain.gain, sea * (1 - b.depth / 2));
+    set(this.seaLfoAmt.gain, (sea * b.depth) / 2);
+
+    const foam = b.level * b.foam * 0.5;
+    set(this.foamFilter.frequency, Math.min(9000, b.bright * 2.4));
+    this.foamDelay.delayTime.setValueAtTime(b.swell * 0.18, t);
+    set(this.foamGain.gain, foam * (1 - b.depth * 0.6));
+    set(this.foamLfoAmt.gain, foam * b.depth * 0.6);
+
+    set(this.windFilter.frequency, b.bright * 0.8 + 200);
+    set(this.windWander.gain, b.bright * 0.35 + 120);
+    set(this.windGain.gain, b.level * b.wind * 1.4);
+
+    set(this.droneFilter.frequency, Math.min(2400, 300 + b.bright * 0.6));
+    const drone = b.level * b.drone * 0.18;
+    set(this.droneGain.gain, drone);
+    set(this.droneTrem.gain, drone * 0.3);
+    CHORDS[b.chord].forEach((r, i) => {
+      for (const o of this.drone[i].oscs) set(o.frequency, b.root * r);
+    });
+  }
+
+  private scheduleHorn(inSeconds: number) {
+    window.clearTimeout(this.hornTimer);
+    this.hornTimer = window.setTimeout(() => {
+      if (this.bed.horn > 0 && this.bed.level > 0) this.sound();
+      this.scheduleHorn(Math.max(6, this.bed.hornEvery) * (0.85 + Math.random() * 0.3));
+    }, inSeconds * 1000);
+  }
+
+  /** One foghorn: two low saws a fifth apart, muffled by distance. */
+  private sound() {
+    const t = this.ctx.currentTime;
+    const f = Math.max(40, Math.min(220, this.bed.root * 1.5));
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 420;
+    const g = this.ctx.createGain();
+    const peak = this.bed.level * this.bed.horn * 0.16;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.7);
+    g.gain.setValueAtTime(peak, t + 2.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 4.8);
+    lp.connect(g).connect(this.out);
+    for (const m of [1, 1.5]) {
+      const o = this.ctx.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.value = f * m;
+      o.connect(lp);
+      o.start(t);
+      o.stop(t + 5);
+    }
+  }
+
+  update(bed: Bed) {
+    this.bed = bed;
+    this.apply();
+  }
+
+  /** Fade out, then take every node down. */
+  stop(fade = 1.2) {
+    window.clearTimeout(this.hornTimer);
+    const t = this.ctx.currentTime;
+    this.out.gain.cancelScheduledValues(t);
+    this.out.gain.setTargetAtTime(0, t, fade / 4);
+    window.setTimeout(() => {
+      for (const s of this.sources) {
+        try {
+          s.stop();
+        } catch {
+          /* already stopped */
+        }
+        s.disconnect();
+      }
+      for (const n of this.nodes) n.disconnect();
+      this.out.disconnect();
+    }, fade * 1000 + 200);
+  }
+}

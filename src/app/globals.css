@@ -243,23 +243,12 @@
 }
 
 /**
- * The wordmark, and the development-only picker that auditions it.
- *
- * Unset, each variable falls back to what the site actually ships, so this
- * changes nothing until the picker writes to it. Deliberately unlayered:
- * Tailwind utilities live in a layer and unlayered CSS beats any layer, so the
- * h1's font-extrabold cannot win against a weight being auditioned here.
+ * The wordmark's first half. Unlayered so it beats the h1's own weight and
+ * tracking utilities; the development type lab overrides it with !important.
  */
 .hero-coast {
-  font-family: var(--wm-family, var(--font-display));
-  font-weight: var(--wm-weight, 800);
-  letter-spacing: var(--wm-track, -0.04em);
-}
-
-html[data-wm-scope="all"] h1,
-html[data-wm-scope="all"] h2,
-html[data-wm-scope="all"] h3 {
-  font-family: var(--wm-family, var(--font-display));
+  font-weight: 800;
+  letter-spacing: -0.04em;
 }
 
 /** The lamp, as type. Reserved for one word per screen. */

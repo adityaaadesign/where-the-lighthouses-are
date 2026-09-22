@@ -1,7 +1,7 @@
 "use client";
 
 import { Agentation } from "agentation";
-import { TypePicker } from "@/components/dev/type-picker";
+import { LabDock } from "@/components/dev/lab-dock";
 
 /**
  * The annotation toolbar, behind its own module boundary.
@@ -17,7 +17,7 @@ export default function DevTools() {
   return (
     <>
       <Agentation />
-      <TypePicker />
+      <LabDock />
     </>
   );
 }

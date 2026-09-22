@@ -70,6 +70,13 @@ const lastPlayed = new Map<CueId, number>();
 const missing = new Set<CueId>();
 const listeners = new Set<(s: State) => void>();
 
+/**
+ * Live replacements, written only by the development sound lab: a freshly
+ * rendered file for a cue, or a different resting level. Empty in production.
+ */
+const srcOverride = new Map<CueId, string>();
+const volOverride = new Map<CueId, number>();
+
 let voices = 0;
 const cueVoices = new Map<CueId, number>();
 
@@ -162,8 +169,11 @@ function load(id: CueId): Howl | null {
   if (existing) return existing;
 
   const spec = CUES[id];
+  const override = srcOverride.get(id);
   const howl = new Howl({
-    src: spec.src,
+    src: override ? [override] : spec.src,
+    // A blob URL has no extension for Howler to read the codec from.
+    ...(override ? { format: ["wav"] } : {}),
     volume: spec.volume,
     loop: spec.loop ?? false,
     preload: true,
@@ -240,7 +250,8 @@ export type PlayOptions = {
 
 function levelOf(id: CueId, gain = 1) {
   const spec = CUES[id];
-  return spec.volume * state.levels[spec.category] * gain;
+  const rest = volOverride.get(id) ?? spec.volume;
+  return rest * state.levels[spec.category] * gain;
 }
 
 /** Book a voice, or refuse. The whole throttling policy is in here. */
@@ -251,6 +262,7 @@ function claim(id: CueId, force: boolean): boolean {
   // A sound nobody asked for is a sound someone who asked for calm does not get.
   if (spec.unattended && prefersQuiet()) return false;
   if (state.levels[spec.category] <= 0) return false;
+  if (volOverride.get(id) === 0) return false;
 
   const now = performance.now();
   const gap = spec.throttle ?? 0;
@@ -448,6 +460,28 @@ export function resetMix() {
 /** Cues with no file behind them. The mixer greys these out rather than lying. */
 export function unavailable(): CueId[] {
   return [...missing];
+}
+
+/**
+ * Swap what a cue plays, or how loud it rests. For the development sound lab:
+ * `src` is a blob URL of a freshly rendered WAV, and null puts the shipped file
+ * back. The cue's Howl is thrown away so the next play builds a new one.
+ */
+export function tuneCue(
+  id: CueId,
+  change: { src?: string | null; volume?: number | null }
+) {
+  if (change.src !== undefined) {
+    if (change.src) srcOverride.set(id, change.src);
+    else srcOverride.delete(id);
+    howls.get(id)?.unload();
+    howls.delete(id);
+    missing.delete(id);
+  }
+  if (change.volume !== undefined) {
+    if (change.volume === null) volOverride.delete(id);
+    else volOverride.set(id, change.volume);
+  }
 }
 
 export function teardown() {

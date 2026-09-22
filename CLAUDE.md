@@ -68,9 +68,10 @@ from its own `shape`/`band`/height record. No images.
 **Sound is one system, and the cues are generated.** `src/lib/audio/cues.ts` is
 the sound design as data — category, level, minimum gap, voice limit, priority,
 what is preloaded. `src/lib/audio/engine.ts` owns every Howl on the site;
-components never construct one. `scripts/make-sounds.mjs` writes all 27 WAVs
-from filters and envelopes, so retuning a cue means changing a number there, not
-editing an asset.
+components never construct one. Every cue is a recipe of filters and envelopes
+in `src/lib/audio/recipes.ts`; `node scripts/make-sounds.mjs` renders them to
+the 27 WAVs, so retuning a cue means changing a number there, not editing an
+asset. The dev sound lab renders the same recipes live.
 
 - Almost nothing calls the engine directly. One delegated listener in
   `UiSounds` derives a cue from what the DOM already says — tag, href, disabled,
@@ -105,6 +106,18 @@ labels — measurement, never decoration. There is no serif and no `--font-serif
 (`--ink-950…600`), one warm light (`--lamp`), one cold water (`--tide`), plus the
 real `--sector-red`/`--sector-green` a navigator sees. Type scale is
 `--text-meta…--text-hero`. Use tokens, not literals.
+
+## Dev labs
+
+In `npm run dev` only, two pills sit top-right: **Type lab** (face, weight,
+tracking, line height, style and size for each text role, plus one face for the
+whole site) and **Sound lab** (palette, mixer, every cue's recipe parameters,
+and the live-synthesised background in `src/lib/audio/bed.ts`). Both save to
+localStorage (`coastlight.lab.type`, `coastlight.lab.sound`), and "Copy my
+picks" produces a message listing every change. They are reached only through
+the dev-only dynamic import in the layout, so none of it ships. When picks come
+back, bake them in: self-host any new face via `next/font/local`, move numbers
+into `recipes.ts` / `cues.ts` / `bed.ts` and regenerate the WAVs.
 
 ## Conventions
 
