@@ -302,7 +302,15 @@ function hold(howl: Howl, sid: number, id: CueId) {
   // Howler does not fire "end" for a sound that is stopped, or for one that
   // never decoded. Without this timer the count only ever drifts upward, and
   // a long session eventually goes silent for no visible reason.
-  window.setTimeout(free, (howl.duration(sid) || 1) * 1000 + 250);
+  // A sound asked for before its file has decoded has no duration yet —
+  // Howler throws rather than answering — so assume a generous one.
+  let length = 1.5;
+  try {
+    length = howl.duration(sid) || length;
+  } catch {
+    /* still loading */
+  }
+  window.setTimeout(free, length * 1000 + 250);
 }
 
 export function emit(id: CueId, opts: PlayOptions = {}) {
