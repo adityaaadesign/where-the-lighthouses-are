@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { guardReveal } from "@/components/motion/rescue";
@@ -98,6 +98,14 @@ const X0 = Math.min(...XS);
 const X1 = Math.max(...XS);
 const panOf = (x: number) => ((x - X0) / (X1 - X0)) * 1.7 - 0.85;
 
+/** Below Tailwind's sm, where the names always come off the map. */
+const NARROW = "(max-width: 639.98px)";
+const onNarrow = (fn: () => void) => {
+  const mq = window.matchMedia(NARROW);
+  mq.addEventListener("change", fn);
+  return () => mq.removeEventListener("change", fn);
+};
+
 /** The land, a shade up from the page ground so the coast has a side to it. */
 const LAND = "color-mix(in srgb, var(--ink-900) 50%, var(--ink-800))";
 
@@ -122,6 +130,20 @@ export function CoastMap({
    */
   const [k, setK] = useState(1);
   const labelsFit = k <= MAX_LABEL_SCALE;
+
+  /**
+   * Whenever the list is doing the naming, the dots are a picture of the
+   * coast rather than fifteen controls. A 5px dot is not a target anyone can
+   * hit on purpose, and two of them are 4px apart, so they stop being
+   * separate widgets and the list — every button 44px tall — is the way in.
+   * A tap on a dot still selects it; it is just not offered as the way to.
+   */
+  const narrow = useSyncExternalStore(
+    onNarrow,
+    () => window.matchMedia(NARROW).matches,
+    () => false
+  );
+  const listed = narrow || !labelsFit;
 
   useEffect(() => {
     const el = svg.current;
@@ -200,6 +222,7 @@ export function CoastMap({
         ref={svg}
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
         className="block h-auto max-h-[74svh] w-full"
+        role={listed ? "img" : undefined}
         aria-label="The Indian coast, with fifteen lighthouse stations"
       >
         <defs>
@@ -235,9 +258,9 @@ export function CoastMap({
               key={l.id}
               data-station=""
               data-x={p.x}
-              role="button"
-              tabIndex={0}
-              aria-label={`${l.name} — ${l.characteristic}`}
+              role={listed ? undefined : "button"}
+              tabIndex={listed ? undefined : 0}
+              aria-label={listed ? undefined : `${l.name} — ${l.characteristic}`}
               data-cursor={`Show ${l.name}`}
               data-sfx-press="off"
               className="cursor-pointer"

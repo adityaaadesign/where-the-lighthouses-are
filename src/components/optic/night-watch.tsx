@@ -135,7 +135,7 @@ export function NightWatch() {
                 data-sfx-press="off"
                 onClick={() => choose(o.characteristic)}
                 className={cn(
-                  "pill border border-border px-4 py-2.5 font-mono text-[length:var(--text-fine)] transition-colors",
+                  "pill hit border border-border px-4 py-2.5 font-mono text-[length:var(--text-fine)] transition-colors",
                   !answered && "hover:border-lamp/50 hover:bg-lamp/[0.08]",
                   answered &&
                     isAnswer &&
@@ -177,7 +177,7 @@ export function NightWatch() {
             data-sfx-press={marks.length === ROUND - 1 ? "cta" : "click"}
             onClick={next}
             className={cn(
-              "pill px-5 py-2.5 text-[length:var(--text-fine)] font-medium transition-colors",
+              "pill hit px-5 py-2.5 text-[length:var(--text-fine)] font-medium transition-colors",
               answered
                 ? "bg-lamp text-ink-950 hover:bg-lamp-soft"
                 : "cursor-not-allowed border border-border text-muted-foreground/50"
@@ -190,7 +190,7 @@ export function NightWatch() {
           type="button"
           data-sfx-press="close"
           onClick={reset}
-          className="pill border border-border px-5 py-2.5 text-[length:var(--text-fine)] text-muted-foreground transition-colors hover:border-lamp/45 hover:bg-lamp/[0.07] hover:text-foreground"
+          className="pill hit border border-border px-5 py-2.5 text-[length:var(--text-fine)] text-muted-foreground transition-colors hover:border-lamp/45 hover:bg-lamp/[0.07] hover:text-foreground"
         >
           {finished ? "Go again" : "Reset score"}
         </button>

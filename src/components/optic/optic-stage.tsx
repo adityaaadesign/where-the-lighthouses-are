@@ -71,8 +71,12 @@ export function OpticStage({
   return (
     /* No box. The lens is the brightest thing on the page and the ground is
        already burning warm behind it at this scroll position — a border and a
-       second gradient here only fought both. */
-    <div className="relative" style={{ minHeight: 420 }}>
+       second gradient here only fought both.
+
+       Clipped sideways: the beam is a square turning inside a circular mask,
+       and at 45° its (invisible) corners reach past a phone's edge and gave
+       the whole page a sideways scroll. */
+    <div className="relative overflow-x-clip" style={{ minHeight: 420 }}>
       {/* One <style> per characteristic. This is the engine, not a loop. */}
       <style>{`@keyframes ${anim}{${keyframeBody(segs, char.period)}}`}</style>
 

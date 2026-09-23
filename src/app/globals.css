@@ -332,6 +332,26 @@ h3 {
   border-radius: 999px;
 }
 
+/**
+ * A hit area of at least 44×44 centred on a control that should look
+ * smaller than that. The pseudo-element is part of the control for pointer
+ * hit-testing but draws nothing and takes no space, so the design keeps its
+ * sizes and a thumb still lands. Neighbours need about 44px between centres,
+ * or their areas overlap and the later one wins.
+ */
+.hit {
+  position: relative;
+}
+.hit::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
 /** Station name tags on the coast map — they are buttons, so they lift. */
 .stn-tag {
   transition:

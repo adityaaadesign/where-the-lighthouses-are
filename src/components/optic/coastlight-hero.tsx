@@ -109,7 +109,7 @@ export function CoastlightHero() {
           event before the scene ever sees one. Only the parts you can actually
           touch or select take events back. */}
       <div className="pointer-events-none relative z-20 flex h-full flex-col items-center px-5 pt-10 text-center md:px-9">
-        <nav className="hero-nav glass pill pointer-events-auto flex items-center gap-1 p-1.5">
+        <nav className="hero-nav glass pill pointer-events-auto flex items-center p-1.5 sm:gap-1">
           {[
             ["The coast", "#coast"],
             ["Decoder", "#decoder"],
@@ -119,7 +119,7 @@ export function CoastlightHero() {
             <a
               key={href}
               href={href}
-              className="pill px-3.5 py-1.5 text-[13px] text-foreground/70 transition-colors hover:bg-white/[0.08] hover:text-foreground"
+              className="pill hit px-2 py-1.5 text-[13px] whitespace-nowrap text-foreground/70 transition-colors hover:bg-white/[0.08] hover:text-foreground min-[360px]:px-2.5 sm:px-3.5"
             >
               {label}
             </a>

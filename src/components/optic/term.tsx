@@ -61,7 +61,7 @@ export function Term({
         onBlur={close}
         onKeyDown={(e) => e.key === "Escape" && close()}
         className={cn(
-          "cursor-help border-b border-dotted border-lamp/55 text-lamp transition-colors",
+          "hit cursor-help border-b border-dotted border-lamp/55 text-lamp transition-colors",
           box && "bg-lamp/15",
           className
         )}
