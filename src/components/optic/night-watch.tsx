@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { LightPip } from "@/components/light-pip";
 import { TimingStrip } from "@/components/timing-strip";
 import { emit } from "@/lib/audio/engine";
@@ -32,6 +32,7 @@ export function NightWatch() {
   const [n, setN] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [marks, setMarks] = useState<boolean[]>([]);
+  const hint = useId();
 
   const { answer, options } = question(n);
   const answered = picked !== null;
@@ -55,6 +56,7 @@ export function NightWatch() {
   }
 
   function next() {
+    if (picked === null) return;
     setN((v) => v + 1);
     setPicked(null);
   }
@@ -166,6 +168,7 @@ export function NightWatch() {
           in it. A region mounted together with its first message is usually
           not announced at all. At the end of a round it carries the score. */}
       <p
+        id={hint}
         role="status"
         aria-live="polite"
         aria-atomic="true"
@@ -189,9 +192,14 @@ export function NightWatch() {
 
       <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
         {!finished && (
+          /* Waiting, not broken: aria-disabled rather than disabled, so it
+             keeps its place in the tab order and says why (the line above,
+             "Watch the rhythm, then call it.") instead of vanishing from it.
+             Drawn as an outline at full muted strength, not a faded fill. */
           <button
             type="button"
-            disabled={!answered}
+            aria-disabled={!answered}
+            aria-describedby={answered ? undefined : hint}
             /* The last press of a run reveals a score, which is worth more
                than the one before it. */
             data-sfx-press={marks.length === ROUND - 1 ? "cta" : "click"}
@@ -200,7 +208,7 @@ export function NightWatch() {
               "pill hit px-5 py-2.5 text-[length:var(--text-fine)] font-medium transition-colors",
               answered
                 ? "bg-lamp text-ink-950 hover:bg-lamp-soft"
-                : "cursor-not-allowed border border-border text-muted-foreground/50"
+                : "cursor-not-allowed border border-dashed border-muted-foreground/60 text-muted-foreground"
             )}
           >
             {marks.length === ROUND - 1 ? "See the result" : "Next light"}
