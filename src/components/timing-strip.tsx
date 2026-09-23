@@ -52,8 +52,7 @@ export function TimingStrip({
         data-light-anim=""
         className="absolute inset-y-0 left-0 w-px bg-white/40"
         style={{
-          animation: `lh-sweep ${c.period}s linear infinite`,
-          animationDelay: `-${phase}s`,
+          animation: `lh-sweep ${c.period}s linear -${phase}s infinite`,
         }}
       />
 

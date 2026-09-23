@@ -35,8 +35,7 @@ export function LightPip({
         style={{
           background: hex,
           boxShadow: `0 0 ${size}px ${hex}, 0 0 ${size * 2.6}px ${hex}66`,
-          animation: `${animationName(notation)} ${c.period}s linear infinite`,
-          animationDelay: `-${phase}s`,
+          animation: `${animationName(notation)} ${c.period}s linear -${phase}s infinite`,
         }}
       />
     </span>

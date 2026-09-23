@@ -133,8 +133,7 @@ export function LighthouseIllustration({
 
   const c = parseCharacteristic(lighthouse.characteristic);
   const lampAnim = {
-    animation: `${animationName(lighthouse.characteristic)} ${c.period}s linear infinite`,
-    animationDelay: `-${phase}s`,
+    animation: `${animationName(lighthouse.characteristic)} ${c.period}s linear -${phase}s infinite`,
   };
 
   const galleryHalf = g.topHalf + 11;

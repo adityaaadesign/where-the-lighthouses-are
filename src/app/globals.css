@@ -340,7 +340,7 @@ g[role="button"]:focus-visible .stn-tag {
   transform: scale(1.09);
 }
 g[role="button"]:hover .stn-tag rect {
-  fill: rgba(255, 214, 138, 0.2);
+  fill: color-mix(in srgb, var(--lamp) 20%, transparent);
   stroke: var(--lamp);
 }
 g[role="button"]:hover .stn-tag text {

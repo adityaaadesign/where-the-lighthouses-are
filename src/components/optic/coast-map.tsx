@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { guardReveal } from "@/components/motion/rescue";
+import { LightPip } from "@/components/light-pip";
+import { cn } from "@/lib/utils";
 
 import {
   LighthouseIllustration,
@@ -29,20 +31,58 @@ import { animationName, parseCharacteristic, phaseOf } from "@/lib/lights";
 const PX_PER_NM = MAP_WIDTH / (97.39 - 68.1) / 60;
 
 /**
- * Six stations sit close enough that their labels would collide at a readable
- * size, so those are nudged by hand. Presentation only — the dots themselves
- * stay on the projected coordinates.
+ * Where each name tag sits against its dot. Several stations are close enough
+ * that their tags would collide, so those are placed by hand. Presentation
+ * only — the dots themselves stay on the projected coordinates.
+ *
+ * Offsets are in map units at the base tag size, and grow with the tag (see
+ * `k` in CoastMap). The table was checked for tag-on-tag and tag-on-dot
+ * collisions at every scale from 1× to MAX_LABEL_SCALE: move a number and
+ * re-check the whole range, not just the width you happen to be looking at.
  */
-const LABEL: Record<string, { dx: number; dy: number; anchor: "start" | "end" }> = {
+type Anchor = "start" | "end" | "middle";
+const LABEL: Record<string, { dx: number; dy: number; anchor: Anchor }> = {
+  dwarka: { dx: 9, dy: -6, anchor: "start" },
+  "diu-head": { dx: 9, dy: -3, anchor: "start" },
   "prongs-reef": { dx: 9, dy: -5, anchor: "start" },
   "kanhoji-angre": { dx: 9, dy: 12, anchor: "start" },
   chennai: { dx: 9, dy: -3, anchor: "start" },
   mahabalipuram: { dx: 9, dy: 13, anchor: "start" },
-  vizhinjam: { dx: -9, dy: 1, anchor: "end" },
-  minicoy: { dx: -9, dy: 4, anchor: "end" },
+  alleppey: { dx: 9, dy: 2, anchor: "start" },
+  // Minicoy is out in the Laccadive Sea, due west of Vizhinjam: one tag goes
+  // above its dot and the other below, or they land on each other.
+  minicoy: { dx: 0, dy: -10, anchor: "middle" },
+  vizhinjam: { dx: -9, dy: 19, anchor: "end" },
   kanyakumari: { dx: 9, dy: 13, anchor: "start" },
+  // Out of room at the right-hand edge, so it reads back over the land.
+  "sagar-island": { dx: -9, dy: -3, anchor: "end" },
 };
 const DEFAULT_LABEL = { dx: 9, dy: 4, anchor: "start" as const };
+
+/** The tag's type size in map units, at scale 1. */
+const LABEL_FONT = 8.5;
+/** No name on the map is ever drawn smaller than this on screen. */
+const MIN_LABEL_PX = 11;
+/**
+ * Past this, the map is too small on screen to carry its own names at a size
+ * anyone can read — they would cover the coast they are naming. The dots stay
+ * and the names move to the list underneath instead.
+ */
+const MAX_LABEL_SCALE = 2;
+
+/** A tag's box, laid out at scale `k`. */
+function tagBox(id: string, name: string, x: number, y: number, k: number) {
+  const o = LABEL[id] ?? DEFAULT_LABEL;
+  const w = (name.length * 5.6 + 18) * k;
+  const h = 16 * k;
+  const left =
+    o.anchor === "end"
+      ? x + o.dx * k - w
+      : o.anchor === "middle"
+        ? x - w / 2
+        : x + o.dx * k;
+  return { x: left, y: y + o.dy * k - 11 * k, w, h };
+}
 
 /**
  * Where a station sits in the stereo field.
@@ -58,6 +98,9 @@ const X0 = Math.min(...XS);
 const X1 = Math.max(...XS);
 const panOf = (x: number) => ((x - X0) / (X1 - X0)) * 1.7 - 0.85;
 
+/** The land, a shade up from the page ground so the coast has a side to it. */
+const LAND = "color-mix(in srgb, var(--ink-900) 50%, var(--ink-800))";
+
 export function CoastMap({
   selected,
   onSelect,
@@ -70,6 +113,40 @@ export function CoastMap({
   showNames: boolean;
 }) {
   const svg = useRef<SVGSVGElement>(null);
+
+  /**
+   * How much the tags are scaled up so a name is never drawn under
+   * MIN_LABEL_PX, however small the map is on screen. The map is letterboxed
+   * inside its box (a width and a max height), so the drawing scale is the
+   * smaller of the two ratios.
+   */
+  const [k, setK] = useState(1);
+  const labelsFit = k <= MAX_LABEL_SCALE;
+
+  useEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      const scale = Math.min(r.width / MAP_WIDTH, r.height / MAP_HEIGHT);
+      if (scale > 0) setK(Math.max(1, MIN_LABEL_PX / (LABEL_FONT * scale)));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  /**
+   * One way to choose a station, whichever surface it was chosen from. The
+   * cue is sounded here rather than by the delegated listener because this is
+   * the one cue on the site that knows where it is: a station is panned to
+   * where it stands on the coast, so pressing down the west side and up the
+   * east is audibly a journey.
+   */
+  const choose = (id: string) => {
+    const p = MAP_POINTS[id as keyof typeof MAP_POINTS];
+    emit("select", p ? { pan: panOf(p.x) } : undefined);
+    onSelect(id);
+  };
 
   /**
    * The coast lights up the way you would sail it: Dwarka first, Sagar Island
@@ -129,7 +206,7 @@ export function CoastMap({
           <filter id="coast-edge" x="-12%" y="-12%" width="124%" height="124%">
             <feMorphology in="SourceAlpha" operator="dilate" radius="0.9" result="fat" />
             <feComposite in="fat" in2="SourceAlpha" operator="out" result="ring" />
-            <feFlood floodColor="#6fd3e8" floodOpacity="0.7" result="ink" />
+            <feFlood style={{ floodColor: "var(--tide)" }} floodOpacity="0.7" result="ink" />
             <feComposite in="ink" in2="ring" operator="in" result="edge" />
             <feGaussianBlur in="edge" stdDeviation="0.9" result="soft" />
             <feMerge>
@@ -139,11 +216,11 @@ export function CoastMap({
           </filter>
         </defs>
 
-        <path d={INDIA_LANDMASS} fillRule="nonzero" fill="#0a1420" />
+        <path d={INDIA_LANDMASS} fillRule="nonzero" fill={LAND} />
         <path
           d={INDIA_LANDMASS}
           fillRule="nonzero"
-          fill="#0a1420"
+          fill={LAND}
           filter="url(#coast-edge)"
         />
 
@@ -162,21 +239,13 @@ export function CoastMap({
               tabIndex={0}
               aria-label={`${l.name} — ${l.characteristic}`}
               data-cursor={`Show ${l.name}`}
-              /* Sounded here rather than by the delegated listener, because
-                 this is the one cue on the site that knows where it is: a
-                 station is panned to where it stands on the coast, so pressing
-                 down the west side and up the east is audibly a journey. */
               data-sfx-press="off"
               className="cursor-pointer"
-              onClick={() => {
-                emit("select", { pan: panOf(p.x) });
-                onSelect(l.id);
-              }}
+              onClick={() => choose(l.id)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  emit("select", { pan: panOf(p.x) });
-                  onSelect(l.id);
+                  choose(l.id);
                 }
               }}
             >
@@ -186,7 +255,7 @@ export function CoastMap({
                   cy={p.y}
                   r={l.range * PX_PER_NM}
                   fill="none"
-                  stroke="rgba(255,214,138,.4)"
+                  stroke="color-mix(in srgb, var(--lamp) 40%, transparent)"
                   strokeDasharray="3 4"
                 />
               )}
@@ -195,7 +264,11 @@ export function CoastMap({
                 cy={p.y}
                 r={4}
                 fill="none"
-                stroke={on ? "var(--lamp)" : "rgba(255,255,255,.3)"}
+                stroke={
+                  on
+                    ? "var(--lamp)"
+                    : "color-mix(in srgb, var(--foreground) 30%, transparent)"
+                }
                 strokeWidth={on ? 1.6 : 0.8}
               />
               <circle
@@ -205,38 +278,54 @@ export function CoastMap({
                 r={2.3}
                 fill="var(--lamp)"
                 style={{
-                  animation: `${animationName(l.characteristic)} ${c.period}s linear infinite`,
-                  animationDelay: `-${phaseOf(i, c.period)}s`,
+                  animation: `${animationName(l.characteristic)} ${c.period}s linear -${phaseOf(i, c.period)}s infinite`,
                   filter: "drop-shadow(0 0 5px var(--lamp))",
                 }}
               />
               {showNames &&
                 (() => {
-                  const o = LABEL[l.id] ?? DEFAULT_LABEL;
-                  const w = l.name.length * 8.1 + 20;
-                  const x = o.anchor === "end" ? p.x + o.dx - w : p.x + o.dx;
-                  const y = p.y + o.dy - 11;
+                  const t = tagBox(l.id, l.name, p.x, p.y, k);
                   return (
-                    <g className="stn-tag">
+                    <g
+                      className={cn(
+                        "stn-tag",
+                        // On a phone the names come off the map and into the
+                        // list underneath it. The dots stay.
+                        "max-sm:hidden",
+                        !labelsFit && "hidden"
+                      )}
+                    >
                       {/* A name you can press should look like one: a tag with
                           an edge, a ground of its own, and a lit state. */}
                       <rect
-                        x={x}
-                        y={y}
-                        width={w}
-                        height={16}
-                        rx={8}
-                        fill={on ? "rgba(255,214,138,.16)" : "rgba(3,6,11,.72)"}
-                        stroke={on ? "var(--lamp)" : "rgba(143,179,204,.32)"}
-                        strokeWidth={on ? 1.1 : 0.7}
+                        x={t.x}
+                        y={t.y}
+                        width={t.w}
+                        height={t.h}
+                        rx={t.h / 2}
+                        fill={
+                          on
+                            ? "color-mix(in srgb, var(--lamp) 16%, transparent)"
+                            : "color-mix(in srgb, var(--ink-950) 72%, transparent)"
+                        }
+                        stroke={
+                          on
+                            ? "var(--lamp)"
+                            : "color-mix(in srgb, var(--haze) 32%, transparent)"
+                        }
+                        strokeWidth={(on ? 1.1 : 0.7) * k}
                       />
                       <text
-                        x={x + w / 2}
-                        y={y + 11.5}
+                        x={t.x + t.w / 2}
+                        y={t.y + 11.5 * k}
                         textAnchor="middle"
                         className="font-mono"
-                        fontSize={8.5}
-                        fill={on ? "var(--lamp)" : "rgba(230,238,245,.95)"}
+                        fontSize={LABEL_FONT * k}
+                        fill={
+                          on
+                            ? "var(--lamp)"
+                            : "color-mix(in srgb, var(--foreground) 95%, transparent)"
+                        }
                         style={{ letterSpacing: "0.04em" }}
                       >
                         {l.name}
@@ -248,6 +337,45 @@ export function CoastMap({
           );
         })}
       </svg>
+
+      {/* The same fifteen as a list a thumb can hit, wherever the map is too
+          small to carry its own names. It is not a second picker: it reads
+          and writes the one selection the map does, so choosing from either
+          lights the station in both. */}
+      <ul
+        aria-label="Stations"
+        className={cn(
+          "mt-5 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2",
+          labelsFit && "sm:hidden"
+        )}
+      >
+        {LIGHTHOUSES.map((l, i) => {
+          const on = l.id === selected;
+          const period = parseCharacteristic(l.characteristic).period;
+          return (
+            <li key={l.id}>
+              <button
+                type="button"
+                data-sfx-press="off"
+                onClick={() => choose(l.id)}
+                className={cn(
+                  "pill flex min-h-11 w-full items-center gap-2.5 border px-3.5 py-2 text-left font-mono text-[length:var(--text-fine)] transition-colors",
+                  on
+                    ? "border-lamp bg-lamp/[0.14] text-lamp"
+                    : "border-border text-foreground hover:border-lamp/50 hover:bg-lamp/[0.08]"
+                )}
+              >
+                <LightPip
+                  notation={l.characteristic}
+                  phase={phaseOf(i, period)}
+                  size={7}
+                />
+                {l.name}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -328,7 +456,7 @@ export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
         // Just enough light behind the tower to separate it from the ground,
         // with no edge anywhere. Elevation is declared once, by the glow.
         background:
-          "radial-gradient(80% 55% at 50% 26%, rgba(26,68,96,0.38) 0%, rgba(10,28,44,0.12) 46%, transparent 74%)",
+          "radial-gradient(80% 55% at 50% 26%, color-mix(in srgb, var(--tide-deep) 20%, transparent) 0%, color-mix(in srgb, var(--tide-deep) 2%, transparent) 46%, transparent 74%)",
       }}
     >
       <div className="flex flex-wrap items-start justify-between gap-4">

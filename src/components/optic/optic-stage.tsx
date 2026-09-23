@@ -110,8 +110,7 @@ export function OpticStage({
             style={{
               background: `conic-gradient(from 0deg, ${stops})`,
               opacity: beamStrength / 100,
-              animation: `lh-beam-rotate ${char.period}s linear infinite`,
-              animationDirection: reverse ? "reverse" : "normal",
+              animation: `lh-beam-rotate ${char.period}s linear infinite ${reverse ? "reverse" : "normal"}`,
               maskImage:
                 "radial-gradient(closest-side, rgba(0,0,0,.15) 6%, #000 24%, rgba(0,0,0,.3) 76%, transparent 100%)",
               WebkitMaskImage:
