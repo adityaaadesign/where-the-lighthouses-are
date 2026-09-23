@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import dynamic from "next/dynamic";
 import { Archivo, Bricolage_Grotesque, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
@@ -66,9 +66,20 @@ const sub = localFont({
 });
 
 export const metadata: Metadata = {
+  // Where link previews resolve their image and page URLs against.
+  metadataBase: new URL("https://where-the-lighthouses-are.vercel.app"),
   title: "Coastlight — Where India’s Lighthouses Are",
   description:
     "Fifteen working lighthouses of the Indian coast, each blinking the exact character that tells it apart in the dark — in real time.",
+};
+
+/**
+ * The browser chrome takes the page's ground (--background, --ink-900) rather
+ * than a white bar over a night sea, and native controls render dark.
+ */
+export const viewport: Viewport = {
+  themeColor: "#070d16",
+  colorScheme: "dark",
 };
 
 /**

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A lamp throwing its beam over the sea. Colours are the site's tokens:
+       --ink-900 ground, --lamp / --lamp-soft light, --tide water. -->
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd68a" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#ffd68a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#ffd68a" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffd68a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#070d16"/>
+  <path d="M22 27 L60 13 L60 41 Z" fill="url(#beam)"/>
+  <circle cx="21" cy="27" r="15" fill="url(#glow)"/>
+  <circle cx="21" cy="27" r="6.5" fill="#ffe9bd"/>
+  <rect x="8" y="48" width="48" height="3" rx="1.5" fill="#6fd3e8" fill-opacity="0.7"/>
+</svg>
