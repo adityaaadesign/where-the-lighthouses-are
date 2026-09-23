@@ -87,6 +87,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`dark ${sans.variable} ${display.variable} ${mono.variable} ${light.variable} ${wordmark.variable} ${sub.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        {/* First thing the keyboard meets: past the hero and its nav, straight
+            to the coast. Off-screen until it has focus. */}
+        <a
+          href="#coast"
+          className="skip-link glass pill font-mono text-[length:var(--text-fine)] tracking-[0.18em] uppercase"
+        >
+          Skip to content
+        </a>
         <Ground />
         <SmoothScroll />
         <LampCursor />

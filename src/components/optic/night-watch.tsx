@@ -38,6 +38,12 @@ export function NightWatch() {
   const finished = marks.length >= ROUND;
   const right = marks.filter(Boolean).length;
   const wrong = marks.length - right;
+  const verdict =
+    right === ROUND
+      ? "Five from five. You could stand a watch."
+      : right >= 3
+        ? `${right} from ${ROUND}. You would find the coast.`
+        : `${right} from ${ROUND}. Stay out at sea a while longer.`;
 
   function choose(characteristic: string) {
     if (answered || finished) return;
@@ -104,6 +110,12 @@ export function NightWatch() {
           not the puzzle — so it reads quieter and narrower than the lamp. */}
       <div className="flex flex-col items-center gap-5 py-10">
         <LightPip notation={answer.characteristic} size={58} />
+        {/* The light is the question, and a blink cannot be read aloud. What
+            you would see from a boat, in words, is the same puzzle: match it
+            to its notation. */}
+        <p className="sr-only">
+          The light you are watching: {describeCharacteristic(answer.characteristic)}
+        </p>
         <div className="w-full" style={{ maxWidth: 420 }}>
           <TimingStrip notation={answer.characteristic} quiet className="h-9 w-full" />
         </div>
@@ -112,11 +124,7 @@ export function NightWatch() {
       {finished ? (
         <div className="text-center">
           <p className="text-[clamp(22px,3vw,30px)] leading-tight font-light">
-            {right === ROUND
-              ? "Five from five. You could stand a watch."
-              : right >= 3
-                ? `${right} from ${ROUND}. You would find the coast.`
-                : `${right} from ${ROUND}. Stay out at sea a while longer.`}
+            {verdict}
           </p>
           <p className="mt-2 font-mono text-[length:var(--text-fine)] text-muted-foreground">
             {right} right · {wrong} wrong
@@ -153,19 +161,31 @@ export function NightWatch() {
         </div>
       )}
 
-      {!finished && (
-        <p className="mt-4 min-h-[3rem] text-center text-[length:var(--text-fine)] text-muted-foreground">
-          {answered ? (
-            <>
-              {picked === answer.characteristic ? "Right. " : "Not this one. "}
-              <span className="text-lamp">{answer.characteristic}</span> —{" "}
-              {describeCharacteristic(answer.characteristic)}
-            </>
-          ) : (
-            "Watch the rhythm, then call it."
-          )}
-        </p>
-      )}
+      {/* One live region, mounted from the first render and never swapped
+          out, so a screen reader is already listening when the verdict lands
+          in it. A region mounted together with its first message is usually
+          not announced at all. At the end of a round it carries the score. */}
+      <p
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className={cn(
+          "mt-4 min-h-[3rem] text-center text-[length:var(--text-fine)] text-muted-foreground",
+          finished && "sr-only"
+        )}
+      >
+        {finished ? (
+          `${verdict} ${right} right, ${wrong} wrong.`
+        ) : answered ? (
+          <>
+            {picked === answer.characteristic ? "Right. " : "Not this one. "}
+            <span className="text-lamp">{answer.characteristic}</span> —{" "}
+            {describeCharacteristic(answer.characteristic)}
+          </>
+        ) : (
+          "Watch the rhythm, then call it."
+        )}
+      </p>
 
       <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
         {!finished && (

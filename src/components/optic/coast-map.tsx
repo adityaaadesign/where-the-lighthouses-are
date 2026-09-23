@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+} from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { guardReveal } from "@/components/motion/rescue";
@@ -158,6 +165,16 @@ export function CoastMap({
   }, []);
 
   /**
+   * The map is one Tab stop, not fifteen: a roving tabindex. The station that
+   * holds the stop is the one last focused or chosen, and the arrow keys walk
+   * it along the coast in sailing order — Dwarka to Sagar Island — without
+   * choosing anything until Enter or Space.
+   */
+  const [stop, setStop] = useState<string | null>(null);
+  const holder = stop ?? selected;
+  const help = useId();
+
+  /**
    * One way to choose a station, whichever surface it was chosen from. The
    * cue is sounded here rather than by the delegated listener because this is
    * the one cue on the site that knows where it is: a station is panned to
@@ -167,7 +184,32 @@ export function CoastMap({
   const choose = (id: string) => {
     const p = MAP_POINTS[id as keyof typeof MAP_POINTS];
     emit("select", p ? { pan: panOf(p.x) } : undefined);
+    setStop(id);
     onSelect(id);
+  };
+
+  const rove = (e: KeyboardEvent<SVGGElement>, i: number, id: string) => {
+    const n = LIGHTHOUSES.length;
+    const to =
+      e.key === "ArrowRight" || e.key === "ArrowDown"
+        ? (i + 1) % n
+        : e.key === "ArrowLeft" || e.key === "ArrowUp"
+          ? (i - 1 + n) % n
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? n - 1
+              : -1;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      choose(id);
+    } else if (to >= 0) {
+      e.preventDefault();
+      setStop(LIGHTHOUSES[to].id);
+      svg.current
+        ?.querySelectorAll<SVGGElement>("g[data-station]")
+        [to]?.focus();
+    }
   };
 
   /**
@@ -222,8 +264,9 @@ export function CoastMap({
         ref={svg}
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
         className="block h-auto max-h-[74svh] w-full"
-        role={listed ? "img" : undefined}
+        role={listed ? "img" : "group"}
         aria-label="The Indian coast, with fifteen lighthouse stations"
+        aria-describedby={listed ? undefined : help}
       >
         <defs>
           <filter id="coast-edge" x="-12%" y="-12%" width="124%" height="124%">
@@ -259,18 +302,15 @@ export function CoastMap({
               data-station=""
               data-x={p.x}
               role={listed ? undefined : "button"}
-              tabIndex={listed ? undefined : 0}
+              tabIndex={listed ? undefined : l.id === holder ? 0 : -1}
+              aria-pressed={listed ? undefined : on}
               aria-label={listed ? undefined : `${l.name} — ${l.characteristic}`}
               data-cursor={`Show ${l.name}`}
               data-sfx-press="off"
               className="cursor-pointer"
               onClick={() => choose(l.id)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  choose(l.id);
-                }
-              }}
+              onFocus={() => setStop(l.id)}
+              onKeyDown={(e) => rove(e, i, l.id)}
             >
               {showRange && (
                 <circle
@@ -360,6 +400,13 @@ export function CoastMap({
           );
         })}
       </svg>
+      {!listed && (
+        <p id={help} className="sr-only">
+          One stop on the map. Use the arrow keys to move along the coast, Home
+          and End for the first and last station, and Enter or Space to show
+          one.
+        </p>
+      )}
 
       {/* The same fifteen as a list a thumb can hit, wherever the map is too
           small to carry its own names. It is not a second picker: it reads
@@ -380,6 +427,7 @@ export function CoastMap({
               <button
                 type="button"
                 data-sfx-press="off"
+                aria-pressed={on}
                 onClick={() => choose(l.id)}
                 className={cn(
                   "pill flex min-h-11 w-full items-center gap-2.5 border px-3.5 py-2 text-left font-mono text-[length:var(--text-body)] transition-colors",

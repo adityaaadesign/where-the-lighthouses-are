@@ -90,7 +90,9 @@ export function OpticView() {
 
       <div className="mx-auto max-w-[82rem] px-5 md:px-9">
         {/* ---- the coast --------------------------------------------------- */}
-        <section id="coast" className="scroll-mt-6 py-16">
+        {/* Focusable by script and by fragment only, so the skip link moves
+            focus here and not just the scroll position. */}
+        <section id="coast" tabIndex={-1} className="scroll-mt-6 py-16 outline-none">
           <Reveal className="mb-10" dir="up">
             <div>
               <h2

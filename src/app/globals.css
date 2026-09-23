@@ -332,6 +332,24 @@ h3 {
   border-radius: 999px;
 }
 
+/** The skip link: parked above the top edge until it has focus. */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  color: var(--foreground);
+  transform: translateY(-200%);
+  transition: transform var(--dur-fast) var(--ease);
+}
+.skip-link:focus {
+  transform: none;
+}
+
 /**
  * A hit area of at least 44×44 centred on a control that should look
  * smaller than that. The pseudo-element is part of the control for pointer
@@ -364,11 +382,13 @@ g[role="button"]:hover .stn-tag,
 g[role="button"]:focus-visible .stn-tag {
   transform: scale(1.09);
 }
-g[role="button"]:hover .stn-tag rect {
+g[role="button"]:hover .stn-tag rect,
+g[role="button"]:focus-visible .stn-tag rect {
   fill: color-mix(in srgb, var(--lamp) 20%, transparent);
   stroke: var(--lamp);
 }
-g[role="button"]:hover .stn-tag text {
+g[role="button"]:hover .stn-tag text,
+g[role="button"]:focus-visible .stn-tag text {
   fill: var(--lamp);
 }
 
