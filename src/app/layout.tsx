@@ -2,9 +2,8 @@ import type { Metadata, Viewport } from "next";
 import dynamic from "next/dynamic";
 import { Archivo, Bricolage_Grotesque, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
-import { LampCursor } from "@/components/motion/lamp-cursor";
+import { LampCursorWhenIdle } from "@/components/motion/lamp-cursor-loader";
 import { Ground } from "@/components/motion/ground";
 import { UiSounds } from "@/components/audio/audio-provider";
 import { ScrollSounds } from "@/components/audio/scroll-sounds";
@@ -25,11 +24,20 @@ import "./globals.css";
  * All self-hosted: the Google faces are downloaded at build time by next/font,
  * and the two Fontshare faces (Indian Type Foundry) are committed as woff2 and
  * cut to the single weight and style each is used at.
+ *
+ * Only what the first screen draws is preloaded: the wordmark's two faces,
+ * the hero line, and Inter for the labels over it. Bricolage (headings) first
+ * appears below the hero. Archivo is the body face, and the hero's nav and
+ * button are set in it, so it is fetched as soon as they are laid out — just
+ * not ahead of the four faces that make the first screen, and its fallback is
+ * metric-matched by next/font so the swap does not move anything. Everything
+ * is Latin only; the other subsets are declared but never fetched.
  */
 const display = Bricolage_Grotesque({
   variable: "--font-display",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
 
 const sans = Archivo({
@@ -37,11 +45,14 @@ const sans = Archivo({
   subsets: ["latin"],
   style: ["normal", "italic"],
   display: "swap",
+  preload: false,
 });
 
+/** One static cut: labels are 400 and nothing else is set in Inter. */
 const mono = Inter({
   variable: "--font-mono",
   subsets: ["latin"],
+  weight: "400",
   display: "swap",
 });
 
@@ -108,13 +119,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Ground />
         <SmoothScroll />
-        <LampCursor />
+        <LampCursorWhenIdle />
         {/* One audio system, wired once: presses and hovers, the scroll, and
             arriving on a new page. Nothing is heard until it is asked for. */}
         <UiSounds />
         <ScrollSounds />
         <RouteSounds />
-        <TooltipProvider delay={120}>{children}</TooltipProvider>
+        {children}
         <DevTools />
       </body>
     </html>

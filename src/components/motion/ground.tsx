@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadMotion } from "@/components/motion/gsap";
 
 /**
  * The night the page happens in.
@@ -35,33 +34,40 @@ export function Ground() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       // Hold the middle of the journey rather than the start, so a page that
       // never scrubs still looks composed instead of unfinished.
-      gsap.set(el.querySelectorAll(".ground-lamp"), { opacity: 0.5 });
-      gsap.set(el.querySelectorAll(".ground-deep"), { opacity: 0.4 });
+      for (const n of el.querySelectorAll<HTMLElement>(".ground-lamp")) n.style.opacity = "0.5";
+      for (const n of el.querySelectorAll<HTMLElement>(".ground-deep")) n.style.opacity = "0.4";
       return;
     }
 
-    gsap.registerPlugin(ScrollTrigger);
+    let undo = () => {};
+    let gone = false;
+    void loadMotion().then(({ gsap }) => {
+      if (gone) return;
+      const ctx = gsap.context(() => {
+        // One timeline on the document, scrubbed. ScrollTrigger is already
+        // driven from Lenis through GSAP's ticker in SmoothScroll, so this adds
+        // no second loop — it is the same clock the hero and the reveals run on.
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: document.documentElement,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 1.1,
+          },
+        });
 
-    const ctx = gsap.context(() => {
-      // One timeline on the document, scrubbed. ScrollTrigger is already
-      // driven from Lenis through GSAP's ticker in SmoothScroll, so this adds
-      // no second loop — it is the same clock the hero and the reveals run on.
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: document.documentElement,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 1.1,
-        },
-      });
+        tl.to(".ground-sea", { opacity: 0.18, duration: 0.4 }, 0)
+          .fromTo(".ground-lamp", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.18)
+          .to(".ground-lamp", { opacity: 0.12, duration: 0.28 }, 0.62)
+          .fromTo(".ground-deep", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.58);
+      }, el);
+      undo = () => ctx.revert();
+    });
 
-      tl.to(".ground-sea", { opacity: 0.18, duration: 0.4 }, 0)
-        .fromTo(".ground-lamp", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.18)
-        .to(".ground-lamp", { opacity: 0.12, duration: 0.28 }, 0.62)
-        .fromTo(".ground-deep", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.58);
-    }, el);
-
-    return () => ctx.revert();
+    return () => {
+      gone = true;
+      undo();
+    };
   }, []);
 
   return (

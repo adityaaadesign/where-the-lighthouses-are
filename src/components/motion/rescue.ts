@@ -1,4 +1,4 @@
-import gsap from "gsap";
+import type { gsap as Gsap } from "gsap";
 
 /**
  * The safety net for anything that animates in from a hidden state.
@@ -43,6 +43,7 @@ const EVERY = 500;
 const GIVE_UP = 30_000;
 
 export function guardReveal(
+  gsap: typeof Gsap,
   root: Element,
   targets: () => ArrayLike<Element>
 ): () => void {

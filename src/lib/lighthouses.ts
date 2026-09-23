@@ -10,7 +10,7 @@
  */
 
 import { parseCharacteristic } from "@/lib/lights";
-import { MAP_POINTS } from "@/lib/india-map.generated";
+import { MAP_POINTS } from "@/lib/india-points.generated";
 
 export type TowerShape =
   | "conical"

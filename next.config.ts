@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  /** A WASM WOFF2 decoder, used only while the link-preview image is built. */
+  serverExternalPackages: ["wawoff2"],
   /**
    * The site used to live at /optic while it was one direction among several.
    * It is the site now, so it sits at the root — and the old path keeps

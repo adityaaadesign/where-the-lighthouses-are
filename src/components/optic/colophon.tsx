@@ -1,6 +1,5 @@
 import { LightPip } from "@/components/light-pip";
 import { SoundControl } from "@/components/audio/sound-control";
-import { Separator } from "@/components/ui/separator";
 import { UtcClock } from "@/components/utc-clock";
 import { LIGHTHOUSES } from "@/lib/lighthouses";
 import { parseCharacteristic, phaseOf } from "@/lib/lights";
@@ -74,7 +73,7 @@ export function Colophon() {
           ))}
         </div>
 
-        <Separator className="mt-14" />
+        <hr className="mt-14 h-px border-0 bg-border" />
 
         {/* ---- What to trust, and what not to -------------------------- */}
         <div className="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-2">
@@ -104,7 +103,7 @@ export function Colophon() {
           </div>
         </div>
 
-        <Separator className="mt-14" />
+        <hr className="mt-14 h-px border-0 bg-border" />
 
         {/* The whole coast, at real speed, keeping time under everything
             else. Each pip runs its own station's characteristic off the same

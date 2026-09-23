@@ -1,12 +1,12 @@
 /** Renders the generated map to a standalone SVG so the shape can be eyeballed. */
 import { writeFileSync } from "node:fs";
+import { INDIA_LANDMASS } from "../src/lib/india-map.generated.ts";
 import {
-  INDIA_LANDMASS,
   MAP_POINTS,
   MAP_WIDTH,
   MAP_HEIGHT,
   MAP_BOUNDS,
-} from "../src/lib/india-map.generated.ts";
+} from "../src/lib/india-points.generated.ts";
 
 const dots = Object.entries(MAP_POINTS)
   .map(

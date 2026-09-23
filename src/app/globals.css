@@ -392,6 +392,33 @@ g[role="button"]:focus-visible .stn-tag text {
   fill: var(--lamp);
 }
 
+/** Things that load after the first paint arrive softly rather than pop. */
+@keyframes lh-fade {
+  from {
+    opacity: 0;
+  }
+}
+.coast-land {
+  animation: lh-fade 700ms var(--ease) both;
+}
+.hero-scene {
+  transition: opacity 1.4s var(--ease);
+}
+.hero-pin-reserve {
+  height: 110vh;
+}
+@media (prefers-reduced-motion: reduce) {
+  .coast-land {
+    animation: none;
+  }
+  .hero-scene {
+    transition: none;
+  }
+  .hero-pin-reserve {
+    display: none;
+  }
+}
+
 /** The lamp cursor. Fine pointers only, and only if motion is welcome. */
 .lamp-pointer {
   display: none;

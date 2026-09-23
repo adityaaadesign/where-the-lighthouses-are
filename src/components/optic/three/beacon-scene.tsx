@@ -5,6 +5,7 @@ import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Stars } from "@react-three/drei";
 import * as THREE from "three";
 import { emit, emitMoving } from "@/lib/audio/engine";
+import { approach } from "@/components/optic/three/approach";
 import {
   buildSegments,
   intensityAt,
@@ -18,13 +19,6 @@ import {
  * an actual scene, turning about the lantern, and what makes it flash is the
  * notation — not a hand-tuned loop.
  * ---------------------------------------------------------------------- */
-
-/**
- * How far the camera has been pushed toward the lantern, 0–1. A scroll timeline
- * writes to this; the scene reads it every frame. Deliberately outside React —
- * this changes on every frame of a scroll and must never cause a re-render.
- */
-export const approach = { value: 0 };
 
 /**
  * The scene's clock, fixed to the wall rather than to the render loop.
@@ -428,10 +422,13 @@ export function BeaconScene({
   notation,
   colour = "#ffd68a",
   className,
+  onReady,
 }: {
   notation: string;
   colour?: string;
   className?: string;
+  /** Called once the renderer exists, so the host can fade the scene in. */
+  onReady?: () => void;
 }) {
   const char = useMemo(() => parseCharacteristic(notation), [notation]);
   const host = useRef<HTMLDivElement>(null);
@@ -471,6 +468,8 @@ export function BeaconScene({
         camera={{ position: [31, 2.2, 38], fov: 35 }}
         onCreated={({ scene }) => {
           scene.fog = new THREE.FogExp2("#040a12", 0.0075);
+          // A frame later, so the first thing faded in is a drawn scene.
+          requestAnimationFrame(() => onReady?.());
         }}
       >
         <Rig char={char} colour={colour} />

@@ -8,8 +8,7 @@ import {
   useSyncExternalStore,
   type KeyboardEvent,
 } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadMotion } from "@/components/motion/gsap";
 import { guardReveal } from "@/components/motion/rescue";
 import { LightPip } from "@/components/light-pip";
 import { cn } from "@/lib/utils";
@@ -20,11 +19,10 @@ import {
 } from "@/components/lighthouse-illustration";
 import { buildSegments, keyframeBody } from "@/lib/lights";
 import {
-  INDIA_LANDMASS,
   MAP_HEIGHT,
   MAP_POINTS,
   MAP_WIDTH,
-} from "@/lib/india-map.generated";
+} from "@/lib/india-points.generated";
 import { emit } from "@/lib/audio/engine";
 import { LIGHTHOUSES, nmToKm, type Lighthouse } from "@/lib/lighthouses";
 import { animationName, parseCharacteristic, phaseOf } from "@/lib/lights";
@@ -130,6 +128,39 @@ export function CoastMap({
   const svg = useRef<SVGSVGElement>(null);
 
   /**
+   * The coastline is a hundred kilobytes of path data and the first screen
+   * never shows it, so it is fetched when the map comes within a couple of
+   * screens — or once the page is idle, whichever is first, because an
+   * observer is not always told about an anchor jump (see rescue.ts). The
+   * frame, the stations and the list are all here before it; only the land
+   * fades in.
+   */
+  const [land, setLand] = useState<string | null>(null);
+  useEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    let done = false;
+    const fetchLand = () => {
+      if (done) return;
+      done = true;
+      void import("@/lib/india-map.generated").then((m) => setLand(m.INDIA_LANDMASS));
+    };
+    const io = new IntersectionObserver(
+      (entries) => entries.some((e) => e.isIntersecting) && fetchLand(),
+      { rootMargin: "200% 0px" }
+    );
+    io.observe(el);
+    const idle = () => window.setTimeout(fetchLand, 1500);
+    if (document.readyState === "complete") idle();
+    else window.addEventListener("load", idle, { once: true });
+    return () => {
+      done = true;
+      io.disconnect();
+      window.removeEventListener("load", idle);
+    };
+  }, []);
+
+  /**
    * How much the tags are scaled up so a name is never drawn under
    * MIN_LABEL_PX, however small the map is on screen. The map is letterboxed
    * inside its box (a width and a max height), so the drawing scale is the
@@ -227,32 +258,40 @@ export function CoastMap({
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    gsap.registerPlugin(ScrollTrigger);
     const stations = () =>
       Array.from(el.querySelectorAll<SVGGElement>("g[data-station]"));
 
-    const ctx = gsap.context(() => {
-      const west = stations().sort(
-        (a, b) => Number(a.dataset.x) - Number(b.dataset.x)
-      );
-      if (!west.length) return;
+    let undo = () => {};
+    let gone = false;
+    void loadMotion().then(({ gsap }) => {
+      if (gone) return;
+      const ctx = gsap.context(() => {
+        const west = stations().sort(
+          (a, b) => Number(a.dataset.x) - Number(b.dataset.x)
+        );
+        if (!west.length) return;
 
-      gsap.from(west, {
-        opacity: 0,
-        scale: 0.35,
-        transformOrigin: "50% 50%",
-        duration: 0.55,
-        ease: "power2.out",
-        stagger: 0.062,
-        scrollTrigger: { trigger: el, start: "top 78%", once: true },
-      });
-    }, el);
+        gsap.from(west, {
+          opacity: 0,
+          scale: 0.35,
+          transformOrigin: "50% 50%",
+          duration: 0.55,
+          ease: "power2.out",
+          stagger: 0.062,
+          scrollTrigger: { trigger: el, start: "top 78%", once: true },
+        });
+      }, el);
 
-    const release = guardReveal(el, stations);
+      const release = guardReveal(gsap, el, stations);
+      undo = () => {
+        release();
+        ctx.revert();
+      };
+    });
 
     return () => {
-      release();
-      ctx.revert();
+      gone = true;
+      undo();
     };
   }, []);
 
@@ -282,13 +321,17 @@ export function CoastMap({
           </filter>
         </defs>
 
-        <path d={INDIA_LANDMASS} fillRule="nonzero" fill={LAND} />
-        <path
-          d={INDIA_LANDMASS}
-          fillRule="nonzero"
-          fill={LAND}
-          filter="url(#coast-edge)"
-        />
+        {land && (
+          <g className="coast-land">
+            <path d={land} fillRule="nonzero" fill={LAND} />
+            <path
+              d={land}
+              fillRule="nonzero"
+              fill={LAND}
+              filter="url(#coast-edge)"
+            />
+          </g>
+        )}
 
         {LIGHTHOUSES.map((l, i) => {
           const p = MAP_POINTS[l.id as keyof typeof MAP_POINTS];

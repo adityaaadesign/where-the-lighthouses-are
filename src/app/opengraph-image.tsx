@@ -1,16 +1,18 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { decompress } from "wawoff2";
 
 /**
  * The link preview: the wordmark on the hero's night sky, rendered at build
  * time and served as a static PNG.
  *
- * Satori reads TTF/OTF/WOFF but not the WOFF2 the site ships, so the four
- * faces are here again as TTF, each cut to exactly the glyphs drawn below
- * (a few kilobytes apiece). They are the same cuts the page uses. Change the
- * copy and re-subset them from the site's own files — the glyphs that are not
- * in the subset will simply not draw.
+ * Satori reads TTF/OTF/WOFF but not WOFF2. The two Indian Type Foundry faces
+ * are decoded from the site's own files at build time, untouched — their
+ * licence is the foundry's, so no altered copy of them is kept here. The two
+ * Google faces (OFL) are committed under fonts/og as TTF cut to exactly the
+ * glyphs drawn below; change the copy and re-cut them, or the new glyphs will
+ * not draw.
  */
 export const alt =
   "Coastlight — the wordmark on a night sky, above the line “Ever wondered where India’s lighthouses are?”";
@@ -19,6 +21,8 @@ export const contentType = "image/png";
 
 const font = (file: string) =>
   readFile(join(process.cwd(), "src/app/fonts/og", file));
+const woff2 = async (file: string) =>
+  Buffer.from(await decompress(await readFile(join(process.cwd(), "src/app/fonts", file))));
 
 /** A seeded scatter of stars, so the image is the same on every build. */
 function seeded(seed: number) {
@@ -44,9 +48,9 @@ const STARS = Array.from({ length: 110 }, () => {
 
 export default async function Image() {
   const [coast, light, sub, label] = await Promise.all([
-    font("clash-display-500.ttf"),
+    woff2("clash-display-500.woff2"),
     font("plus-jakarta-sans-300-italic.ttf"),
-    font("gambetta-400-italic.ttf"),
+    woff2("gambetta-400-italic.woff2"),
     font("inter-400.ttf"),
   ]);
 

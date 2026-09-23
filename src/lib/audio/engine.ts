@@ -1,4 +1,4 @@
-import { Howl, Howler } from "howler";
+import type { Howl } from "howler";
 import {
   CATEGORIES,
   CUES,
@@ -6,7 +6,7 @@ import {
   type Category,
   type CueId,
 } from "@/lib/audio/cues";
-import { BED_DEFAULT, BedPlayer, type Bed } from "@/lib/audio/bed";
+import type { Bed, BedPlayer } from "@/lib/audio/bed";
 
 /**
  * The audio manager.
@@ -85,6 +85,39 @@ let voices = 0;
 const cueVoices = new Map<CueId, number>();
 
 /* -------------------------------------------------------------------------
+ * The voice
+ *
+ * Howler and the bed synthesiser — the part that actually makes sound — are
+ * fetched the first time sound is wanted, not with the page. Most visitors
+ * never switch it on, and until someone does, every cue is refused by
+ * claim() long before it would need a Howl. The state, the preference and
+ * the throttling policy are all here from the start; only the voice waits.
+ * ---------------------------------------------------------------------- */
+
+type Voice = {
+  Howl: typeof import("howler").Howl;
+  Howler: typeof import("howler").Howler;
+  BedPlayer: typeof BedPlayer;
+  bed: Bed;
+};
+
+let voice: Voice | null = null;
+let voicing: Promise<Voice> | null = null;
+
+function loadVoice(): Promise<Voice> {
+  voicing ??= Promise.all([import("howler"), import("@/lib/audio/bed")]).then(
+    ([h, b]) => {
+      voice = { Howl: h.Howl, Howler: h.Howler, BedPlayer: b.BedPlayer, bed: b.BED_DEFAULT };
+      // The master takes the state's word from the moment it exists: silent
+      // unless sound is both wanted and armed.
+      voice.Howler.volume(audible() ? state.master : 0);
+      return voice;
+    }
+  );
+  return voicing;
+}
+
+/* -------------------------------------------------------------------------
  * State, and who is watching it
  * ---------------------------------------------------------------------- */
 
@@ -104,7 +137,7 @@ function audible() {
 
 function commit(next: Partial<State>) {
   state = { ...state, ...next };
-  Howler.volume(audible() ? state.master : 0);
+  voice?.Howler.volume(audible() ? state.master : 0);
   applyAmbientLevel();
   try {
     const { enabled, master, levels, ambient } = state;
@@ -130,8 +163,9 @@ export function restore() {
   // Hold the master at zero from the very first frame. The guard in emit()
   // already refuses to play while inaudible, but leaving Howler's master at its
   // default 1 means anything that ever slips past that guard arrives at full
-  // volume. Belt and braces, on the one thing you cannot take back.
-  Howler.volume(0);
+  // volume. Belt and braces, on the one thing you cannot take back. (Before
+  // the voice has loaded there is nothing to hold; loadVoice() sets it.)
+  voice?.Howler.volume(0);
   try {
     const raw = localStorage.getItem(STORE);
     if (!raw) return;
@@ -158,8 +192,11 @@ export function arm() {
   if (state.enabled) {
     // A returning visitor arrives with sound already on, so the warm-up that
     // normally happens when the control is pressed has to happen here instead.
-    warm();
-    if (state.ambient) setAmbient(true);
+    void loadVoice().then(() => {
+      if (!state.enabled) return;
+      warm();
+      if (state.ambient) setAmbient(true);
+    });
   }
 }
 
@@ -168,6 +205,9 @@ export function arm() {
  * ---------------------------------------------------------------------- */
 
 function load(id: CueId): Howl | null {
+  // No voice yet, no Howl: the cue is dropped. Anything that wants sound has
+  // already asked for the voice (setEnabled, arm, preloadEssential).
+  if (!voice) return null;
   if (missing.has(id)) return null;
   // Muted cues cost nothing: no fetch, no decode.
   if ((volOverride.get(id) ?? CUES[id].volume) <= 0 || CUES[id].src.length === 0) return null;
@@ -176,7 +216,7 @@ function load(id: CueId): Howl | null {
 
   const spec = CUES[id];
   const override = srcOverride.get(id);
-  const howl = new Howl({
+  const howl = new voice.Howl({
     src: override ? [override] : spec.src,
     // A blob URL has no extension for Howler to read the codec from.
     ...(override ? { format: ["wav"] } : {}),
@@ -203,7 +243,9 @@ function load(id: CueId): Howl | null {
 
 /** Fetch the handful of cues that have to answer with no delay. */
 export function preloadEssential() {
-  for (const id of ESSENTIAL) load(id);
+  void loadVoice().then(() => {
+    for (const id of ESSENTIAL) load(id);
+  });
 }
 
 /** Warm a cue before it is first needed, without playing it. */
@@ -320,6 +362,10 @@ function hold(howl: Howl, sid: number, id: CueId) {
 }
 
 export function emit(id: CueId, opts: PlayOptions = {}) {
+  if (!voice) {
+    if (audible()) void loadVoice();
+    return;
+  }
   if (!claim(id, Boolean(opts.force))) return;
 
   const howl = load(id);
@@ -357,6 +403,7 @@ export function emitMoving(
   ms: number,
   gain = 1
 ) {
+  if (!voice) return;
   if (!claim(id, false)) return;
 
   const howl = load(id);
@@ -388,7 +435,8 @@ export function emitMoving(
  * they govern every cue.
  */
 let bedPlayer: BedPlayer | null = null;
-let bedParams: Bed = BED_DEFAULT;
+/** Set only by the sound lab; otherwise the shipped bed (BED_DEFAULT). */
+let bedParams: Bed | null = null;
 
 function ambientTarget() {
   return state.levels.ambient;
@@ -408,12 +456,22 @@ export function setAmbient(on: boolean) {
   commit({ ambient: on });
   if (!on) return stopBed();
   if (!audible() || prefersQuiet() || bedPlayer) return;
+  if (!voice) {
+    void loadVoice().then(() => state.ambient && setAmbient(true));
+    return;
+  }
+  const { Howler } = voice;
   // Howler.volume() is what makes Howler build its AudioContext.
   Howler.volume(Howler.volume());
   const ctx = Howler.ctx;
   if (!ctx) return;
   void ctx.resume();
-  bedPlayer = new BedPlayer(ctx, Howler.masterGain, bedParams, ambientTarget());
+  bedPlayer = new voice.BedPlayer(
+    ctx,
+    Howler.masterGain,
+    bedParams ?? voice.bed,
+    ambientTarget()
+  );
 }
 
 /** Retune the bed while it plays. For the development sound lab. */
@@ -442,9 +500,14 @@ export function setEnabled(on: boolean) {
   commit({ enabled: on, armed: true });
 
   if (on) {
-    warm();
-    emit("transition", { force: true, gain: 0.7 });
-    if (state.ambient) setAmbient(true);
+    // The first time, this waits a beat for the voice to arrive; the switch
+    // itself has already changed state and redrawn.
+    void loadVoice().then(() => {
+      if (!state.enabled) return;
+      warm();
+      emit("transition", { force: true, gain: 0.7 });
+      if (state.ambient) setAmbient(true);
+    });
   } else {
     // Stop everything that is in flight, gently. Turning sound off has to be
     // instant in intent and smooth in fact.

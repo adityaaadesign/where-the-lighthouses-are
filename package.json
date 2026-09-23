@@ -45,6 +45,7 @@
     "topojson-server": "^3.0.1",
     "topojson-simplify": "^3.0.3",
     "typescript": "^5",
+    "wawoff2": "^2.0.1",
     "world-atlas": "^2.0.2"
   }
 }

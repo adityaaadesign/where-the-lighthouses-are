@@ -134,9 +134,11 @@ function pressCue(el: Element): CueId | null {
 export function UiSounds() {
   useEffect(() => {
     restore();
-    // Only the nine short cues that must answer with no delay — forty-odd
-    // kilobytes. Nothing larger is fetched until sound is actually switched on.
-    preloadEssential();
+    // Nothing is fetched for someone who has not asked for sound. A returning
+    // visitor who left it on gets the nine short cues that must answer with no
+    // delay (forty-odd kilobytes); everyone else gets them from setEnabled()
+    // the moment they switch it on, and not before.
+    if (getState().enabled) preloadEssential();
 
     let lastHovered: Element | null = null;
     /** Sliders, remembered by element, so a drag ticks at notches not pixels. */

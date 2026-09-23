@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { loadMotion } from "@/components/motion/gsap";
 import { guardReveal } from "@/components/motion/rescue";
 
 type Dir = "up" | "left" | "right" | "scale";
 
-const FROM: Record<Dir, gsap.TweenVars> = {
+const FROM: Record<Dir, Record<string, number>> = {
   up: { y: 46 },
   left: { x: -40 },
   right: { x: 40 },
@@ -49,32 +47,41 @@ export function Reveal({
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    gsap.registerPlugin(ScrollTrigger);
+    // Until GSAP arrives the content simply stands where it is, visible. The
+    // from-state is only ever applied by the tween that will undo it.
+    let undo = () => {};
+    let gone = false;
+    void loadMotion().then(({ gsap }) => {
+      if (gone) return;
+      const ctx = gsap.context(() => {
+        const targets = selector
+          ? el.querySelectorAll(selector)
+          : (Array.from(el.children) as Element[]);
+        if (!targets.length) return;
 
-    const ctx = gsap.context(() => {
-      const targets = selector
-        ? el.querySelectorAll(selector)
-        : (Array.from(el.children) as Element[]);
-      if (!targets.length) return;
+        gsap.from(targets, {
+          opacity: 0,
+          duration: 0.9,
+          ease: "power3.out",
+          stagger,
+          delay,
+          ...FROM[dir],
+          scrollTrigger: { trigger: el, start: "top 84%", once: true },
+        });
+      }, el);
 
-      gsap.from(targets, {
-        opacity: 0,
-        duration: 0.9,
-        ease: "power3.out",
-        stagger,
-        delay,
-        ...FROM[dir],
-        scrollTrigger: { trigger: el, start: "top 84%", once: true },
-      });
-    }, el);
-
-    const release = guardReveal(el, () =>
-      selector ? el.querySelectorAll(selector) : el.children
-    );
+      const release = guardReveal(gsap, el, () =>
+        selector ? el.querySelectorAll(selector) : el.children
+      );
+      undo = () => {
+        release();
+        ctx.revert();
+      };
+    });
 
     return () => {
-      release();
-      ctx.revert();
+      gone = true;
+      undo();
     };
   }, [dir, stagger, delay, selector]);
 
@@ -88,6 +95,11 @@ export function Reveal({
 /**
  * Something that leans toward the pointer before you reach it. Used sparingly —
  * on the two or three things the page actually wants you to press.
+ *
+ * No animation library: the lean follows the pointer on a short ease, and the
+ * release settles back on an overshooting curve, which is the spring the eye
+ * reads. It is the one piece of motion in the hero, so it was not worth
+ * shipping a physics engine with the first screen for it.
  */
 export function Magnetic({
   children,
@@ -99,29 +111,34 @@ export function Magnetic({
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 260, damping: 18, mass: 0.5 });
-  const sy = useSpring(y, { stiffness: 260, damping: 18, mass: 0.5 });
+
+  const lean = (x: number, y: number, settle: boolean) => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.transition = settle
+      ? "transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1)"
+      : "transform 180ms cubic-bezier(0.16, 1, 0.3, 1)";
+    el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  };
 
   return (
-    <motion.span
+    <span
       ref={ref}
       className={className}
-      style={{ x: sx, y: sy, display: "inline-block" }}
+      style={{ display: "inline-block" }}
       onPointerMove={(e) => {
         const el = ref.current;
-        if (!el) return;
+        if (!el || e.pointerType !== "mouse") return;
         const r = el.getBoundingClientRect();
-        x.set((e.clientX - (r.left + r.width / 2)) * strength);
-        y.set((e.clientY - (r.top + r.height / 2)) * strength);
+        lean(
+          (e.clientX - (r.left + r.width / 2)) * strength,
+          (e.clientY - (r.top + r.height / 2)) * strength,
+          false
+        );
       }}
-      onPointerLeave={() => {
-        x.set(0);
-        y.set(0);
-      }}
+      onPointerLeave={() => lean(0, 0, true)}
     >
       {children}
-    </motion.span>
+    </span>
   );
 }
