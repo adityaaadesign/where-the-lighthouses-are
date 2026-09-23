@@ -81,8 +81,10 @@ asset. The dev sound lab renders the same recipes live.
 - The exceptions earn it: the map pans a station by its longitude, Night Watch
   answers with success/error, and the R3F scene sounds the beam when it is
   actually about to point at the camera.
-- Nothing is heard until sound is switched on **and** a gesture has happened on
-  the page. Reduced motion silences the unattended cues (scroll, sea, beam) and
+- Sound is **on by default**, but nothing is heard until the first real gesture
+  (pointerdown or keydown) arms the page — browsers refuse audio before one. A
+  visitor who switches it off is remembered (`coastlight.audio.v3`; the key was
+  bumped because every v2 visit had stored `enabled:false` unchosen). Reduced motion silences the unattended cues (scroll, sea, beam) and
   leaves the ones that answer a press, because that is feedback.
 - The background has no file: `src/lib/audio/bed.ts` synthesises it live
   (sea, foam, wind, a minor drone, a foghorn) through Howler's context and

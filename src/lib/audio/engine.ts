@@ -40,7 +40,12 @@ type State = {
   ambient: boolean;
 };
 
-const STORE = "coastlight.audio.v2";
+/**
+ * v3: sound became on by default. Every earlier visit wrote enabled:false into
+ * v2 without anyone choosing it (arming the page commits state), so reading v2
+ * would have kept the old default for everyone who had ever been here.
+ */
+const STORE = "coastlight.audio.v3";
 
 /**
  * How many sounds may be in flight at once across the whole site. Eight is
@@ -61,7 +66,10 @@ const DEFAULT_LEVELS: Record<Category, number> = {
 };
 
 let state: State = {
-  enabled: false,
+  // On by default. Nothing is heard until the first real gesture arms the page
+  // (browsers refuse audio before one), and a visitor who switches it off is
+  // remembered.
+  enabled: true,
   armed: false,
   master: DEFAULT_MASTER,
   levels: { ...DEFAULT_LEVELS },

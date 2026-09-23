@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { useAudio } from "@/components/audio/audio-provider";
 import { loadMotion } from "@/components/motion/gsap";
 import { Magnetic } from "@/components/motion/reveal";
 import { approach } from "@/components/optic/three/approach";
@@ -38,7 +37,6 @@ const DRIVER = "Fl(3) W 20s";
 export function CoastlightHero() {
   const root = useRef<HTMLElement>(null);
   const reserve = useRef<HTMLDivElement>(null);
-  const { enabled } = useAudio();
   const [scene, setScene] = useState(false);
   const [lit, setLit] = useState(false);
 
@@ -202,26 +200,11 @@ export function CoastlightHero() {
             </Magnetic>
           </div>
 
-          {/* A pointer to the switch, not a second one: the only sound control
-              on the site is the pill in the bottom-left corner. */}
-          <p
-            aria-live="polite"
-            className="hero-cta mt-5 font-mono text-xs tracking-[0.2em] text-foreground uppercase"
-          >
-            {/* The one line on the page the site most wants read, so it is the
-                largest label here and at full strength rather than muted. */}
-            {enabled ? (
-              <span className="text-lamp">Sound on · listen to the coast</span>
-            ) : (
-              <>
-                Best experienced with sound on
-                <span className="hidden sm:inline"> · switch, bottom left</span>
-                {/* Too long for one line on a phone; broken where it reads. */}
-                <span className="mt-1.5 block text-muted-foreground sm:hidden">
-                  Switch, bottom left
-                </span>
-              </>
-            )}
+          {/* The one line on the page the site most wants read, so it is the
+              largest label here and at full strength rather than muted. Sound
+              is on by default, so this is a promise, not an instruction. */}
+          <p className="hero-cta mt-5 font-mono text-xs tracking-[0.2em] text-foreground uppercase">
+            Best experienced with audio
           </p>
         </div>
       </section>
