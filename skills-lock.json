@@ -61,6 +61,12 @@
       "skillPath": "skills/diagram-design/SKILL.md",
       "computedHash": "712734c3eb4fc4bc6f318802edd2416bc9cb6a8c0cb5c361b3ba2e6965c16f6e"
     },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "106acf230014cbb43ca34e6410371321b56ca742f9ee0442e8ec05bf02eb0384"
+    },
     "frontend-slides": {
       "source": "zarazhangrui/frontend-slides",
       "sourceType": "github",
