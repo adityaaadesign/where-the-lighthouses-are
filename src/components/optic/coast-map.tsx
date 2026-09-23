@@ -359,7 +359,7 @@ export function CoastMap({
                 data-sfx-press="off"
                 onClick={() => choose(l.id)}
                 className={cn(
-                  "pill flex min-h-11 w-full items-center gap-2.5 border px-3.5 py-2 text-left font-mono text-[length:var(--text-fine)] transition-colors",
+                  "pill flex min-h-11 w-full items-center gap-2.5 border px-3.5 py-2 text-left font-mono text-[length:var(--text-body)] transition-colors",
                   on
                     ? "border-lamp bg-lamp/[0.14] text-lamp"
                     : "border-border text-foreground hover:border-lamp/50 hover:bg-lamp/[0.08]"

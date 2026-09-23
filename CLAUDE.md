@@ -104,7 +104,7 @@ type lab and written into the unlayered "TYPE ROLES" block of `globals.css`:
 | Wordmark "light" | Plus Jakarta Sans 300 italic | `--font-light` |
 | Hero line | Gambetta 400 italic | `--font-sub` |
 | Body | Archivo | `--font-sans` |
-| Labels & figures | Inter 275, tracked 0.105em | `--font-mono` |
+| Labels & figures | Inter 400, tracked 0.105em | `--font-mono` |
 
 The Google faces come through `next/font/google` (downloaded at build, served
 from this origin); Clash Display and Gambetta are Indian Type Foundry faces
@@ -116,6 +116,10 @@ line up.
 - Role sizes are scaled by redefining the `--text-*` tokens on the role's own
   elements (headings ×0.95, reading text ×0.92, labels ×0.81). Inline
   `clamp()` sizes were multiplied by hand to match; keep them in step.
+- **Nothing is set under 11px, at any width.** `--text-min` is the floor and
+  the role scales clamp to it rather than going under it. Labels were Inter
+  275 at 8–10px and were the least legible text on the page; they are 400 now.
+  The map scales its name tags so they never render under 11px either.
 - **Headings are never italic.** Emphasis comes from the lamp colour. An
   italicised word inside an upright heading is the loudest signal that a page
   was generated rather than designed; it was here four times. Italic is allowed

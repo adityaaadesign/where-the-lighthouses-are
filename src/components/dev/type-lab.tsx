@@ -136,7 +136,7 @@ const ROLES: Role[] = [
   { id: "light", label: "Wordmark · “light”", sel: ".hero-light", follows: "Plus Jakarta Sans (ships)", ships: { face: "jakarta", w: 300, t: -0.02, lh: 1.2 } },
   { id: "sub", label: "Hero line", sel: ".hero-sub", follows: "Gambetta (ships)", ships: { face: "gambetta", w: 400, t: 0, lh: 1.25 } },
   { id: "body", label: "Body text", sel: "p, li, dd, blockquote", token: "--font-sans", follows: "Archivo (ships)", ships: { face: "archivo", w: 400, t: 0, lh: 1.6 } },
-  { id: "mono", label: "Labels & figures (mono)", sel: ".font-mono, code, kbd", token: "--font-mono", follows: "Inter (ships)", ships: { face: "inter", w: 275, t: 0.105, lh: 1.4 } },
+  { id: "mono", label: "Labels & figures (mono)", sel: ".font-mono, code, kbd", token: "--font-mono", follows: "Inter (ships)", ships: { face: "inter", w: 400, t: 0.105, lh: 1.4 } },
 ];
 
 type Style = "auto" | "normal" | "italic";

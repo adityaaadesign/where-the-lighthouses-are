@@ -140,7 +140,10 @@
   --sidebar-ring: rgba(255, 214, 138, 0.4);
 
   /* --- Type scale --------------------------------------------------------- */
-  --text-meta: 0.625rem; /* mono labels, corners */
+  /* The floor. Nothing on the site is set smaller than this, at any width —
+     the role scales below clamp to it rather than going under it. */
+  --text-min: 0.6875rem;
+  --text-meta: 0.6875rem; /* mono labels, corners */
   --text-fine: 0.8125rem;
   --text-body: 0.9375rem;
   --text-lead: 1.0625rem;
@@ -269,22 +272,24 @@ h3 {
   --text-body: calc(0.9375rem * 0.95);
 }
 
-/* Reading text: Archivo, at 0.92 of the scale. */
+/* Reading text: Archivo, at 0.92 of the scale, never under the floor. */
 :is(p, li, dd, blockquote) {
   --text-lead: calc(1.0625rem * 0.92);
   --text-body: calc(0.9375rem * 0.92);
   --text-fine: calc(0.8125rem * 0.92);
-  --text-meta: calc(0.625rem * 0.92);
+  --text-meta: var(--text-min);
 }
 
-/* Labels and figures: Inter, hairline-light, spaced, at 0.81 of the scale. */
+/* Labels and figures: Inter, regular, spaced, at 0.81 of the scale — but
+   never under the floor. They were hairline (275) and smaller; at 8–10px on
+   this ground that was the least legible text on the page. */
 .font-mono {
-  font-weight: 275;
+  font-weight: 400;
   letter-spacing: 0.105em;
   line-height: 1.4;
   --text-body: calc(0.9375rem * 0.81);
-  --text-fine: calc(0.8125rem * 0.81);
-  --text-meta: calc(0.625rem * 0.81);
+  --text-fine: max(var(--text-min), calc(0.8125rem * 0.81));
+  --text-meta: var(--text-min);
 }
 
 /* The wordmark: Clash Display, then Plus Jakarta Sans in italic. */

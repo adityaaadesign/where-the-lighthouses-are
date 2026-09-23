@@ -20,7 +20,7 @@ import "./globals.css";
  *   light     Plus Jakarta Sans    "light", 300 italic
  *   sub       Gambetta             the hero line, 400 italic
  *   sans      Archivo              everything you read
- *   mono      Inter                labels and figures, at 275
+ *   mono      Inter                labels and figures, at 400, never under 11px
  *
  * All self-hosted: the Google faces are downloaded at build time by next/font,
  * and the two Fontshare faces (Indian Type Foundry) are committed as woff2 and

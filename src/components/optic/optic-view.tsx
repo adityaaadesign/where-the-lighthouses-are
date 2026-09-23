@@ -174,7 +174,7 @@ export function OpticView() {
                 >
                   {chip.text}
                 </span>
-                <span className="mt-2 block font-mono text-[8.1px] tracking-[0.18em] text-muted-foreground uppercase">
+                <span className="mt-2 block font-mono text-[length:var(--text-meta)] tracking-[0.18em] text-muted-foreground uppercase">
                   {chip.role}
                 </span>
               </button>

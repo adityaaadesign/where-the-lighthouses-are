@@ -169,15 +169,20 @@ export function CoastlightHero() {
             on the site is the pill in the bottom-left corner. */}
         <p
           aria-live="polite"
-          className="hero-cta mt-5 font-mono text-[length:var(--text-meta)] tracking-[0.2em] text-muted-foreground uppercase"
+          className="hero-cta mt-5 font-mono text-xs tracking-[0.2em] text-foreground uppercase"
         >
+          {/* The one line on the page the site most wants read, so it is the
+              largest label here and at full strength rather than muted. */}
           {enabled ? (
-            <span className="text-lamp/90">Sound on · listen to the coast</span>
+            <span className="text-lamp">Sound on · listen to the coast</span>
           ) : (
             <>
               Best experienced with sound on
               <span className="hidden sm:inline"> · switch, bottom left</span>
-              <span className="sm:hidden"> · bottom left</span>
+              {/* Too long for one line on a phone; broken where it reads. */}
+              <span className="mt-1.5 block text-muted-foreground sm:hidden">
+                Switch, bottom left
+              </span>
             </>
           )}
         </p>

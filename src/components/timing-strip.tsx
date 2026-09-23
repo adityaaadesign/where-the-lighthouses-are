@@ -69,7 +69,7 @@ export function TimingStrip({
         />
       </span>
 
-      <span className="absolute inset-y-0 right-0 flex items-center bg-gradient-to-l from-black/70 via-black/50 to-transparent pr-2 pl-6 font-mono text-[7.3px] tracking-[0.14em] text-muted-foreground tabular-nums">
+      <span className="absolute inset-y-0 right-0 flex items-center bg-gradient-to-l from-black/70 via-black/50 to-transparent pr-2 pl-6 font-mono text-[length:var(--text-meta)] tracking-[0.14em] text-muted-foreground tabular-nums">
         {c.period}s
       </span>
     </div>
