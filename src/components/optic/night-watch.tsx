@@ -104,8 +104,8 @@ export function NightWatch() {
           not the puzzle — so it reads quieter and narrower than the lamp. */}
       <div className="flex flex-col items-center gap-5 py-10">
         <LightPip notation={answer.characteristic} size={58} />
-        <div className="w-full" style={{ maxWidth: 420, opacity: 0.72 }}>
-          <TimingStrip notation={answer.characteristic} className="h-9 w-full" />
+        <div className="w-full" style={{ maxWidth: 420 }}>
+          <TimingStrip notation={answer.characteristic} quiet className="h-9 w-full" />
         </div>
       </div>
 

@@ -174,7 +174,7 @@ export function OpticView() {
                 >
                   {chip.text}
                 </span>
-                <span className="mt-2 block font-mono text-[8.1px] tracking-[0.18em] text-muted-foreground/80 uppercase">
+                <span className="mt-2 block font-mono text-[8.1px] tracking-[0.18em] text-muted-foreground uppercase">
                   {chip.role}
                 </span>
               </button>
@@ -200,7 +200,7 @@ export function OpticView() {
                 {describeCharacteristic(notation)}
               </p>
             )}
-            <p className="mt-4 text-[length:var(--text-meta)] tracking-[0.18em] text-muted-foreground/60 uppercase">
+            <p className="mt-4 text-[length:var(--text-meta)] tracking-[0.18em] text-muted-foreground uppercase">
               {open
                 ? "Press it again to hear the whole thing"
                 : "Press a piece to pull it apart"}

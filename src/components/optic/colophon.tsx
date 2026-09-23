@@ -129,7 +129,7 @@ export function Colophon() {
                     phase={phaseOf(i, c.period)}
                     size={8}
                   />
-                  <span className="font-mono text-[length:var(--text-fine)] tracking-[0.1em] text-muted-foreground/70">
+                  <span className="font-mono text-[length:var(--text-fine)] tracking-[0.1em] text-muted-foreground">
                     {l.name}
                   </span>
                 </span>
@@ -140,7 +140,7 @@ export function Colophon() {
 
         <div className="mt-14 flex flex-col gap-5 border-t border-border pt-7 sm:flex-row sm:items-center sm:justify-between">
           <SoundControl />
-          <div className="flex flex-col gap-2 font-mono text-[length:var(--text-fine)] tracking-[0.18em] text-muted-foreground/60 uppercase sm:flex-row sm:items-center sm:gap-7">
+          <div className="flex flex-col gap-2 font-mono text-[length:var(--text-fine)] tracking-[0.18em] text-muted-foreground uppercase sm:flex-row sm:items-center sm:gap-7">
             <span>Coastlight · {LIGHTHOUSES.length} stations</span>
             {/* The faces are free, but the foundry should still be named. */}
             <span>Clash Display &amp; Gambetta · Indian Type Foundry</span>
