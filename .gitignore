@@ -55,3 +55,7 @@ next-env.d.ts
 !.claude/skills/agentation-self-driving/
 
 .vercel
+
+# Indian Type Foundry faces: free to self-host, not to redistribute.
+# scripts/get-fonts.mjs fetches them before dev and build.
+/src/app/fonts/*.woff2

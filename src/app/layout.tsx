@@ -22,8 +22,9 @@ import "./globals.css";
  *   mono      Inter                labels and figures, at 400, never under 11px
  *
  * All self-hosted: the Google faces are downloaded at build time by next/font,
- * and the two Fontshare faces (Indian Type Foundry) are committed as woff2 and
- * cut to the single weight and style each is used at.
+ * and the two Fontshare faces (Indian Type Foundry) are fetched as woff2 by
+ * scripts/get-fonts.mjs, because their licence does not allow committing them.
+ * Each is the single weight and style it is used at.
  *
  * Only what the first screen draws is preloaded: the wordmark's two faces,
  * the hero line, and Inter for the labels over it. Bricolage (headings) first

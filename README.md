@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Coastlight: where the lighthouses are
 
-## Getting Started
+An interactive map of fifteen working lighthouses on the Indian coast. Each one blinks in its own real rhythm.
 
-First, run the development server:
+**[See it live](https://where-the-lighthouses-are.vercel.app)** (best experienced with audio)
+
+[![The Coastlight wordmark on a night sky, above the line "Ever wondered where India's lighthouses are?"](docs/cover.png)](https://where-the-lighthouses-are.vercel.app)
+
+## What it does
+
+Sailors tell lighthouses apart by how they flash. Charts write that rhythm in a short code: `Fl(3) W 20s` means three white flashes every twenty seconds. This site reads the code and plays it back.
+
+- **The coast:** pick a lighthouse from Dwarka to Sagar Island and see its tower, its light and a note about it.
+- **The decoder:** takes the code apart one piece at a time, in plain English.
+- **The optic:** the lens seen head-on, with its beams and a timing strip on the same clock.
+- **Night watch:** a five-round game where you match a blinking light to its code.
+
+## How it works
+
+- **One parser runs every light.** [`src/lib/lights.ts`](src/lib/lights.ts) turns the code into on and off segments. The CSS animations, the timing strips, the 3D beam and the written description all come from those segments.
+- **The map is made at build time.** [`scripts/build-map.mjs`](scripts/build-map.mjs) turns the coordinates and boundary into plain SVG paths, so no mapping library is sent to the browser.
+- **The towers are drawn from data.** Shape, bands and height come from each lighthouse's record.
+- **The sound is synthesised.** [`src/lib/audio/recipes.ts`](src/lib/audio/recipes.ts) holds the recipes for 27 short cues. The sea, wind, drone and foghorn are generated live in the browser.
+
+You can use it with a keyboard, and it follows the reduced motion setting.
+
+Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, React Three Fiber, GSAP and Howler.
+
+## Run it
+
+You need Node.js 20.9 or later.
 
 ```bash
+git clone https://github.com/adityaaadesign/where-the-lighthouses-are.git
+cd where-the-lighthouses-are
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000. The first run downloads two fonts from Fontshare, because their licence doesn't allow them to be stored in this repository.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## About the data
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Not for navigation.** Light rhythms, heights and ranges are best-effort and have not been checked against the current DGLL List of Lights.
 
-## Learn More
+The map uses the official Indian depiction of the boundary.
 
-To learn more about Next.js, take a look at the following resources:
+## Credits
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Designed and built by [Aditya](https://github.com/adityaaadesign), with [Claude Code](https://claude.com/claude-code).
+- Clash Display and Gambetta by Indian Type Foundry, used under the [ITF Free Font License](https://www.fontshare.com/licenses/itf-ffl).
+- Boundary data from [udit-001/india-maps-data](https://github.com/udit-001/india-maps-data), which collects it from public sources.

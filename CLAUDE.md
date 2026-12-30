@@ -110,8 +110,10 @@ type lab and written into the unlayered "TYPE ROLES" block of `globals.css`:
 
 The Google faces come through `next/font/google` (downloaded at build, served
 from this origin); Clash Display and Gambetta are Indian Type Foundry faces
-committed in `src/app/fonts/`, each cut to the one weight and style it is used
-at — so they have no other weights to give. `--font-mono` is a name kept for
+fetched into `src/app/fonts/` by `scripts/get-fonts.mjs` before every dev and
+build, one weight and style each — so they have no other weights to give. **Never
+commit them:** their licence forbids redistribution, repositories included, and
+this repo is public. `--font-mono` is a name kept for
 the role; the face is not monospaced, so use `tabular-nums` where digits must
 line up.
 
