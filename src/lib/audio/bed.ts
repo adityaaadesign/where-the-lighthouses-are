@@ -144,11 +144,11 @@ export const RHYTHMS: Rhythm[] = [
   },
   {
     id: "kanyakumari",
-    label: "Kanyakumari’s light · Fl(3) 20s",
+    label: "Kanyakumari’s light · Fl(2) 20s",
     about:
-      "The lighthouse at the tip of India, as music: three flashes climbing the chord, then a long dark held low. Twenty seconds a cycle at 60 bpm — its real timing.",
+      "The lighthouse at the tip of India, as music: two flashes climbing the chord, then a long dark held low. Twenty seconds a cycle at 60 bpm — its real timing.",
     tempo: 60,
-    steps: lightRhythm("Fl(3) W 20s"),
+    steps: lightRhythm("Fl(2) W 20s"),
   },
 ];
 

@@ -67,6 +67,32 @@ function Bands({
   if (style === "plain") return null;
   const top = GROUND - h;
 
+  // Bare stone: the whole tower takes the colour, softly enough to keep its
+  // shading.
+  if (style === "unpainted") {
+    return (
+      <rect
+        x={0}
+        y={top}
+        width={VB_W}
+        height={h}
+        fill={colour}
+        opacity={0.6}
+        clipPath={`url(#${clipId})`}
+      />
+    );
+  }
+
+  // One painted band, and a dark base below it.
+  if (style === "single") {
+    return (
+      <g clipPath={`url(#${clipId})`}>
+        <rect x={0} y={top + h * 0.34} width={VB_W} height={h * 0.26} fill={colour} />
+        <rect x={0} y={GROUND - h * 0.14} width={VB_W} height={h * 0.14} fill="#1B222A" />
+      </g>
+    );
+  }
+
   if (style === "horizontal") {
     const count = 5;
     const band = h / count;

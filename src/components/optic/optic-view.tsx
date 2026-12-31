@@ -12,7 +12,6 @@ import {
   charOf,
   DEFAULT_STATION,
   DEFAULTS,
-  HEX,
   stateFromStation,
   type OpticState,
 } from "@/components/optic/state";
@@ -41,7 +40,7 @@ function chips(
       role: "how many",
       k: c.groups.length > 1 ? "composite" : "group",
     });
-  out.push({ text: c.colours[0], role: "what colour", k: "colour" });
+  out.push({ text: c.colours.join(""), role: "what colour", k: "colour" });
   out.push({ text: `${c.period}s`, role: "how often", k: "period" });
   return out;
 }
@@ -67,7 +66,7 @@ export function OpticView() {
 
   const char = charOf(s);
   const notation = notationOf(char);
-  const tint = s.colour === "W" ? s.tint : HEX[s.colour];
+  const tint = s.tint;
   const station =
     LIGHTHOUSES.find((l) => l.id === s.preset) ??
     LIGHTHOUSES.find((l) => l.id === DEFAULT_STATION)!;
@@ -207,7 +206,10 @@ export function OpticView() {
 
         {/* ---- the instrument ---------------------------------------------- */}
         <div className="pt-2">
+          {/* Keyed so the lamp and the beams restart together. A browser restarts an
+              animation only when its name changes, and the beams keep theirs. */}
           <OpticStage
+            key={station.id}
             char={char}
             tint={tint}
             spread={s.spread}

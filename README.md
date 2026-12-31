@@ -8,7 +8,7 @@ An interactive map of fifteen working lighthouses on the Indian coast. Each one 
 
 ## What it does
 
-Sailors tell lighthouses apart by how they flash. Charts write that rhythm in a short code: `Fl(3) W 20s` means three white flashes every twenty seconds. This site reads the code and plays it back.
+Sailors tell lighthouses apart by how they flash. Charts write that rhythm in a short code: `Fl(2) W 20s` means two white flashes every twenty seconds. This site reads the code and plays it back.
 
 - **The coast:** pick a lighthouse from Dwarka to Sagar Island and see its tower, its light and a note about it.
 - **The decoder:** takes the code apart one piece at a time, in plain English.
@@ -41,7 +41,7 @@ Then open http://localhost:3000. The first run downloads two fonts from Fontshar
 
 ## About the data
 
-**Not for navigation.** Light rhythms, heights and ranges are best-effort and have not been checked against the current DGLL List of Lights.
+**Not for navigation.** In December 2026 every record was checked against published lists: the US NGA List of Lights (Pub. 112, as copied by [mapped.earth](https://mapped.earth)), station records from India's Directorate General of Lighthouses and Lightships, and Russ Rowlett's [Lighthouse Directory](https://www.ibiblio.org/lighthouse/). Those lists sometimes disagree, and lights change. The notes at the top of [`src/lib/lighthouses.ts`](src/lib/lighthouses.ts) say which source each figure uses. The gap between flashes in a group is approximate.
 
 The map uses the official Indian depiction of the boundary.
 

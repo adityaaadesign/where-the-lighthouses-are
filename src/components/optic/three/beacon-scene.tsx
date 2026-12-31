@@ -9,6 +9,7 @@ import { approach } from "@/components/optic/three/approach";
 import {
   buildSegments,
   intensityAt,
+  panelAngles,
   parseCharacteristic,
   type Characteristic,
 } from "@/lib/lights";
@@ -58,11 +59,12 @@ function wrap(a: number) {
 const LEAD = 0.45;
 
 function Beam({
-  count,
+  angles,
   colour,
   lit,
 }: {
-  count: number;
+  /** Where each panel sits on the turntable, in degrees. */
+  angles: number[];
   colour: THREE.Color;
   lit: React.RefObject<number>;
 }) {
@@ -99,8 +101,8 @@ function Beam({
 
   return (
     <group ref={group}>
-      {Array.from({ length: count }).map((_, i) => (
-        <group key={i} rotation={[0, (Math.PI * 2 * i) / count, 0]}>
+      {angles.map((a) => (
+        <group key={a} rotation={[0, THREE.MathUtils.degToRad(a), 0]}>
           {/* core, then a wider softer halo around it */}
           {[
             { scale: 1, base: 0.26 },
@@ -331,7 +333,7 @@ function Rig({ char, colour }: { char: Characteristic; colour: string }) {
   const spin = useRef<THREE.Group>(null);
   const segs = useMemo(() => buildSegments(char), [char]);
   const c = useMemo(() => new THREE.Color(colour), [colour]);
-  const panels = char.kind === "Iso" ? 1 : (char.groups[0] ?? 1);
+  const angles = useMemo(() => panelAngles(char), [char]);
 
   const lastPhase = useRef(0);
   const home = useRef(new THREE.Vector3());
@@ -352,9 +354,8 @@ function Rig({ char, colour }: { char: Characteristic; colour: string }) {
       // you" is keeps changing. A rotation about Y sends +X to (cos, 0, -sin),
       // which is why the camera's bearing is measured the same way.
       //
-      // Only the first of the three panels is tracked, so this happens once a
-      // revolution. Once every twenty seconds is atmosphere; every seven is a
-      // tic.
+      // Only the first panel is tracked, so this happens once a revolution.
+      // Once every twenty seconds is atmosphere; more often is a tic.
       const bearing = Math.atan2(-camera.position.z, camera.position.x);
       const phase = wrap(spin.current.rotation.y - bearing);
       if (lastPhase.current < -LEAD && phase >= -LEAD) {
@@ -411,7 +412,7 @@ function Rig({ char, colour }: { char: Characteristic; colour: string }) {
         <Sea />
         <Tower colour={c} lit={lit} />
         <group ref={spin} position={[0, 2.5, 0]}>
-          <Beam count={panels} colour={c} lit={lit} />
+          <Beam angles={angles} colour={c} lit={lit} />
         </group>
       </group>
     </>

@@ -5,13 +5,19 @@ import { LightPip } from "@/components/light-pip";
 import { TimingStrip } from "@/components/timing-strip";
 import { emit } from "@/lib/audio/engine";
 import { describeCharacteristic, LIGHTHOUSES } from "@/lib/lighthouses";
+import { parseCharacteristic } from "@/lib/lights";
 import { cn } from "@/lib/utils";
 
 const ROUND = 5;
 
-/** The distinct characteristics on this coast — eleven of them. */
+/**
+ * The distinct characteristics on this coast. A light that changes colour with
+ * direction is left out: the lamp here blinks one colour, so it would look the
+ * same as the plain white light with the same rhythm.
+ */
 const POOL = LIGHTHOUSES.filter(
   (l, i, all) =>
+    parseCharacteristic(l.characteristic).colours.length === 1 &&
     all.findIndex((x) => x.characteristic === l.characteristic) === i
 );
 
@@ -19,7 +25,7 @@ const POOL = LIGHTHOUSES.filter(
 function question(n: number) {
   const answer = POOL[(n * 7 + 3) % POOL.length];
   const rest = POOL.filter((l) => l.characteristic !== answer.characteristic);
-  const a = rest[(n * 5 + 1) % rest.length];
+  const a = rest[(n * 3 + 1) % rest.length];
   const b = rest.filter((l) => l.id !== a.id)[(n * 11 + 4) % (rest.length - 1)];
   const options = [answer, a, b]
     .map((l, i) => ({ l, sort: (n * 31 + i * 17) % 97 }))

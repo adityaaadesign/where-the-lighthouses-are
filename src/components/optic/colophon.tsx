@@ -5,7 +5,7 @@ import { LIGHTHOUSES } from "@/lib/lighthouses";
 import { parseCharacteristic, phaseOf } from "@/lib/lights";
 
 /**
- * Five claims, one line each.
+ * Six claims, one line each.
  *
  * This was five paragraphs, and read as a technical appendix bolted to the
  * bottom of the page — the right facts at a size and density nobody finishes.
@@ -28,7 +28,11 @@ const METHOD: Array<{ heading: string; body: string }> = [
   },
   {
     heading: "The opening scene is 3D",
-    body: "Its beam follows the code for Kanyakumari, Fl(3) W 20s, and turns once every twenty seconds.",
+    body: "Its beams follow the code for Kanyakumari, Fl(2) W 20s, and turn once every twenty seconds.",
+  },
+  {
+    heading: "The lenses are simplified",
+    body: "Each one is drawn with one panel per flash and one turn per pattern. Some real lenses carry several sets of panels and turn more slowly.",
   },
   {
     heading: "The sound is synthesised",
@@ -56,7 +60,7 @@ export function Colophon() {
           className="mt-6 text-[length:var(--text-lead)] leading-relaxed text-muted-foreground"
           style={{ maxWidth: "46ch" }}
         >
-          Every lighthouse here has a short code, such as Fl(3)&nbsp;W&nbsp;20s. The
+          Every lighthouse here has a short code, such as Fl(2)&nbsp;W&nbsp;20s. The
           dots, the beams, the lens and the timing strips all run from it.
         </p>
 
@@ -83,10 +87,12 @@ export function Colophon() {
             </h3>
             <p className="mt-2 max-w-[46ch] text-[length:var(--text-body)] leading-relaxed text-muted-foreground">
               <span className="text-foreground/85">Not for navigation.</span>{" "}
-              Light codes, lamp heights, tower heights and ranges are
-              best-effort. They have not been checked against the current List
-              of Lights from the Directorate General of Lighthouses and
-              Lightships.
+              In December 2026 every record was checked against published
+              lists: the US List of Lights (Pub. 112), station records from
+              India&rsquo;s Directorate General of Lighthouses and Lightships,
+              and the Lighthouse Directory. Those lists sometimes disagree, and
+              lights change. The gap between flashes in a group is
+              approximate.
             </p>
           </div>
 

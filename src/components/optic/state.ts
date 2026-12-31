@@ -8,7 +8,8 @@ export type OpticState = {
   comp: boolean;
   g2: number;
   period: number;
-  colour: LightColour;
+  /** One entry, or two for a light that changes colour with direction. */
+  colours: LightColour[];
   tint: string;
   spread: number;
   /** Fresnel rings drawn around the lamp. */
@@ -47,7 +48,7 @@ export function stateFromStation(id: string): OpticState {
     comp: c.groups.length > 1,
     g2: c.groups[1] ?? 1,
     period: c.period,
-    colour: c.colours[0],
+    colours: c.colours,
     tint: HEX[c.colours[0]],
     spread: 20,
     rings: 5,
@@ -75,7 +76,7 @@ export function charOf(s: OpticState) {
     // One flash a period is written without a group: "Fl W 5s", not "Fl(1)".
     groups:
       s.kind === "Iso" ? [] : s.comp ? [s.g1, s.g2] : s.g1 > 1 ? [s.g1] : [],
-    colours: [s.colour],
+    colours: s.colours,
     period: s.period,
   };
 }

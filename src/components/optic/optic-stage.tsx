@@ -8,6 +8,7 @@ import {
   buildSegments,
   keyframeBody,
   notationOf,
+  panelAngles,
   segmentBlocks,
   type Characteristic,
 } from "@/lib/lights";
@@ -55,18 +56,23 @@ export function OpticStage({
 
   // A rotating optic makes flashes; a steady one is interrupted by a shade.
   const rotating = char.kind === "Fl" || char.kind === "VQ";
-  const panels = char.kind === "Iso" ? 1 : (char.groups[0] ?? 1);
+  const angles = panelAngles(char);
+  const panels = angles.length;
 
-  const step = 360 / panels;
-  const stops = Array.from({ length: panels }, (_, i) => {
-    const a = step * i;
-    return [
-      `${tint}85 ${a}deg`,
-      `${tint}14 ${a + spread * 0.45}deg`,
-      `transparent ${a + spread}deg`,
-      `transparent ${a + step}deg`,
-    ].join(", ");
-  }).join(", ");
+  // Each beam reaches the top of the drawing at the moment its flash fires, so
+  // a group's beams sit together and the rest of the turn is dark.
+  const stops = angles
+    .map((a, i) => {
+      const next = angles[i + 1] ?? 360;
+      const wide = Math.min(spread, next - a);
+      return [
+        `${tint}85 ${a}deg`,
+        `${tint}14 ${a + wide * 0.45}deg`,
+        `transparent ${a + wide}deg`,
+        `transparent ${next}deg`,
+      ].join(", ");
+    })
+    .join(", ");
 
   return (
     /* No box. The lens is the brightest thing on the page and the ground is

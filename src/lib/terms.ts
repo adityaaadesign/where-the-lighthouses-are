@@ -32,7 +32,7 @@ export const TERMS = {
   },
   group: {
     title: "Group",
-    body: "How many blinks come close together before the long pause.",
+    body: "How many flashes come before the long pause.",
   },
   composite: {
     title: "Composite group",
@@ -44,7 +44,7 @@ export const TERMS = {
   },
   colour: {
     title: "Colour",
-    body: "W is white, R is red and G is green. All fifteen lights here are white.",
+    body: "W is white, R is red and G is green. WR shows white from some directions and red from others.",
   },
   panel: {
     title: "Panel",

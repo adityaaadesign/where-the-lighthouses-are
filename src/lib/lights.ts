@@ -3,7 +3,7 @@
  * into an actual rhythm.
  *
  * A lighthouse is identified at sea by its *character* — the exact pattern of
- * light and dark it repeats. "Fl(3) W 20s" means three white flashes, then
+ * light and dark it repeats. "Fl(2) W 20s" means two white flashes, then
  * darkness, the whole cycle taking twenty seconds. That string is the only
  * thing a navigator needs to tell one light from another.
  */
@@ -45,8 +45,15 @@ export function parseCharacteristic(raw: string): Characteristic {
 
 /* Durations, in seconds, roughly as the lights actually run. */
 const FLASH_ON = 0.4;
-const FLASH_GAP = 0.6;
-const FLASH_GROUP_GAP = 1.4;
+/*
+ * Flash to flash within a group, as a share of the period. The DGLL ledgers
+ * give the timing for several stations: Kanyakumari 4.04 s in 20, Dwarka 5 s
+ * in 20, Chennai 2.5 s in 10. A fifth sits at the low end of those. The code
+ * itself does not carry the spacing, so one figure has to serve them all.
+ */
+const FLASH_STEP = 0.2;
+/** Never let a long group fill more of the period than this. */
+const GROUP_SPAN = 0.7;
 const VQ_ON = 0.15;
 const VQ_GAP = 0.15;
 const ECLIPSE = 0.8;
@@ -69,13 +76,15 @@ export function buildSegments(c: Characteristic): Segment[] {
   if (c.kind === "Fl" || c.kind === "VQ") {
     // Flashing: dark is longer than light.
     const on = c.kind === "VQ" ? VQ_ON : FLASH_ON;
-    const gap = c.kind === "VQ" ? VQ_GAP : FLASH_GAP;
+    const slots = groups.reduce((t, n) => t + n, 0) + groups.length - 1;
+    const step = c.period * Math.min(FLASH_STEP, GROUP_SPAN / slots);
+    const gap = c.kind === "VQ" ? VQ_GAP : Math.max(step - on, 0.2);
     groups.forEach((count, gi) => {
       for (let i = 0; i < count; i++) {
         segs.push({ on: true, dur: on });
         if (i < count - 1) segs.push({ on: false, dur: gap });
       }
-      if (gi < groups.length - 1) segs.push({ on: false, dur: FLASH_GROUP_GAP });
+      if (gi < groups.length - 1) segs.push({ on: false, dur: gap * 2 + on });
     });
     segs.push({ on: false, dur: remainder(segs, c.period, 0.3) });
     return segs;
@@ -132,6 +141,23 @@ export function segmentBlocks(segs: Segment[], period: number) {
     acc += s.dur;
   }
   return blocks;
+}
+
+/**
+ * Where each lens panel sits on the turntable, in degrees, for an optic that
+ * turns once a period.
+ *
+ * Turning forwards by a flash's share of the period has to bring that flash's
+ * panel to the front, so each panel sits that far *behind* the front. Spacing
+ * them evenly instead would draw a lens that flashes at equal intervals, which
+ * is a different light.
+ */
+export function panelAngles(c: Characteristic): number[] {
+  if (c.kind === "Iso" || c.kind === "Oc") return [0];
+  return segmentBlocks(buildSegments(c), c.period)
+    .filter((b) => b.on)
+    .map((b) => (360 - b.left * 3.6) % 360)
+    .sort((a, b) => a - b);
 }
 
 /** A CSS @keyframes body tracing the same curve, so the DOM can animate itself. */
@@ -205,25 +231,25 @@ export const SPECIMENS: Array<{
   gloss: string;
 }> = [
   {
-    notation: "Fl(3) W 20s",
+    notation: "Fl(2) W 20s",
     name: "Group flashing",
     station: "Kanyakumari",
     gloss:
-      "Dark for far longer than it is lit. Three flashes arrive close together, then seventeen seconds of nothing at all. Thirteen of the fifteen stations here are some form of this.",
+      "Dark for far longer than it is lit. Two flashes, then a long stretch of nothing at all. Every station here is some form of flashing light.",
   },
   {
     notation: "Oc(2) W 12s",
     name: "Occulting",
-    station: "Sagar Island",
+    station: null,
     gloss:
-      "The inverse, and rarer: a lamp that burns steadily and is briefly eclipsed. What you count is the darkness, not the light.",
+      "The inverse, and rarer: a lamp that burns steadily and is briefly eclipsed. You count the darkness. No station here keeps it.",
   },
   {
     notation: "Iso W 6s",
     name: "Isophase",
-    station: "Kanhoji Angre",
+    station: null,
     gloss:
-      "Light and dark of exactly equal length. Unmistakable once you have seen it, and on this coast it belongs to one station only.",
+      "Light and dark of exactly equal length. No station here keeps it.",
   },
   {
     notation: "VQ(9) W 10s",
@@ -242,7 +268,7 @@ export const GLOSSARY: Array<{ term: string; meaning: string }> = [
   { term: "VQ", meaning: "Very quick flashing: 80 to 159 flashes per minute." },
   { term: "(3)", meaning: "A group of three flashes, repeated each period." },
   { term: "(2+1)", meaning: "A composite group: two elements, a pause, then one." },
-  { term: "W", meaning: "White light. Every station on this coast is white." },
+  { term: "W", meaning: "White light." },
   { term: "R", meaning: "Red light — usually marking a foul sector." },
   { term: "G", meaning: "Green light." },
   { term: "20s", meaning: "The full cycle takes twenty seconds, then repeats exactly." },

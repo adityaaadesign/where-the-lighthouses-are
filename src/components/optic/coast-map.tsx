@@ -17,7 +17,7 @@ import {
   LighthouseIllustration,
   lampAnchor,
 } from "@/components/lighthouse-illustration";
-import { buildSegments, keyframeBody } from "@/lib/lights";
+import { buildSegments, keyframeBody, panelAngles } from "@/lib/lights";
 import {
   MAP_HEIGHT,
   MAP_POINTS,
@@ -512,7 +512,6 @@ export function CoastMap({
 function TowerWithBeams({ l, tint }: { l: Lighthouse; tint: string }) {
   const c = parseCharacteristic(l.characteristic);
   const anchor = lampAnchor(l);
-  const panels = c.kind === "Iso" ? 1 : (c.groups[0] ?? 1);
   const anim = animationName(l.characteristic);
 
   return (
@@ -537,9 +536,9 @@ function TowerWithBeams({ l, tint }: { l: Lighthouse; tint: string }) {
             animation: `lh-beam-3d ${c.period}s linear infinite`,
           }}
         >
-          {Array.from({ length: panels }).map((_, i) => (
+          {panelAngles(c).map((a) => (
             <span
-              key={i}
+              key={a}
               data-light-anim=""
               className="absolute block"
               style={{
@@ -549,7 +548,7 @@ function TowerWithBeams({ l, tint }: { l: Lighthouse; tint: string }) {
                 left: 0,
                 top: -75,
                 transformOrigin: "0 50%",
-                transform: `rotateY(${(360 / panels) * i}deg)`,
+                transform: `rotateY(${a}deg)`,
                 clipPath: "polygon(0 48%, 100% 0, 100% 100%, 0 52%)",
                 background: `linear-gradient(to right, ${tint}66, ${tint}18 34%, transparent 78%)`,
                 filter: "blur(1.5px)",
@@ -599,7 +598,7 @@ export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
         buildSegments(parseCharacteristic(l.characteristic)),
         parseCharacteristic(l.characteristic).period
       )}}`}</style>
-      <TowerWithBeams l={l} tint={tint} />
+      <TowerWithBeams key={l.id} l={l} tint={tint} />
 
       {/* The figures, said out loud instead of tabulated. */}
       <p className="text-center text-[length:var(--text-body)] leading-relaxed text-foreground/85">
@@ -607,11 +606,11 @@ export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
         <span className="font-mono text-[0.81em]" style={{ color: tint }}>
           {l.focalHeight} m
         </span>{" "}
-        above the water and can be seen{" "}
+        above the water, and its light has a listed range of{" "}
         <span className="font-mono text-[0.81em]" style={{ color: tint }}>
           {nmToKm(l.range)} km
-        </span>{" "}
-        out to sea.
+        </span>
+        .
       </p>
 
       <p

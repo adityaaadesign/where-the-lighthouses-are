@@ -40,7 +40,7 @@ to retune it.
 ## Architecture
 
 **The notation engine is the single source of truth.** `src/lib/lights.ts` parses
-admiralty strings (`Fl(3) W 20s`) into on/off segments. Those segments produce:
+admiralty strings (`Fl(2) W 20s`) into on/off segments. Those segments produce:
 the CSS `@keyframes` every blinking element uses, the to-scale timing strips, the
 canvas lamp intensity, and the plain-English sentence in
 `describeCharacteristic()`. Change a characteristic string and everything
@@ -89,7 +89,7 @@ asset. The dev sound lab renders the same recipes live.
 - The background has no file: `src/lib/audio/bed.ts` synthesises it live
   (sea, foam, wind, a minor drone, a foghorn) through Howler's context and
   master. Its drone can walk a rhythm — Rupak taal, the Andalusian cadence,
-  tresillo, or Kanyakumari's own Fl(3) 20s read through the notation engine.
+  tresillo, or Kanyakumari's own Fl(2) 20s read through the notation engine.
   `BED_DEFAULT` is what ships. It plays whenever sound is on, unless turned off.
 - The shipped voice (`VOICE` in `recipes.ts`) multiplies every recipe's
   pitch, brightness, length and level; `FLAT` is the recipes as written.
@@ -186,6 +186,10 @@ into `recipes.ts` / `cues.ts` / `bed.ts` and regenerate the WAVs.
 ## Data honesty
 
 Names, states, coordinates, structures and histories are held to a high bar.
-Characteristic, focal plane, tower height and nominal range are **best-effort**
-and must stay flagged in the colophon as needing verification against the
-current DGLL List of Lights. Do not quietly present them as authoritative.
+Every record was checked on 2026-12-31 against NGA Pub. 112, DGLL master ledgers
+and Rowlett's Lighthouse Directory. The header of `src/lib/lighthouses.ts` says
+which source each figure uses and where they conflict. Change a figure only with
+a source, and keep the colophon's "Not for navigation" note.
+
+Lens panels are placed by `panelAngles()` in `lights.ts`, from the same timed
+segments as the flashes. Never space them evenly.

@@ -6,6 +6,7 @@ import { loadMotion } from "@/components/motion/gsap";
 import { Magnetic } from "@/components/motion/reveal";
 import { approach } from "@/components/optic/three/approach";
 import { whenIdle } from "@/lib/idle";
+import { LIGHTHOUSES } from "@/lib/lighthouses";
 
 /**
  * The scene is three.js — most of the weight of the whole page — and nothing
@@ -19,7 +20,7 @@ const BeaconScene = dynamic(
 );
 
 /** The beam you are watching belongs to Kanyakumari, at the very tip. */
-const DRIVER = "Fl(3) W 20s";
+const DRIVER = LIGHTHOUSES.find((l) => l.id === "kanyakumari")!.characteristic;
 
 /**
  * Coastlight.
@@ -30,7 +31,7 @@ const DRIVER = "Fl(3) W 20s";
  * how the thing works.
  *
  * The scene is not choreographed. The cone turns once every twenty seconds and
- * brightens three times a turn because that is what Kanyakumari's Fl(3) W 20s
+ * brightens twice a turn because that is what Kanyakumari's Fl(2) W 20s
  * says, read by the same parser the rest of the site uses — right down to the
  * pool of light lying on the water.
  */
