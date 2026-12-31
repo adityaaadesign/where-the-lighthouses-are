@@ -87,16 +87,16 @@ export function OpticStage({
         className="mx-auto mb-3 flex items-baseline justify-between gap-3 px-1"
         style={{ width: `min(80vw, ${opticSize}px)` }}
       >
-        <span className="eyebrow">Inside the lantern</span>
-        <span className="eyebrow normal-case">
+        <span className="caption">Inside the lantern</span>
+        <span className="caption">
           {rotating ? (
             <>
-              <Term k="panel">Rotating</Term> · {panels} panel
+              <Term k="panel">Rotating</Term>, {panels} panel
               {panels > 1 ? "s" : ""}
             </>
           ) : (
             <>
-              <Term k="eclipser">Eclipser</Term> ·{" "}
+              <Term k="eclipser">Eclipser</Term>,{" "}
               {char.kind === "Iso" ? "equal on and off" : "steady lamp"}
             </>
           )}
@@ -204,18 +204,15 @@ export function OpticStage({
 
       <div className="flex flex-col items-center gap-3 px-5 pt-1 pb-6 text-center">
         <p
-          className="text-foreground/90 italic"
+          className="text-foreground/90"
           style={{ fontSize: "clamp(16.6px,1.84vw,24.8px)", lineHeight: 1.45, maxWidth: "46ch" }}
         >
           {describeMechanism(notation)}
         </p>
+        {/* Plain text: an outlined pill means "press me" everywhere else. */}
         <span
-          className="pill border px-4 py-1.5 font-mono"
-          style={{
-            borderColor: `${tint}55`,
-            color: tint,
-            fontSize: "var(--text-fine)",
-          }}
+          className="font-mono text-[length:var(--text-fine)]"
+          style={{ color: tint }}
         >
           {notation}
         </span>

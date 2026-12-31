@@ -347,7 +347,7 @@ export function CoastMap({
               role={listed ? undefined : "button"}
               tabIndex={listed ? undefined : l.id === holder ? 0 : -1}
               aria-pressed={listed ? undefined : on}
-              aria-label={listed ? undefined : `${l.name} — ${l.characteristic}`}
+              aria-label={listed ? undefined : `${l.name}, ${l.characteristic}`}
               data-cursor={`Show ${l.name}`}
               data-sfx-press="off"
               className="cursor-pointer"
@@ -581,12 +581,12 @@ export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
             {l.name}
           </h3>
           <p className="mt-2 text-[length:var(--text-fine)] text-muted-foreground">
-            {l.place} · {l.state} · lit since {l.established}
+            {l.place}, {l.state}. Lit since {l.established}.
           </p>
         </div>
         <span
-          className="pill border px-3 py-1.5 font-mono text-[length:var(--text-fine)]"
-          style={{ borderColor: `${tint}55`, color: tint }}
+          className="pt-2 font-mono text-[length:var(--text-body)]"
+          style={{ color: tint }}
         >
           {l.characteristic}
         </span>
@@ -614,11 +614,12 @@ export function StationCard({ l, tint }: { l: Lighthouse; tint: string }) {
         out to sea.
       </p>
 
-      <blockquote className="mt-5 border-l-2 border-lamp/45 pl-4">
-        <p className="text-foreground/90 italic" style={{ fontSize: "clamp(14.7px,1.29vw,17.5px)", lineHeight: 1.5 }}>
-          {l.note}
-        </p>
-      </blockquote>
+      <p
+        className="mx-auto mt-5 text-foreground/90"
+        style={{ fontSize: "clamp(14.7px,1.29vw,17.5px)", lineHeight: 1.5, maxWidth: "52ch" }}
+      >
+        {l.note}
+      </p>
     </div>
   );
 }

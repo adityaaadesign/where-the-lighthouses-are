@@ -72,7 +72,9 @@ export function charOf(s: OpticState) {
   return {
     raw: "",
     kind: s.kind,
-    groups: s.kind === "Iso" ? [] : s.comp ? [s.g1, s.g2] : [s.g1],
+    // One flash a period is written without a group: "Fl W 5s", not "Fl(1)".
+    groups:
+      s.kind === "Iso" ? [] : s.comp ? [s.g1, s.g2] : s.g1 > 1 ? [s.g1] : [],
     colours: [s.colour],
     period: s.period,
   };

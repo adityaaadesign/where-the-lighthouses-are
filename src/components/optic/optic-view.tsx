@@ -102,17 +102,14 @@ export function OpticView() {
                   letterSpacing: "-0.03em",
                 }}
               >
-                Fifteen,{" "}
-                {/* Emphasis by light, not by italic. The glow was already
-                    carrying it; the italic was decoration on top. */}
-                <em className="beacon-glow not-italic">blinking their own</em>
+                Fifteen working lights, Gujarat to Bengal
               </h2>
               <p
                 className="mt-4 text-[length:var(--text-body)] text-muted-foreground"
                 style={{ maxWidth: "48ch" }}
               >
-                Every name on the map is a button. Press one and the record
-                beside it becomes that station.
+                Each dot blinks its light code in real time. Press a name to
+                see that lighthouse.
               </p>
             </div>
           </Reveal>
@@ -140,14 +137,13 @@ export function OpticView() {
               style={{
                 fontSize: "clamp(26.6px,3.42vw,43.7px)",
                 letterSpacing: "-0.03em",
-                maxWidth: "20ch",
               }}
             >
-              <span className="font-mono text-[0.81em]" style={{ color: tint }}>
+              <span className="block font-mono text-[0.81em]" style={{ color: tint }}>
                 {notation}
               </span>{" "}
-              <span className="font-light text-muted-foreground">
-                — what does that even mean?
+              <span className="mt-2 block font-light text-muted-foreground">
+                What does that even mean?
               </span>
             </h2>
           </div>
@@ -157,17 +153,16 @@ export function OpticView() {
               <button
                 key={chip.role}
                 type="button"
-                data-cursor="Pull it apart"
                 /* Pulling a piece out and putting it back are different
                    gestures, so they are different sounds. */
                 data-sfx-press={open === chip.k ? "collapse" : "expand"}
                 aria-expanded={open === chip.k}
                 onClick={() => setOpen(chip.k === open ? null : chip.k)}
                 className={cn(
-                  "group rounded-2xl border px-6 py-4 text-center transition-all hover:-translate-y-1",
+                  "rounded-2xl border px-6 py-4 text-center transition-colors",
                   open === chip.k
                     ? "border-lamp/60 bg-lamp/[0.12]"
-                    : "border-border bg-ink-850 hover:border-lamp/50 hover:bg-lamp/[0.08]",
+                    : "border-border hover:border-lamp/50 hover:bg-lamp/[0.08]",
                 )}
               >
                 <span
@@ -176,7 +171,7 @@ export function OpticView() {
                 >
                   {chip.text}
                 </span>
-                <span className="mt-2 block font-mono text-[length:var(--text-meta)] tracking-[0.18em] text-muted-foreground uppercase">
+                <span className="mt-2 block font-mono text-[length:var(--text-fine)] text-muted-foreground">
                   {chip.role}
                 </span>
               </button>
@@ -186,26 +181,26 @@ export function OpticView() {
           <div className="mx-auto mt-8 max-w-[62ch] text-center">
             {open ? (
               <p
-                className="italic"
+                className="text-foreground/85"
                 style={{ fontSize: "clamp(15.6px,1.56vw,21.2px)", lineHeight: 1.45 }}
               >
-                <span className="not-italic" style={{ color: tint }}>
+                <span style={{ color: tint }}>
                   {TERMS[open].title}.
                 </span>{" "}
                 {TERMS[open].body}
               </p>
             ) : (
               <p
-                className="text-foreground/85 italic"
+                className="text-foreground/85"
                 style={{ fontSize: "clamp(15.6px,1.56vw,21.2px)", lineHeight: 1.45 }}
               >
                 {describeCharacteristic(notation)}
               </p>
             )}
-            <p className="mt-4 text-[length:var(--text-meta)] tracking-[0.18em] text-muted-foreground uppercase">
+            <p className="mt-4 text-[length:var(--text-fine)] text-muted-foreground">
               {open
-                ? "Press it again to hear the whole thing"
-                : "Press a piece to pull it apart"}
+                ? "Press it again to read the whole code"
+                : "Press a part to see what it means"}
             </p>
           </div>
         </section>

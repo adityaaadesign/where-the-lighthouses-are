@@ -89,7 +89,7 @@ export function Term({
               bottom: box.flip ? undefined : window.innerHeight - box.y + 10,
             }}
           >
-            <span className="mb-1 block font-mono text-[length:var(--text-meta)] tracking-[0.16em] text-lamp uppercase">
+            <span className="mb-1 block font-mono text-[length:var(--text-meta)] text-lamp">
               {t.title}
             </span>
             {t.body}

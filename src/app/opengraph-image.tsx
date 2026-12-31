@@ -9,13 +9,13 @@ import { decompress } from "wawoff2";
  *
  * Satori reads TTF/OTF/WOFF but not WOFF2. The two Indian Type Foundry faces
  * are decoded from the site's own files at build time, untouched — their
- * licence is the foundry's, so no altered copy of them is kept here. The two
- * Google faces (OFL) are committed under fonts/og as TTF cut to exactly the
- * glyphs drawn below; change the copy and re-cut them, or the new glyphs will
+ * licence is the foundry's, so no altered copy of them is kept here. Plus
+ * Jakarta Sans (OFL) is committed under fonts/og as a TTF cut to exactly the
+ * glyphs drawn below; change that word and re-cut it, or the new glyphs will
  * not draw.
  */
 export const alt =
-  "Coastlight — the wordmark on a night sky, above the line “Ever wondered where India’s lighthouses are?”";
+  "The Coastlight wordmark on a night sky, above the line “Ever wondered where India’s lighthouses are?”";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -47,11 +47,10 @@ const STARS = Array.from({ length: 110 }, () => {
 }).filter((s) => !(s.y > 140 && s.x > 170 && s.x < 1030));
 
 export default async function Image() {
-  const [coast, light, sub, label] = await Promise.all([
+  const [coast, light, sub] = await Promise.all([
     woff2("clash-display-500.woff2"),
     font("plus-jakarta-sans-300-italic.ttf"),
     woff2("gambetta-400-italic.woff2"),
-    font("inter-400.ttf"),
   ]);
 
   return new ImageResponse(
@@ -112,20 +111,8 @@ export default async function Image() {
 
         <div
           style={{
-            fontFamily: "Inter",
-            fontSize: 20,
-            letterSpacing: "0.24em",
-            color: "#8298ac",
-          }}
-        >
-          FIFTEEN WORKING LIGHTS · GUJARAT TO BENGAL
-        </div>
-
-        <div
-          style={{
             display: "flex",
             alignItems: "baseline",
-            marginTop: 26,
             fontSize: 176,
             lineHeight: 1,
           }}
@@ -174,7 +161,6 @@ export default async function Image() {
         { name: "Clash Display", data: coast, weight: 500, style: "normal" },
         { name: "Plus Jakarta Sans", data: light, weight: 300, style: "italic" },
         { name: "Gambetta", data: sub, weight: 400, style: "italic" },
-        { name: "Inter", data: label, weight: 400, style: "normal" },
       ],
     }
   );

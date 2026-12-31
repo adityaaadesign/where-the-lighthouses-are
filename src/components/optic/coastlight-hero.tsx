@@ -71,7 +71,6 @@ export function CoastlightHero() {
 
         tl.to(".hero-coast", { xPercent: -16, ease: "none" }, 0)
           .to(".hero-light", { xPercent: 18, ease: "none" }, 0)
-          .to(".hero-eyebrow", { y: -70, opacity: 0, ease: "none" }, 0)
           .to(".hero-nav", { y: -60, opacity: 0, ease: "none" }, 0)
           .to(".hero-sub", { y: 54, opacity: 0, ease: "none" }, 0.04)
           .to(".hero-cta", { y: 80, opacity: 0, ease: "none" }, 0.02)
@@ -157,13 +156,10 @@ export function CoastlightHero() {
             ))}
           </nav>
 
-          <p className="hero-eyebrow eyebrow" style={{ marginTop: "clamp(3.5rem, 9vh, 7rem)" }}>
-            Fifteen working lights · Gujarat to Bengal
-          </p>
-
           <h1
-            className="hero-word pointer-events-auto mt-5"
+            className="hero-word pointer-events-auto"
             style={{
+              marginTop: "clamp(4.5rem, 12vh, 9rem)",
               fontSize: "clamp(3.23rem, 10.45vw, 8.55rem)",
               letterSpacing: "-0.04em",
             }}
@@ -191,9 +187,8 @@ export function CoastlightHero() {
             <Magnetic>
               <a
                 href="#coast"
-                data-cursor="Make landfall"
                 data-sfx-kind="cta"
-                className="glass pill block px-6 py-3 text-[13px] tracking-[0.14em] text-foreground/90 uppercase transition-colors hover:bg-white/[0.1] hover:text-foreground"
+                className="glass pill block px-6 py-3 text-[0.9375rem] text-foreground/90 transition-colors hover:bg-white/[0.1] hover:text-foreground"
               >
                 Find out ↓
               </a>

@@ -182,7 +182,7 @@ export function animationName(raw: string): string {
   return "lh-" + raw.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-/** Lights on a coast are never in step with one another. */
+/** A start offset per station, so lights sharing a characteristic do not blink together. */
 export function phaseOf(index: number, period: number): number {
   return Number((((index + 1) * 2.37) % period).toFixed(2));
 }
@@ -230,7 +230,7 @@ export const SPECIMENS: Array<{
     name: "Very quick",
     station: null,
     gloss:
-      "Between fifty and eighty flashes a minute. Nine in a group always means one thing — a west cardinal mark — so it marks a danger rather than a landfall. No station on this coast keeps it.",
+      "At least eighty flashes a minute. Nine in a group is a west cardinal mark. No station on this coast keeps it.",
   },
 ];
 
@@ -239,7 +239,7 @@ export const GLOSSARY: Array<{ term: string; meaning: string }> = [
   { term: "Fl", meaning: "Flashing — the period of light is shorter than the period of darkness." },
   { term: "Oc", meaning: "Occulting — the light is on for longer than it is off." },
   { term: "Iso", meaning: "Isophase — equal duration of light and darkness." },
-  { term: "VQ", meaning: "Very quick flashing — 50 to 80 flashes per minute." },
+  { term: "VQ", meaning: "Very quick flashing: 80 to 159 flashes per minute." },
   { term: "(3)", meaning: "A group of three flashes, repeated each period." },
   { term: "(2+1)", meaning: "A composite group: two elements, a pause, then one." },
   { term: "W", meaning: "White light. Every station on this coast is white." },

@@ -43,7 +43,7 @@ export function SoundControl({ className }: { className?: string }) {
       aria-pressed={enabled}
       aria-label={enabled ? "Turn sound off" : "Turn sound on"}
       className={cn(
-        "glass pill hit flex items-center gap-2.5 px-3 py-2 font-mono text-[length:var(--text-meta)] tracking-[0.2em] uppercase transition-colors sm:px-3.5",
+        "glass pill hit flex items-center gap-2.5 px-3 py-2 font-mono text-[length:var(--text-meta)] transition-colors sm:px-3.5",
         enabled ? "text-lamp" : "text-muted-foreground hover:text-foreground",
         className
       )}

@@ -20,7 +20,7 @@ export const TERMS = {
   },
   occulting: {
     title: "Oc · Occulting",
-    body: "The inverse: a steady lamp briefly blacked out. You count the darkness.",
+    body: "The opposite of flashing: a steady lamp, briefly blacked out. You count the dark gaps.",
   },
   isophase: {
     title: "Iso · Isophase",
@@ -28,11 +28,11 @@ export const TERMS = {
   },
   vq: {
     title: "VQ · Very quick",
-    body: "Between 50 and 80 flashes a minute. Usually marks a danger, not a coast.",
+    body: "At least 80 flashes a minute, and fewer than 160.",
   },
   group: {
     title: "Group",
-    body: "How many flashes arrive together before the long dark — the (3) in Fl(3).",
+    body: "How many blinks come close together before the long pause.",
   },
   composite: {
     title: "Composite group",
@@ -40,11 +40,11 @@ export const TERMS = {
   },
   period: {
     title: "Period",
-    body: "Seconds for one full cycle before it repeats exactly. The 20s at the end.",
+    body: "How many seconds the whole pattern takes before it repeats.",
   },
   colour: {
     title: "Colour",
-    body: "W white, R red, G green. Colour is almost always about a sector.",
+    body: "W is white, R is red and G is green. All fifteen lights here are white.",
   },
   panel: {
     title: "Panel",
@@ -64,7 +64,7 @@ export const TERMS = {
   },
   phase: {
     title: "Phase",
-    body: "Where a light is in its cycle right now. Neighbours are never in step.",
+    body: "Where a light is in its cycle right now.",
   },
   focal: {
     title: "Focal plane",
@@ -80,7 +80,7 @@ export const TERMS = {
   },
   nm: {
     title: "Nautical mile",
-    body: "1.852 km — one minute of latitude. The unit charts are drawn in.",
+    body: "1.852 km, or one minute of latitude. The unit charts are drawn in.",
   },
   landfall: {
     title: "Landfall light",
@@ -100,7 +100,7 @@ export const TERMS = {
   },
   established: {
     title: "Established",
-    body: "The year the station first showed a light — not the age of the tower standing now.",
+    body: "The year the station first showed a light. The tower standing now may be newer.",
   },
 } as const satisfies Record<string, Term>;
 

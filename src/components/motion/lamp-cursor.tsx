@@ -145,9 +145,8 @@ export function LampCursor() {
               top: 34,
               whiteSpace: "nowrap",
               fontFamily: "var(--font-mono)",
-              fontSize: 10,
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
+              fontSize: 11,
+              letterSpacing: "0.105em",
               color: "#ffd68a",
             }}
           >

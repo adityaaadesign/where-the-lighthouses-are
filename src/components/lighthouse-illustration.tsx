@@ -147,7 +147,7 @@ export function LighthouseIllustration({
       viewBox={`0 0 ${VB_W} ${VB_H}`}
       className={cn("block h-full w-full overflow-visible", className)}
       role="img"
-      aria-label={`${lighthouse.name} lighthouse — ${lighthouse.structure}`}
+      aria-label={`${lighthouse.name} lighthouse. ${lighthouse.structure}`}
     >
       <defs>
         <clipPath id={clipId}>

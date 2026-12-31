@@ -235,12 +235,11 @@
    Recurring pieces
    ========================================================================== */
 
-/** Small mono label. Used for every corner annotation on the site. */
-.eyebrow {
+/** Small label beside a drawing. Sentence case, like every label on the site. */
+.caption {
   font-family: var(--font-mono);
   font-size: var(--text-meta);
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+  letter-spacing: 0.105em;
   color: var(--muted-foreground);
 }
 

@@ -44,7 +44,6 @@ const display = Bricolage_Grotesque({
 const sans = Archivo({
   variable: "--font-sans",
   subsets: ["latin"],
-  style: ["normal", "italic"],
   display: "swap",
   preload: false,
 });
@@ -80,9 +79,9 @@ const sub = localFont({
 export const metadata: Metadata = {
   // Where link previews resolve their image and page URLs against.
   metadataBase: new URL("https://where-the-lighthouses-are.vercel.app"),
-  title: "Coastlight — Where India’s Lighthouses Are",
+  title: "Coastlight: where India’s lighthouses are",
   description:
-    "Fifteen working lighthouses of the Indian coast, each blinking the exact character that tells it apart in the dark — in real time.",
+    "A map of fifteen working lights on the Indian coast, each blinking its light code in real time.",
 };
 
 /**
@@ -114,7 +113,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             to the coast. Off-screen until it has focus. */}
         <a
           href="#coast"
-          className="skip-link glass pill font-mono text-[length:var(--text-fine)] tracking-[0.18em] uppercase"
+          className="skip-link glass pill font-mono text-[length:var(--text-fine)]"
         >
           Skip to content
         </a>

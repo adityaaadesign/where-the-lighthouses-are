@@ -173,7 +173,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     characteristic: "Fl W 15s",
     structure: "Tall tapered tower in red and white spiral bands.",
     marks: "The Nine Degree Channel, one of the busiest shipping lanes in the region.",
-    note: "Raised by the British to mark a channel that carried the whole India–Suez trade. It remains the tallest structure on the atoll, visible long before the island itself.",
+    note: "Raised by the British to mark a channel that carried the whole India to Suez trade. It remains the tallest structure on the atoll, visible long before the island itself.",
     shape: "tapered",
     band: "spiral",
     bandColour: RED,
@@ -209,7 +209,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     characteristic: "Fl(2) W 10s",
     structure: "Circular tower in red and white spiral bands on Kurumkal hill.",
     marks: "Vizhinjam bay and the headland at the south end of Kovalam.",
-    note: "The spiral banding makes it unmistakable by day, which is the whole point — a daymark has to work when the lamp is off.",
+    note: "The red and white spiral is its daymark, the pattern sailors look for when the lamp is off.",
     shape: "cylindrical",
     band: "spiral",
     bandColour: RED,
@@ -227,7 +227,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     characteristic: "Fl(3) W 20s",
     structure: "Circular tower in red and white bands at the subcontinent's tip.",
     marks: "The cape where the Arabian Sea, Bay of Bengal and Indian Ocean meet.",
-    note: "The only Indian light that marks a corner rather than a coast — vessels rounding it change ocean, chart and, often, weather.",
+    note: "It stands where the west coast of India turns into the east. Ships rounding the cape pass between the Arabian Sea and the Bay of Bengal.",
     shape: "conical",
     band: "horizontal",
     bandColour: RED,
@@ -245,7 +245,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     characteristic: "Fl W 10s",
     structure: "Round tower of dressed granite blocks, left unpainted.",
     marks: "The rocky shore off the Pallava shore temples.",
-    note: "It stands beside the 7th-century Olakkanatha temple, which held an open fire on its roof as a light for sailors — the same job, done from the same rock, twelve hundred years earlier.",
+    note: "It stands beside the 7th-century Olakkanatha temple, which held an open fire on its roof as a light for sailors. The temple did the same job from the same rock about twelve hundred years earlier.",
     shape: "masonry",
     band: "plain",
     bandColour: STONE,
@@ -263,7 +263,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     characteristic: "Fl(2) W 15s",
     structure: "Triangular concrete tower with a gallery, unlike any other in India.",
     marks: "The port of Chennai and the roadstead off the Marina.",
-    note: "The only lighthouse in the country with a passenger lift, and the fourth to hold the duty here — the earlier ones stood on the beach, on the High Court dome, and on a pillar beside it.",
+    note: "It has a lift, and is the fourth lighthouse to hold the duty here. The first, in 1796, was a lantern on a roof inside Fort St. George. The next two were a stone column beside the High Court and the court's own dome.",
     shape: "triangular",
     band: "plain",
     bandColour: SLATE,
@@ -281,7 +281,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     characteristic: "Fl(3) W 30s",
     structure: "Short white tower placed on a headland that does the work for it.",
     marks: "The entrance to Visakhapatnam harbour.",
-    note: "Its tower is one of the shortest here and its light one of the farthest-reaching, because it sits on a 174-metre cliff. Height above the sea beats height of the building, every time.",
+    note: "Its tower is one of the shortest here and its light one of the farthest-reaching, because it sits on a 174-metre cliff.",
     shape: "cylindrical",
     band: "plain",
     bandColour: SLATE,
@@ -299,7 +299,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     characteristic: "Fl(2) W 20s",
     structure: "Conical tower on a low, shifting delta shore.",
     marks: "The false headland north of the Mahanadi delta.",
-    note: "Named for the point that repeatedly fooled masters into thinking they had reached the Hooghly. Among the oldest lights on the east coast, and still marking the same mistake.",
+    note: "Named for the point that repeatedly fooled masters into thinking they had reached the Hooghly. It is among the oldest lights on the east coast.",
     shape: "conical",
     band: "plain",
     bandColour: SLATE,
@@ -345,6 +345,9 @@ const COLOUR_WORDS: Record<string, string> = {
   G: "green",
 };
 
+const times = (n: number) =>
+  n === 1 ? "once" : n === 2 ? "twice" : `${(NUMBER_WORDS[n] ?? String(n)).toLowerCase()} times`;
+
 /**
  * The notation, said out loud. This is the whole simple/advanced split: a
  * visitor reads the sentence, an engineer reads "Fl(2) W 10s".
@@ -353,24 +356,23 @@ export function describeCharacteristic(raw: string): string {
   const c = parseCharacteristic(raw);
   const colour = COLOUR_WORDS[c.colours[0]] ?? "white";
   const n = c.groups.length ? c.groups[0] : 1;
-  const word = (NUMBER_WORDS[n] ?? String(n)).toLowerCase();
   const every = `every ${c.period} seconds`;
   const more =
     c.groups.length > 1
-      ? ` Then, after a pause, ${(NUMBER_WORDS[c.groups[1]] ?? c.groups[1]).toString().toLowerCase()} more.`
+      ? `, then ${(NUMBER_WORDS[c.groups[1]] ?? c.groups[1]).toString().toLowerCase()} more after a pause`
       : "";
 
   switch (c.kind) {
     case "Iso":
-      return `Equal time lit and dark — ${c.period / 2} seconds of ${colour} light, then ${c.period / 2} seconds of nothing, over and over.`;
+      return `${NUMBER_WORDS[c.period / 2] ?? c.period / 2} seconds of ${colour} light, then ${(NUMBER_WORDS[c.period / 2] ?? String(c.period / 2)).toLowerCase()} seconds of dark, over and over.`;
     case "Oc":
-      return `A steady ${colour} light that blinks off ${word === "one" ? "once" : `${word} times`} ${every}. Mostly on, briefly interrupted.${more}`;
+      return `A steady ${colour} light that goes dark ${times(n)}${more}. The pattern repeats ${every}.`;
     case "VQ":
-      return `A rapid stutter — ${word} quick ${colour} flashes ${every}.${more}`;
+      return `${NUMBER_WORDS[n] ?? n} very quick ${colour} flashes${more}, repeating ${every}.`;
     default:
       return n === 1
         ? `A single ${colour} flash ${every}, and darkness in between.`
-        : `${NUMBER_WORDS[n] ?? n} ${colour} flashes close together, then darkness — the whole pattern repeating ${every}.${more}`;
+        : `${NUMBER_WORDS[n] ?? n} ${colour} flashes close together${more}, then darkness. The pattern repeats ${every}.`;
   }
 }
 
@@ -387,18 +389,18 @@ export function describeMechanism(raw: string): string {
   const turn = `one turn every ${c.period} seconds`;
 
   if (c.kind === "Iso") {
-    return `A steady lamp behind a shade that opens and closes in equal time — ${c.period / 2} seconds of each, for as long as the light is lit.`;
+    return `A steady lamp behind a shade that stays open for ${c.period / 2} seconds, then shut for ${c.period / 2}.`;
   }
   if (c.kind === "Oc") {
     const n = c.groups[0] ?? 1;
-    return `The lamp never stops burning. A shade crosses it ${n === 1 ? "once" : `${(NUMBER_WORDS[n] ?? n).toString().toLowerCase()} times`} a period, and those brief interruptions are the signal.`;
+    return `The lamp never stops burning. A shade crosses it ${times(n)} every ${c.period} seconds, and those short gaps are the signal.`;
   }
 
   const panels = c.groups[0] ?? 1;
   const word = (NUMBER_WORDS[panels] ?? panels).toString().toLowerCase();
   return panels === 1
     ? `A single panel on a turntable, ${turn}. The flash is that panel coming round to face you.`
-    : `${word.charAt(0).toUpperCase() + word.slice(1)} panels ride one turntable, ${turn}. Each throws its own flash as it passes, which is why they arrive in a burst and not spread out.`;
+    : `${word.charAt(0).toUpperCase() + word.slice(1)} panels ride one turntable, ${turn}. Each one throws its own flash as it passes.`;
 }
 
 /** Nautical miles to kilometres, for readers who have never used a chart. */

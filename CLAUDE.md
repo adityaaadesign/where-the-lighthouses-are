@@ -127,7 +127,8 @@ line up.
 - **Headings are never italic.** Emphasis comes from the lamp colour. An
   italicised word inside an upright heading is the loudest signal that a page
   was generated rather than designed; it was here four times. Italic is allowed
-  in the wordmark, the hero line, and as emphasis inside running prose.
+  in the wordmark and the hero line only: Archivo ships upright, so an italic
+  anywhere else would be a slant the browser fakes.
 
 **Design tokens live at the top of `src/app/globals.css`.** One ground ramp
 (`--ink-950…600`), one warm light (`--lamp`), one cold water (`--tide`), plus the
@@ -169,6 +170,11 @@ into `recipes.ts` / `cues.ts` / `bed.ts` and regenerate the WAVs.
 - **No eyebrow above a heading.** A kicker over a display heading is banned
   outright — the heading carries its own weight. Corner captions next to content
   (the optic's "Inside the lantern") are a different thing and are fine.
+- **Labels are sentence case, never tracked capitals.** The one exception is
+  "Best experienced with audio" in the hero. An outlined pill always means a
+  control; a code or a score on its own is plain text.
+- **On-page copy says "code"** for a light characteristic, and uses no long
+  dashes or middle dots.
 - Base UI's `Collapsible` height/starting-style handshake is unreliable here — a
   `useState` + conditional render was used instead. Don't reintroduce it.
 - Anchors rendered through shadcn `Button` need `nativeButton={false}`.

@@ -15,24 +15,24 @@ import { parseCharacteristic, phaseOf } from "@/lib/lights";
  */
 const METHOD: Array<{ heading: string; body: string }> = [
   {
-    heading: "One engine, every light",
-    body: "The notation is parsed once. Those segments drive the keyframes, the strips, the beam and the sentence beside it. No blink is hand-authored.",
+    heading: "One parser runs every light",
+    body: "It turns the code into timed on and off steps. The animations, the timing strips, the 3D beam and the written descriptions all use those steps.",
   },
   {
-    heading: "The map is generated",
-    body: "Coordinates and boundary are projected at build time into plain paths. No mapping library reaches the browser.",
+    heading: "The map is made at build time",
+    body: "The coordinates and boundary become plain SVG paths, so no mapping library is sent to your browser.",
   },
   {
-    heading: "Towers from their own records",
-    body: "Each silhouette, banding and height comes from that station's data. Nothing here is an image.",
+    heading: "The towers are drawn from data",
+    body: "Shape, bands and height come from each lighthouse's record. None of the towers is an image file.",
   },
   {
-    heading: "A real cone, in a real scene",
-    body: "The opening is three-dimensional because a flat wedge was a lie about how an optic works. It turns on Kanyakumari's own Fl(3) W 20s.",
+    heading: "The opening scene is 3D",
+    body: "Its beam follows the code for Kanyakumari, Fl(3) W 20s, and turns once every twenty seconds.",
   },
   {
-    heading: "Every sound is synthesised",
-    body: "Twenty-seven cues built from filters and envelopes. Nothing plays until you ask for it.",
+    heading: "The sound is synthesised",
+    body: "There are 27 short cues, and the sea, wind, drone and foghorn are generated in your browser. Sound starts with your first click or key press. You can turn it off at any time.",
   },
 ];
 
@@ -49,15 +49,15 @@ export function Colophon() {
           className="max-w-[16ch] text-balance"
           style={{ fontSize: "clamp(26.6px,3.23vw,39.9px)", letterSpacing: "-0.03em" }}
         >
-          How this was made.
+          How this was made
         </h2>
 
         <p
           className="mt-6 text-[length:var(--text-lead)] leading-relaxed text-muted-foreground"
           style={{ maxWidth: "46ch" }}
         >
-          Everything here — the beam, the fifteen dots, the lens, the strips —
-          is one line of notation, read back.
+          Every lighthouse here has a short code, such as Fl(3)&nbsp;W&nbsp;20s. The
+          dots, the beams, the lens and the timing strips all run from it.
         </p>
 
         <div className="mt-14 grid gap-x-14 gap-y-10 md:grid-cols-2">
@@ -79,26 +79,26 @@ export function Colophon() {
         <div className="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-2">
           <div>
             <h3 className="text-[length:var(--text-body)] tracking-tight text-foreground">
-              On the data
+              About the data
             </h3>
             <p className="mt-2 max-w-[46ch] text-[length:var(--text-body)] leading-relaxed text-muted-foreground">
-              Names, places and histories are held to a high bar.{" "}
-              <span className="text-foreground/85">
-                Characteristic, focal plane, tower height and range
-              </span>{" "}
-              are best-effort — check them against the current DGLL List of
-              Lights. <span className="text-foreground/85">Not for navigation.</span>
+              <span className="text-foreground/85">Not for navigation.</span>{" "}
+              Light codes, lamp heights, tower heights and ranges are
+              best-effort. They have not been checked against the current List
+              of Lights from the Directorate General of Lighthouses and
+              Lightships.
             </p>
           </div>
 
           <div>
             <h3 className="text-[length:var(--text-body)] tracking-tight text-foreground">
-              On the boundary
+              About the boundary
             </h3>
             <p className="mt-2 max-w-[46ch] text-[length:var(--text-body)] leading-relaxed text-muted-foreground">
-              The official Indian depiction: Jammu &amp; Kashmir in full, Ladakh
-              included, north to 37.08°N. Built from district polygons, because
-              the common datasets get it wrong.
+              The map uses the official Indian depiction, with Jammu &amp;
+              Kashmir in full and Ladakh included, north to 37.08°N. It is built
+              from district outlines because Natural Earth, a common source for
+              web maps, draws this boundary differently.
             </p>
           </div>
         </div>
@@ -107,15 +107,15 @@ export function Colophon() {
 
         {/* The whole coast, at real speed, keeping time under everything
             else. Each pip runs its own station's characteristic off the same
-            keyframes the map does, offset so they are never in step — which is
-            the entire point of a characteristic. */}
+            keyframes the map does. The start offsets are ours, there so that
+            stations sharing a characteristic do not blink together. */}
         <div className="mt-10">
           <p
             className="text-[length:var(--text-body)] text-muted-foreground"
             style={{ maxWidth: "42ch" }}
           >
-            Fifteen lights, at true speed. No two ever in step — which is how
-            you tell them apart.
+            All fifteen lights in real time. Sailors recognise a light by its
+            pattern of flashes.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3.5">
@@ -139,10 +139,10 @@ export function Colophon() {
 
         <div className="mt-14 flex flex-col gap-5 border-t border-border pt-7 sm:flex-row sm:items-center sm:justify-between">
           <SoundControl />
-          <div className="flex flex-col gap-2 font-mono text-[length:var(--text-fine)] tracking-[0.18em] text-muted-foreground uppercase sm:flex-row sm:items-center sm:gap-7">
-            <span>Coastlight · {LIGHTHOUSES.length} stations</span>
+          <div className="flex flex-col gap-2 font-mono text-[length:var(--text-fine)] text-muted-foreground sm:flex-row sm:items-center sm:gap-7">
+            <span>Coastlight, {LIGHTHOUSES.length} stations</span>
             {/* The faces are free, but the foundry should still be named. */}
-            <span>Clash Display &amp; Gambetta · Indian Type Foundry</span>
+            <span>Clash Display and Gambetta by Indian Type Foundry</span>
             <UtcClock />
           </div>
         </div>

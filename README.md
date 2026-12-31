@@ -1,6 +1,6 @@
 # Coastlight: where the lighthouses are
 
-An interactive map of fifteen working lighthouses on the Indian coast. Each one blinks in its own real rhythm.
+An interactive map of fifteen working lighthouses on the Indian coast. Each one blinks its light code in real time.
 
 **[See it live](https://where-the-lighthouses-are.vercel.app)** (best experienced with audio)
 

@@ -36,7 +36,9 @@ export function NightWatch() {
 
   const { answer, options } = question(n);
   const answered = picked !== null;
-  const finished = marks.length >= ROUND;
+  // The score waits for a press, so the last answer gets its verdict too.
+  const finished = marks.length >= ROUND && !answered;
+  const lastRound = marks.length - (answered ? 1 : 0) === ROUND - 1;
   const right = marks.filter(Boolean).length;
   const wrong = marks.length - right;
   const verdict =
@@ -68,24 +70,17 @@ export function NightWatch() {
   }
 
   return (
-    <div
-      className="relative px-1 py-2"
-      style={{
-        background:
-          "radial-gradient(65% 90% at 50% 0%, rgba(20,58,84,0.34) 0%, transparent 68%)",
-      }}
-    >
+    <div className="relative px-1 py-2">
       <div className="flex flex-col items-center gap-4 text-center">
         <h2 className="text-[length:var(--text-title)] tracking-[-0.03em]">
-          It is dark. Something is{" "}
+          Something is{" "}
           <em className="beacon-glow not-italic">blinking</em>
-          . What is it?
+          . Which light is it?
         </h2>
 
         <p className="text-[length:var(--text-fine)] text-muted-foreground" style={{ maxWidth: "64ch" }}>
-          Three characteristics below. One of them is the light you are watching
-          — the other two belong to somewhere else on this coast. Call it five
-          times.
+          Watch the light, then pick its code from the three below. There are
+          five rounds.
         </p>
 
         {/* Five slots, filling in as you answer. */}
@@ -129,7 +124,7 @@ export function NightWatch() {
             {verdict}
           </p>
           <p className="mt-2 font-mono text-[length:var(--text-fine)] text-muted-foreground">
-            {right} right · {wrong} wrong
+            {right} right, {wrong} wrong
           </p>
         </div>
       ) : (
@@ -181,12 +176,12 @@ export function NightWatch() {
           `${verdict} ${right} right, ${wrong} wrong.`
         ) : answered ? (
           <>
-            {picked === answer.characteristic ? "Right. " : "Not this one. "}
-            <span className="text-lamp">{answer.characteristic}</span> —{" "}
+            {picked === answer.characteristic ? "Right. " : "Not this one. It was "}
+            <span className="text-lamp">{answer.characteristic}</span>:{" "}
             {describeCharacteristic(answer.characteristic)}
           </>
         ) : (
-          "Watch the rhythm, then call it."
+          "Watch the rhythm, then pick a code."
         )}
       </p>
 
@@ -194,7 +189,7 @@ export function NightWatch() {
         {!finished && (
           /* Waiting, not broken: aria-disabled rather than disabled, so it
              keeps its place in the tab order and says why (the line above,
-             "Watch the rhythm, then call it.") instead of vanishing from it.
+             "Watch the rhythm, then pick a code.") instead of vanishing from it.
              Drawn as an outline at full muted strength, not a faded fill. */
           <button
             type="button"
@@ -202,7 +197,7 @@ export function NightWatch() {
             aria-describedby={answered ? undefined : hint}
             /* The last press of a run reveals a score, which is worth more
                than the one before it. */
-            data-sfx-press={marks.length === ROUND - 1 ? "cta" : "click"}
+            data-sfx-press={lastRound ? "cta" : "click"}
             onClick={next}
             className={cn(
               "pill hit px-5 py-2.5 text-[length:var(--text-fine)] font-medium transition-colors",
@@ -211,7 +206,7 @@ export function NightWatch() {
                 : "cursor-not-allowed border border-dashed border-muted-foreground/60 text-muted-foreground"
             )}
           >
-            {marks.length === ROUND - 1 ? "See the result" : "Next light"}
+            {lastRound ? "See the result" : "Next light"}
           </button>
         )}
         <button
@@ -222,8 +217,8 @@ export function NightWatch() {
         >
           {finished ? "Go again" : "Reset score"}
         </button>
-        <span className="pill border border-white/[0.06] bg-black/20 px-4 py-2.5 font-mono text-[length:var(--text-fine)] text-muted-foreground tabular-nums">
-          {right} / {marks.length}
+        <span className="px-2 font-mono text-[length:var(--text-fine)] text-muted-foreground tabular-nums">
+          {marks.length ? `${right} of ${marks.length} right` : "No answers yet"}
         </span>
       </div>
     </div>
